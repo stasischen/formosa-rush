@@ -55,7 +55,7 @@ npm start        # 等同 python3 -m http.server 8080
 | `js/career.js`、`podium.js` | 獎牌、解鎖、存檔；頒獎台 |
 | `js/perf.js` | 自動畫質：跑不動就降解析度，有餘裕再調回來 |
 | `js/game.js`、`js/physics.js`、`js/assist.js` | 比賽規則、鏡頭、駕駛物理、對手 AI、駕駛輔助 |
-| `js/stage-taipei.js`、`stage-jiufen.js`、`stage-taroko.js` | 三條賽道，格式說明在 `js/stage.js` |
+| `js/stage-taipei.js`、`stage-jiufen.js`、`stage-taroko.js`、`taroko-kit.js` | 三條賽道（`taroko-kit.js` 是太魯閣的岩壁、燕子口與樹），格式說明在 `js/stage.js` |
 | `js/cars.js`、`car-body.js`、`livery.js`、`carmesh.js` | 車輛、轎車與掀背車身、塗裝、跑車網格 |
 | `js/textures.js`、`props.js`、`people.js`、`world.js`、`track.js` | 表面材質、道具、路人、地形、路面 |
 | `js/sky.js`、`post.js`、`fx.js` | 天空、後製、特效 |

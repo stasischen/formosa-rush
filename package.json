@@ -11,7 +11,7 @@
     "test:time": "mkdir -p out && node tools/test-timetrial.mjs 1 0 out/time 0 0 time",
     "test:career": "node tools/test-career.mjs",
     "test:podium": "mkdir -p out && node tools/test-podium.mjs 0 0 out/podium 1 1 race",
-    "test:menus": "node tools/test-menus.mjs 0 1280x720 1024x600 960x540 && node tools/test-menus.mjs 1 844x390 640x360 390x844",
+    "test:menus": "node tools/test-menus.mjs 0 1366x600 1280x720 1120x630 960x540 && node tools/test-menus.mjs 1 1000x450 844x390 640x360 390x844",
     "test:tuner": "node tools/test-tuner.mjs",
     "test:touch": "mkdir -p out && TOUCH=1 W=844 H=390 node tools/test-touch.mjs 0 0 out/touch 0 0 race",
     "test:assist": "node tools/test-assist.mjs 0 0 x 0 0 race"
