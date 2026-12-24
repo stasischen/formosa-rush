@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;900&family=Noto+Serif+TC:wght@900&family=WDXL+Lubrifont+TC&family=LXGW+WenKai+TC:wght@700&family=Overpass:wght@700;900&display=swap"><style>body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body><script type="module">
+// dev viewer: stage.html?stage=taipei&s=0.1&lat=0&h=2.2&back=7&q=1  or &pos=x,y,z&look=x,y,z  or &top=900 ; several views: &views=s:0.1|s:0.3|top:900
+import {THREE,U} from './js/core.js';import {Post} from './js/post.js';import {loadStage} from './js/stage.js';import {CARS,CarModel} from './js/cars.js';import {loadFonts} from './js/fonts.js';
+const P=new URLSearchParams(location.search);const q=+(P.get('q')??1);await loadFonts();
+const def=(await import('./js/stage-'+P.get('stage')+'.js')).default;
+const r=new THREE.WebGLRenderer({antialias:false});r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+const t0=performance.now();const S=await loadStage(def,r,q,(p,t)=>console.log((p*100|0)+'% '+t+' '+(performance.now()-t0|0)+'ms'));
+const post=new Post(r);post.opt.msaa=2;post.opt.blur=false;post.resize(innerWidth,innerHeight);Object.assign(post.g,def.grade||{});
+const cam=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.3,7000);const car=new CarModel(CARS[+(P.get('car')||0)],true);S.scene.add(car.root);
+window.view=(o)=>{const s=(+(o.s??.02))*S.trk.length,lat=+(o.lat??0);const a=S.trk.at(s,lat);car.root.position.set(a.x,a.y,a.z);car.root.rotation.set(0,a.yaw,0);cam.up.set(0,1,0);cam.fov=+(o.fov||62);cam.updateProjectionMatrix();
+ if(o.pos){cam.position.set(...o.pos.split(',').map(Number));cam.lookAt(...o.look.split(',').map(Number))}else if(o.top){cam.position.set(a.x*0+(+(o.cx||0)),+o.top,+(o.cz||0));cam.up.set(0,0,-1);cam.lookAt(+(o.cx||0),0,+(o.cz||0))}else{const bk=+(o.back??7),h=+(o.h??2.4);const b=S.trk.at(s-bk,lat);cam.position.set(b.x,b.y+h,b.z);const c=S.trk.at(s+12,lat*.6);cam.lookAt(c.x,c.y+1.2,c.z);if(o.rev){cam.lookAt(b.x*2-c.x,b.y+1.2,b.z*2-c.z)}}
+ cam.updateMatrixWorld();for(let i=0;i<(+(o.warm||2));i++)S.update(.4,cam,{s,car:car.root.position});S.prerender(cam);post.first=true;r.info.autoReset=false;r.info.reset();post.render(S.scene,cam,.016);return{calls:r.info.render.calls,tris:r.info.render.triangles}};
+window.S=S;window.THREE=THREE;const o=Object.fromEntries(P);console.log(JSON.stringify(window.view(o)),'len',S.trk.length|0);window.ready=1;
+</script></body></html>

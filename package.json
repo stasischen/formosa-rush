@@ -1,0 +1,21 @@
+{
+  "name": "formosa-rush",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "狂飆福爾摩沙：台灣主題的瀏覽器 3D 賽車遊戲",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "mkdir -p out && node tools/test-race.mjs 0 0 out/taipei 0 0 race && node tools/test-race.mjs 1 0 out/jiufen 0 0 race && node tools/test-race.mjs 2 0 out/taroko 0 0 race",
+    "test:tour": "mkdir -p out && node tools/test-tour.mjs 0 0 out/tour 0 0 tour",
+    "test:time": "mkdir -p out && node tools/test-timetrial.mjs 1 0 out/time 0 0 time"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "draco3dgltf": "^1.5.9",
+    "meshoptimizer": "^1.3.0",
+    "playwright": "^1.50.0"
+  }
+}

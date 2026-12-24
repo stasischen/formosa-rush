@@ -1,0 +1,3 @@
+// node views.mjs <stage> <outPrefix> <q> "s=0.02" "s=0.3&h=6&back=14" "top=1500" "pos=..&look=.."   (one load, many shots)
+import {open} from './shot.mjs';const [,,stage,out,q,...v]=process.argv;const x=await open(`stage.html?stage=${stage}&q=${q}&s=0.02`,+(process.env.W||960),+(process.env.H||540));await x.p.waitForFunction(()=>window.ready,null,{timeout:400000}).catch(e=>console.log('TIMEOUT'));
+let i=0;for(const s of v){const o=Object.fromEntries(new URLSearchParams(s));const r=await x.p.evaluate(o=>window.view(o),o);await x.p.waitForTimeout(150);await x.p.screenshot({path:`${out}${i}.png`,timeout:120000});console.log(i,s,JSON.stringify(r));i++}await x.close();

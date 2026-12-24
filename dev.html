@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;900&family=WDXL+Lubrifont+TC&family=LXGW+WenKai+TC:wght@700&family=Overpass:wght@700;900&display=swap"><style>body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body><script type="module">
+import {THREE,U} from './js/core.js';import {bakeSky,skyDome} from './js/sky.js';import {Post} from './js/post.js';import {CARS,CarModel,trafficGeo,sharedProp} from './js/cars.js';
+const P=new URLSearchParams(location.search);
+await Promise.all([document.fonts.load('400 40px "WDXL Lubrifont TC"','雲豹藍鵲台灣黑熊太魯閣高麗菜一顆五十'),document.fonts.load('900 40px "Noto Sans TC"','阿嬤滷肉飯珍奶超人熱炒起跳85'),document.fonts.load('900 40px "Overpass"','TAXI')]).catch(e=>console.log(e));
+const r=new THREE.WebGLRenderer({antialias:false});r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);r.shadowMap.enabled=true;r.info.autoReset=true;
+const s={sun:new THREE.Vector3(-.55,.42,-.5),sunCol:'#ffd9a8',zenith:'#1d5fae',mid:'#5d9bd2',horizon:'#cfe0e6',ground:'#6c7466',cloudLit:'#fff3e0',cloudShade:'#8ea2bb',cloudAmb:'#b9cbe0',cover:.55,disc:120};
+if(P.get('sky')=='dusk')Object.assign(s,{sun:new THREE.Vector3(.2,.1,-.9),sunCol:'#ff9a4a',zenith:'#2b3a78',mid:'#a0648c',horizon:'#ffab6b',ground:'#3a2a38',cloudLit:'#ff9a62',cloudShade:'#4c3f6b',cloudAmb:'#6a5a8c',cover:.62,sunGlow:1.2});
+const rt=await bakeSky(r,s,1);const sc=new THREE.Scene();const pm=new THREE.PMREMGenerator(r);sc.environment=pm.fromEquirectangular(rt.texture).texture;const dome=skyDome(rt.texture,s);dome.scale.setScalar(900);sc.add(dome);
+const sun=new THREE.DirectionalLight('#ffe2bd',3.4);sun.position.copy(s.sun).multiplyScalar(30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14});sc.add(sun);
+Object.assign(U.sun,s.sun.clone().normalize());
+const gnd=new THREE.Mesh(new THREE.PlaneGeometry(200,200).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:'#4b4d50',roughness:.8}));gnd.receiveShadow=true;sc.add(gnd);
+const list=(P.get('cars')||'leopard,magpie,bear,taxi,floral,truck').split(',');const lod=P.get('lod')!=='1';
+list.forEach((id,i)=>{const m=new CarModel(CARS.find(c=>c.id==id),lod);m.root.position.set((i%3-1)*3.4,0,Math.floor(i/3)*-6);if(P.get('rear'))m.root.rotation.y=Math.PI;m.root.rotation.y+=.5;sc.add(m.root);m.animate(.016,10,.2,0,0,true)});
+if(P.get('traffic')){const kinds=[['sedan','#ffb300',true],['sedan','#d8dadd',false],['scooter','#d8232a','#fff','#2b5fb0',false],['scooter','#20242c','#ffc400','#ffd94a',true],['bus','#2a7de1'],['garbage']];kinds.forEach((k,i)=>{const m=new THREE.Mesh(trafficGeo(...k),sharedProp());m.castShadow=true;m.position.set([-6,-3,-1,1,5,10][i],0,0);m.rotation.y=(P.get('rear')?Math.PI:0)+.5;sc.add(m)})}
+const cam=new THREE.PerspectiveCamera(+P.get('fov')||35,innerWidth/innerHeight,.1,2000);const cp=(P.get('cam')||'0,3,13').split(',').map(Number),ct=(P.get('at')||'0,.6,-2').split(',').map(Number);cam.position.set(...cp);cam.lookAt(...ct);
+const post=new Post(r);post.resize(innerWidth,innerHeight);Object.assign(post.g,{exposure:+P.get('ex')||.8,shaft:.3});post.render(sc,cam,.016);window.ready=1;console.log(JSON.stringify(r.info.render),r.info.memory.geometries);
+</script></body></html>

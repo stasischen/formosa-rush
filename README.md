@@ -1,0 +1,70 @@
+# 狂飆福爾摩沙 Formosa Rush
+
+台灣主題的 3D 賽車遊戲，直接在瀏覽器裡玩，不需要安裝或建置。
+
+- **三條賽道**：雨夜的台北信義區、黃昏的九份山城、太魯閣清水斷崖
+- **六台車**：雲豹 GT、藍鵲 RS、黑熊 V8、小黃 TAXI、花布甩尾號、藍色小發財
+- **三種模式**：環島巡迴賽（三站積分）、單場競速、計時挑戰（跟自己的幽靈車比）
+
+## 執行
+
+瀏覽器不允許直接從檔案開啟 ES module，所以要先開一個本機伺服器：
+
+```sh
+npm start        # 等同 python3 -m http.server 8080
+```
+
+然後打開 <http://localhost:8080>。需要支援 WebGL 2 的瀏覽器；字型從 Google Fonts 載入，離線時會改用系統字型。
+
+## 操作
+
+| 按鍵 | 動作 |
+|---|---|
+| 方向鍵或 WASD | 駕駛 |
+| 空白鍵 | 手煞車甩尾 |
+| Shift 或 N | 氮氣 |
+| C | 換視角 |
+| R | 回到賽道 |
+| Esc 或 P | 暫停 |
+
+手把：RT 油門、LT 煞車、A 手煞車、X 氮氣、Y 視角、Start 暫停。手機有觸控按鈕，油門自動。
+
+## 檔案
+
+| 位置 | 內容 |
+|---|---|
+| `index.html`、`css/style.css` | 頁面與介面樣式 |
+| `js/main.js` | 啟動、選單、賽事流程、畫質自動調整 |
+| `js/game.js`、`js/physics.js` | 比賽規則、鏡頭、駕駛物理、對手 AI |
+| `js/stage-taipei.js`、`stage-jiufen.js`、`stage-taroko.js` | 三條賽道，格式說明在 `js/stage.js` |
+| `js/cars.js`、`livery.js`、`carmesh.js` | 車輛、塗裝、車體網格 |
+| `js/textures.js`、`props.js`、`world.js`、`track.js` | 表面材質、道具、地形、路面 |
+| `js/sky.js`、`post.js`、`fx.js` | 天空、後製、特效 |
+| `js/ui.js`、`gauge.js`、`audio.js`、`input.js` | 介面、速度表、音效配樂、輸入 |
+| `tools/` | 自動測試與車體轉檔工具 |
+| `stage.html`、`dev.html`、`js/stage-test.js` | 開發用的場景檢視頁，遊戲本身用不到 |
+| `CONTRACT.md` | 模組之間的介面約定 |
+
+## 測試
+
+```sh
+npm install && npx playwright install chromium
+npm test             # 三條賽道各跑完一整場
+npm run test:tour    # 三站巡迴賽與積分
+npm run test:time    # 計時挑戰與幽靈車
+```
+
+測試用軟體繪圖執行，只驗證流程和規則，量不出實際的畫面流暢度。
+
+## 已知狀況
+
+- 還沒有在實體顯示卡、手機和手把上驗證過，音量平衡也還沒有人實際聽過。
+- 九份老街路段只有路緣石，擦到邊會像撞到隱形牆。
+- 太魯閣的隧道口旁有小縫隙，回頭看才會注意到。
+
+## 出處與授權
+
+- 跑車車體改作自 [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept)（Khronos glTF Sample Assets），依 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授權使用。已簡化網格、移除標誌與貼圖並重新塗裝。原始模型由 Unity Fan 以公眾領域釋出。
+- [three.js](https://threejs.org) r170，MIT 授權，全文在 `vendor/THREE-LICENSE.txt`。
+- 字型 Overpass、Barlow Condensed、思源黑體、思源宋體、霞鶩文楷、WDXL Lubrifont，皆為開放授權，由 Google Fonts 提供。
+- 場景、塗裝、音效與配樂都由程式產生。招牌店名與選手皆為虛構，賽道以真實地點為靈感，並非實際路線。

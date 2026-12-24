@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>狂飆福爾摩沙</title>
+<meta name="claude:search" content="A 3D arcade racing game set in Taiwan, played in the browser: rainy neon Taipei streets under the 101 tower, the lantern-lit hill roads of Jiufen at dusk, and the sea cliffs of Taroko. Pick a car such as the clouded leopard GT, a yellow cab or a little blue truck, then race a three-stop tour, a single race or a time trial with drifting and bubble-tea nitro. Menus and HUD look like Taiwanese road signs. Also called Formosa Rush, a Need for Speed or Ridge Racer style driving game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#00593a">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="ui">
+
+  <!-- loading: visible before any script runs -->
+  <section id="boot" class="screen on" aria-live="polite">
+    <div class="bootsign">
+      <p class="logo">狂飆福爾摩沙</p>
+      <p class="logoen">Formosa Rush</p>
+    </div>
+    <div class="bootroad">
+      <div id="bootLine" role="progressbar" aria-label="載入進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <svg id="bootTruck" viewBox="0 0 92 46" aria-hidden="true"><path fill="#2f6fdc" d="M2 14h54v16H2z"/><path fill="#1d4fae" d="M2 24h54v6H2z"/><path fill="#8fc25a" d="M6 14a6 6 0 0 1 11-3 6 6 0 0 1 11 0 6 6 0 0 1 11 0 6 6 0 0 1 11 3z"/><path fill="#2f6fdc" d="M58 4h18c4 0 6 2 8 6l5 11v9H58z"/><path fill="#0d1a2c" d="M64 8h12c2 0 3 1 4 3l3 8H64z"/><path fill="#fff3c0" d="M84 22h5v5h-5z"/><g fill="#15181c"><circle cx="17" cy="35" r="9"/><circle cx="73" cy="35" r="9"/></g><g fill="#dfe3e8"><circle cx="17" cy="35" r="4"/><circle cx="73" cy="35" r="4"/></g></svg>
+      </div>
+      <p><span id="bootText">準備上路</span><b id="bootPct">0%</b></p>
+    </div>
+    <p id="bootTip">車過彎道先收油，再輕點手煞車，甩尾才漂亮。</p>
+  </section>
+
+  <!-- title -->
+  <section id="title" class="screen" aria-label="標題畫面">
+    <div class="gantry" aria-hidden="true"></div>
+    <div class="titlesign board">
+      <span class="exit">出口 <b>101</b></span>
+      <h1 class="logo">狂飆福爾摩沙</h1>
+      <p class="logoen">Formosa Rush</p>
+    </div>
+    <button id="titleGo" class="yellow"><i class="chev"></i><span class="mouse">按任意鍵上路</span><span class="finger">點一下上路</span><i class="chev"></i></button>
+  </section>
+
+  <!-- main menu -->
+  <section id="menu" class="screen" aria-label="主選單">
+    <header>
+      <p class="logo">狂飆福爾摩沙</p>
+      <nav>
+        <button id="mHelp" class="plain">操作說明</button>
+        <button id="mSet" class="plain">設定</button>
+        <button id="mCred" class="plain">製作資訊</button>
+      </nav>
+    </header>
+    <div id="mModes" role="radiogroup" aria-label="比賽模式"></div>
+    <div id="mStages" class="board" role="radiogroup" aria-label="賽道"></div>
+    <div id="mStats" class="board blue" aria-label="車輛性能"></div>
+    <div id="mCar">
+      <button id="carPrev" class="chevsign" aria-label="上一台車"><i class="chev l"></i></button>
+      <div id="plate" aria-live="polite"><span id="plateNo"></span><b id="plateName"></b><i id="plateDots"></i></div>
+      <button id="carNext" class="chevsign" aria-label="下一台車"><i class="chev"></i></button>
+      <p id="carDesc"></p>
+    </div>
+    <button id="mGo" class="yellow"><span>出發</span><small id="mGoSub"></small></button>
+  </section>
+
+  <!-- stage title card during the fly-over -->
+  <section id="intro" class="overlay" aria-live="polite"><div class="board"><div id="introShield"></div><div><h2 id="introName"></h2><p id="introEn"></p><p id="introMeta"></p></div></div><p id="introDesc"></p><p id="introSkip"><span class="mouse">按任意鍵略過</span><span class="finger">點一下略過</span></p></section>
+
+  <!-- in-race display -->
+  <section id="hud" class="overlay" aria-label="賽況">
+    <div id="hPos" class="board"><div class="rank"><b id="hRank">1</b><span id="hTotal">/6</span></div><dl><dt>圈數</dt><dd id="hLap">1/3</dd><dt>時間</dt><dd id="hTime">0:00.00</dd><dt id="hBestL">最佳</dt><dd id="hBest">--</dd></dl></div>
+    <ol id="hStand"></ol>
+    <canvas id="hMap" width="10" height="10" aria-hidden="true"></canvas>
+    <div id="hDelta"></div>
+    <div id="hDrift"><i class="chev"></i><i class="chev"></i><i class="chev"></i><b id="hDriftN">0</b><span id="hDriftM">×1</span></div>
+    <div id="hWrong"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fff"/><circle cx="50" cy="50" r="44" fill="#d3121f"/><path fill="#fff" d="M18 41h64v18H18z"/></svg><div><b>逆向行駛</b><span class="mouse">按 R 回到賽道</span><span class="finger">請掉頭</span></div></div>
+    <div id="hDash">
+      <svg id="hCup" viewBox="0 0 84 132" role="img" aria-label="珍奶氮氣"><defs><clipPath id="cupIn"><path d="M11 33h62l-8 91q-1 5-6 5H25q-5 0-6-5z"/></clipPath><linearGradient id="cgT" y2="1" x2="0"><stop stop-color="#e9bd8b"/><stop offset=".45" stop-color="#c98a52"/><stop offset="1" stop-color="#8a4f28"/></linearGradient><linearGradient id="cgS"><stop stop-color="#000" stop-opacity=".42"/><stop offset=".2" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".82" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient><linearGradient id="cgG" y2="1" x2="0"><stop stop-color="#1d262a" stop-opacity=".62"/><stop offset="1" stop-color="#0a0e10" stop-opacity=".82"/></linearGradient><linearGradient id="cgW"><stop stop-color="#b3134e"/><stop offset=".4" stop-color="#ff7fb0"/><stop offset="1" stop-color="#a60f46"/></linearGradient><linearGradient id="cgR"><stop stop-color="#8b9599"/><stop offset=".22" stop-color="#fff"/><stop offset=".6" stop-color="#9aa5a9"/><stop offset="1" stop-color="#e9eef0"/></linearGradient><radialGradient id="cgP" cx=".35" cy=".3" r=".8"><stop stop-color="#a8795a"/><stop offset=".22" stop-color="#4a2814"/><stop offset="1" stop-color="#140702"/></radialGradient></defs>
+        <path d="M11 33h62l-8 91q-1 5-6 5H25q-5 0-6-5z" fill="url(#cgG)"/><g clip-path="url(#cupIn)"><path d="M41 128 54 20h8L49 128z" fill="url(#cgW)" opacity=".55"/><g id="cupTea"><path d="M-4 34q22-6 44 0t48 0v112H-4z" fill="url(#cgT)"/><path d="M-4 34q22-6 44 0t48 0v6q-24 6-48 0t-44 0z" fill="#ffe6c4"/></g><g id="cupPearl" fill="url(#cgP)"></g><path d="M8 30h68v102H8z" fill="url(#cgS)"/><path d="M20 40l6 78" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/><path d="M27.500 40l1 14" stroke="#fff" stroke-width="1.600" stroke-linecap="round" opacity=".6"/></g><path d="M11 33h62l-8 91q-1 5-6 5H25q-5 0-6-5z" fill="none" stroke="#e8f0f2" stroke-opacity=".6" stroke-width="1.300"/><path d="M53.600 29 57 1h9l-4 28z" fill="url(#cgW)"/><rect x="6" y="27" width="72" height="7" rx="3.200" fill="url(#cgR)"/></svg>
+      <canvas id="hDial" width="10" height="10" role="img" aria-label="時速表"></canvas>
+    </div>
+  </section>
+
+  <section id="count" class="overlay" aria-live="assertive"><div class="light"><i></i><i></i><i></i></div><canvas id="led" width="264" height="136"></canvas></section>
+  <div id="toasts" aria-live="polite"></div>
+
+  <!-- touch controls -->
+  <section id="touch" aria-label="觸控操作">
+    <div id="tSteer"><i class="chev l"></i><i class="chev"></i><span id="tKnob"></span></div>
+    <button id="tPause" aria-label="暫停"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+    <button id="tNitro" data-t="nitro">氮氣</button>
+    <button id="tDrift" data-t="drift">甩尾</button>
+    <button id="tBrake" data-t="brake">煞車</button>
+  </section>
+
+  <section id="pause" class="screen" aria-label="暫停">
+    <div class="pausebox">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M30 1h40l29 29v40L70 99H30L1 70V30z"/><path fill="#d3121f" d="M31.500 5h37L95 31.500v37L68.500 95h-37L5 68.500v-37z"/><text x="50" y="69" text-anchor="middle" font-size="54" font-weight="900" fill="#fff">停</text></svg>
+      <h2>比賽暫停</h2>
+      <button id="pGo" class="yellow">繼續比賽</button>
+      <button id="pRe" class="white">重新開始</button>
+      <button id="pSet" class="white">設定</button>
+      <button id="pHelp" class="white">操作說明</button>
+      <button id="pQuit" class="white">回主選單</button>
+    </div>
+  </section>
+
+  <section id="results" class="screen" aria-label="比賽結果">
+    <div class="board resbox">
+      <header><div id="rShield"></div><div><h2 id="rTitle"></h2><p id="rSub"></p></div></header>
+      <ol id="rRows"></ol>
+      <dl id="rFacts"></dl>
+      <footer><button id="rNext" class="yellow">下一站</button><button id="rAgain" class="white">再跑一次</button><button id="rQuit" class="white">回主選單</button></footer>
+    </div>
+  </section>
+
+  <dialog id="dlgSet" class="board blue" aria-labelledby="sH">
+    <h2 id="sH">設定</h2>
+    <fieldset id="sQ"><legend>畫質</legend></fieldset>
+    <label class="rng" for="sMaster"><span>總音量</span><input id="sMaster" type="range" min="0" max="100"><output></output></label>
+    <label class="rng" for="sMusic"><span>音樂</span><input id="sMusic" type="range" min="0" max="100"><output></output></label>
+    <label class="rng" for="sSfx"><span>音效</span><input id="sSfx" type="range" min="0" max="100"><output></output></label>
+    <fieldset id="sCam"><legend>視角</legend></fieldset>
+    <label class="tog" for="sAssist"><span>轉向輔助<small>高速過彎時幫你把車頭拉回來</small></span><input id="sAssist" type="checkbox" role="switch"></label>
+    <button class="yellow close">完成</button>
+  </dialog>
+
+  <dialog id="dlgHelp" class="board blue" aria-labelledby="hH">
+    <h2 id="hH">操作說明</h2>
+    <div class="helpcols">
+      <dl class="keys finger">
+        <dt><b>左下滑桿</b></dt><dd>往左右推就轉向，油門會自動踩</dd>
+        <dt><b>甩尾</b></dt><dd>轉彎時按住，放開就拉正</dd>
+        <dt><b>氮氣</b></dt><dd>杯子有珍奶就能按</dd>
+        <dt><b>煞車</b></dt><dd>按住減速，停下後會倒車</dd>
+      </dl>
+      <dl class="keys mouse">
+        <dt><kbd>W</kbd><kbd>↑</kbd></dt><dd>油門</dd>
+        <dt><kbd>S</kbd><kbd>↓</kbd></dt><dd>煞車、倒車</dd>
+        <dt><kbd>A</kbd><kbd>D</kbd><kbd>←</kbd><kbd>→</kbd></dt><dd>轉向</dd>
+        <dt><kbd>空白鍵</kbd></dt><dd>手煞車甩尾</dd>
+        <dt><kbd>Shift</kbd><kbd>N</kbd></dt><dd>氮氣</dd>
+        <dt><kbd>C</kbd></dt><dd>切換視角</dd>
+        <dt><kbd>R</kbd></dt><dd>回到賽道</dd>
+        <dt><kbd>Esc</kbd><kbd>P</kbd></dt><dd>暫停</dd>
+      </dl>
+      <div class="tips">
+        <h3>怎麼跑得快</h3>
+        <p>高速入彎時邊轉向邊拉手煞車，就會開始甩尾。角度越大、撐得越久，分數倍率越高。</p>
+        <p>甩尾、貼近超車、撿路上的珍奶，都會把杯子裝滿。按下氮氣就一口氣喝掉。</p>
+        <p>手把可以直接插上：右扳機油門，左扳機煞車，A 手煞車，X 氮氣，Y 視角，Start 暫停。</p>
+        <p class="finger">手機橫著拿，視野比較寬。</p>
+      </div>
+    </div>
+    <button class="yellow close">知道了</button>
+  </dialog>
+
+  <dialog id="dlgCred" class="board blue" aria-labelledby="cH">
+    <h2 id="cH">製作資訊</h2>
+    <p>跑車車體改作自 Car Concept（Khronos glTF Sample Assets），依 CC BY 4.0 授權使用，已簡化網格、移除標誌與貼圖並重新塗裝。原始模型由 Unity Fan 以公眾領域釋出。</p>
+    <p>3D 繪圖使用 three.js（MIT 授權）。字型為 Overpass、Barlow Condensed、思源黑體、思源宋體、霞鶩文楷與 WDXL Lubrifont，皆為開放授權，由 Google Fonts 提供。</p>
+    <p>場景、塗裝、音效與配樂都由程式即時產生。招牌店名與選手皆為虛構，賽道以真實地點為靈感，並非實際路線。上路請遵守交通規則。</p>
+    <button class="yellow close">關閉</button>
+  </dialog>
+</div>
+
+<link id="gf" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,600;1,700&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@900&family=Overpass:wght@600;700;900&family=WDXL+Lubrifont+TC&display=swap">
+<script type="module">
+// Download the two big files first so the bar shows real bytes, then start the game.
+const $ = i => document.getElementById(i), show = (p, t) => { $('bootLine').style.setProperty('--p', p); $('bootLine').ariaValueNow = Math.round(p * 100); $('bootPct').textContent = Math.round(p * 100) + '%'; if (t) $('bootText').textContent = t; };
+const big = [['vendor/three.module.min.js', 691648], ['js/carmesh.js', 1015624]], total = big.reduce((a, b) => a + b[1], 0); let got = 0;
+await Promise.all(big.map(async ([u]) => { try { const r = (await fetch(u)).body.getReader(); for (; ;) { const { done, value } = await r.read(); if (done) break; got += value.length; show(Math.min(1, got / total) * .5, `下載遊戲檔案 ${(got / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB`); } } catch { } }));
+show(.5, '發動引擎');
+try { await import('./js/main.js'); } catch (e) { console.error(e); $('boot').classList.add('on'); $('bootText').textContent = '載入失敗，請重新整理頁面再試一次'; }
+</script>
+</body>
+</html>
