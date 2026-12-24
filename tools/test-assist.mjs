@@ -8,8 +8,8 @@ p.on('console',m=>{const t=m.text();if(!/GPU stall|unable to serialize/i.test(t)
 await p.addInitScript(({q})=>{globalThis.__noLoop=1;try{localStorage.setItem('rush.settings',JSON.stringify({quality:['low','medium','high'][q]}))}catch{}},{q:+q});
 await p.goto('http://localhost:'+srv.address().port+'/');const t0=Date.now();await p.waitForFunction(()=>window.__rush,null,{timeout:400000}).catch(()=>console.log('BOOT TIMEOUT'));console.log('boot ms',Date.now()-t0);
 await p.evaluate(()=>{for(let i=0;i<3;i++)__rush.tick(.016,{steer:0,gas:0,brake:0})});if(process.env.MENU){await p.screenshot({path:pre+'_title.png'});await p.keyboard.press('Enter');await p.waitForTimeout(700);await p.evaluate(()=>__rush.tick(.016,{steer:0,gas:0,brake:0}));await p.screenshot({path:pre+'_menu.png'})}
-const run = ({ si, ci, help, bot, mode, log: want }) => (async () => {
-  const R = __rush; R.settings.help = help; await R.begin({ mode, car: ci, stage: si, quick: true }); const g = R.race, p = g.p, T = g.trk; R.post.render = () => { }; R.stage.prerender = () => { }; R.ui.toast = () => { }; g.live = null;
+const run = ({ si, ci, help, bot, mode, tier, log: want }) => (async () => {
+  const R = __rush; R.settings.help = help; await R.begin({ mode, car: ci, stage: si, quick: true, tier }); const g = R.race, p = g.p, T = g.trk; R.post.render = () => { }; R.stage.prerender = () => { }; R.ui.toast = () => { }; g.live = null;
   const log = []; let hits = 0, rail = 0, n = 0, drifts = 0, held = 0, turn = 0; const col = p.collideRail.bind(p); p.collideRail = dt => { const k = p.events.length, V = p.speed; col(dt); if (p.events.length > k) { hits++; if (log.length < 14) log.push([g.t.toFixed(0), 's' + (p.loc.s / T.length).toFixed(3), 'v' + V.toFixed(0), 'hit' + p.events.at(-1)[1].toFixed(2), 'k' + T.k[p.loc.i].toFixed(3), 'lat' + p.loc.lat.toFixed(1), 'beta' + p.beta.toFixed(2), p.drift ? 'D' : ''].join(' ')); } if (p.scrape) rail += dt; }; const dt = 1 / 60, late = [];
   while (R.state !== 'results' && n < 30000) {
     const i = { steer: 0, gas: 1, brake: 0, drift: false, nitro: false };
@@ -19,7 +19,7 @@ const run = ({ si, ci, help, bot, mode, log: want }) => (async () => {
     }
     const was = p.drift; R.tick(dt, i); if (p.drift && !was) drifts++; n++; if (n % 500 === 0) await new Promise(r => setTimeout(r));
   }
-  const res = g.results(), me = res.find(r => r.me); return { help, bot, time: +me.time.toFixed(1), pos: me.pos, wallHits: hits, wallSec: +rail.toFixed(1), drifts, steerChanges: turn, log: want ? log : undefined, ok: isFinite(p.x + p.z) && R.state === 'results' };
+  const res = g.results(), me = res.find(r => r.me); return { help, bot, tier, time: +me.time.toFixed(1), lap: me.best ? +me.best.toFixed(1) : null, score: Math.round(g.score), behind: res[1] ? +(me.time - res.find(r => !r.me).time).toFixed(1) : null, pos: me.pos, wallHits: hits, wallSec: +rail.toFixed(1), drifts, steerChanges: turn, log: want ? log : undefined, ok: isFinite(p.x + p.z) && R.state === 'results' };
 })();
-for (const [help, bot] of (process.env.ONLY ? JSON.parse(process.env.ONLY) : [['easy', 'none'], ['easy', 'steer'], ['easy', 'drift'], ['normal', 'steer'], ['normal', 'drift'], ['pro', 'steer']])) console.log(si, JSON.stringify(await p.evaluate(run, { si: +si, ci: +ci, help, bot, mode, log: !!process.env.LOG })));
+for (const [help, bot] of (process.env.ONLY ? JSON.parse(process.env.ONLY) : [['easy', 'none'], ['easy', 'steer'], ['easy', 'drift'], ['normal', 'steer'], ['normal', 'drift'], ['pro', 'steer']])) console.log(si, JSON.stringify(await p.evaluate(run, { si: +si, ci: +ci, help, bot, mode, tier: +(process.env.TIER || 0), log: !!process.env.LOG })));
 await b.close(); srv.close();

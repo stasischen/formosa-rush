@@ -1,5 +1,6 @@
 // Menus, race display and touch controls. Everything on screen is a Taiwanese road sign of some kind.
 import { Gauge } from './gauge.js';
+import { TIERS, MEDALS, UNLOCK, GOALS } from './career.js';
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
@@ -13,7 +14,7 @@ const MODES = [
 ];
 const HELP = { easy: '車會自己跟著路走，油門和進彎減速都自動。你只管換線、甩尾、噴氮氣。', normal: '方向自己打。進彎會自動減速，快撞上護欄時幫你拉回來。', pro: '完全不介入，煞車點和路線都靠自己。' };
 const STATS = ['極速', '加速', '抓地', '甩尾'];
-const TIPS = ['車過彎道先收油，再輕點手煞車，甩尾才漂亮。', '貼著車流超車有獎勵，貼太近就只有修車單。', '路上的珍奶撿起來，杯子滿了就能噴氮氣。', '聽到給愛麗絲就是垃圾車來了，記得讓一讓。', '小發財極速低，但是氮氣又大杯又持久。', '小黃抓地力最好，髮夾彎很多的路線可以選它。'];
+const TIPS = ['車過彎道先收油，再輕點手煞車，甩尾才漂亮。', '貼著車流超車有獎勵，貼太近就只有修車單。', '路上的珍奶撿起來，杯子滿了就能噴氮氣。', '聽到給愛麗絲就是垃圾車來了，記得讓一讓。', '小發財極速低，但是氮氣又大杯又持久。', '小黃抓地力最好，髮夾彎很多的路線可以選它。', '贏一場就能升級，職業組和車神組的對手不會等你。', '甩尾分數會一直累積，十萬分換一台花布掀背車。'];
 export const DEFAULT_SETTINGS = { quality: 'auto', master: .8, music: .6, sfx: .9, help: 'normal', steer: 'pads', camera: 0 };
 
 // Route marker for a stage: provincial blue shield, county white square, or a city street sign.
@@ -23,13 +24,14 @@ export function shieldSVG(st) {
   if (/c102|102|jiufen/.test(s)) return svg(`<rect x="6" y="8" width="88" height="72" rx="6" fill="#fff"/><rect x="11" y="13" width="78" height="62" rx="3" fill="none" stroke="#14181b" stroke-width="4"/>${tx(50, 59, 40, '#14181b', '102')}`);
   return svg(`<rect x="2" y="16" width="96" height="56" rx="7" fill="#1b4fa8"/><rect x="6" y="20" width="88" height="48" rx="4" fill="none" stroke="#fff" stroke-width="3"/>${tx(50, 46, 25, '#fff', '信義路')}${tx(50, 62, 13, '#fff', 'Xinyi Rd.')}`);
 }
+const medal = (m, size = '') => `<svg class="md m${m} ${size}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/>${m ? `<path d="M10 4.6l1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8L4.5 8.6l3.8-.5z"/>` : ''}</svg>`;
 const ARROW = r => `<svg class="arw" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" transform="rotate(${r} 12 12)" d="M12 1 21 11h-6v12H9V11H3z"/></svg>`;
 
 export class UI {
   constructor({ cars, stages, settings, sel, on = {} }) {
     this.cars = cars; this.stages = stages; this.on = on; this.s = { ...DEFAULT_SETTINGS, ...settings }; this.screen = 'boot'; this._first = true; this._h = {}; this._rec = {}; this._pearls = 0; this._t = { steer: 0, brake: false, drift: false, nitro: false };
     let v = {}; try { v = JSON.parse(localStorage.getItem('formosa.pick') || '{}'); } catch { } if (sel) v = sel; this._src = settings || {};
-    this.sel = { mode: MODES.some(m => m.id === v.mode) ? v.mode : 'race', car: clamp(v.car | 0, 0, cars.length - 1), stage: clamp(v.stage | 0, 0, stages.length - 1) };
+    this.sel = { mode: MODES.some(m => m.id === v.mode) ? v.mode : 'race', car: clamp(v.car | 0, 0, cars.length - 1), stage: clamp(v.stage | 0, 0, stages.length - 1), tier: clamp(v.tier | 0, 0, 2) };
     this.reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
     if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch'); else addEventListener('touchstart', () => document.body.classList.add('touch'), { once: true, passive: true });
     this.buildMenu(); this.buildSettings(); this.buildCup(); this.buildTouch(); this.bind(); this.sizeCanvases(); this.paintSel();
@@ -45,10 +47,18 @@ export class UI {
     this.mb = pick(MODES, $('mModes'), (b, m) => { b.id = 'mode-' + m.id; b.append(m.name, el('small', '', m.sub)); b.onclick = () => this.setMode(m.id); });
     this.sb = pick(this.stages, $('mStages'), (b, s, i) => { b.id = 'stage-' + s.id; b.innerHTML = ARROW([0, 45, 90][i % 3]) + `<span class="shd">${shieldSVG(s)}</span>`; const t = el('span'); t.append(el('b', '', s.name), el('em')); b.append(t); b.onclick = () => this.setStage(i); });
     this.sdesc = el('p'); $('mStages').append(this.sdesc);
+    this.tb = pick(TIERS, $('mTier'), (b, t, i) => { b.id = 'tier-' + i; b.append(el('span', '', t)); b.onclick = () => this.setTier(i); });
     this.bars = STATS.map(n => { const b = el('div', 'bar'); b.append(el('i')); $('mStats').append(el('span', '', n), b); return b; });
     for (const _ of this.cars) $('plateDots').append(el('i'));
   }
   setMode(id) { this.sel.mode = id; this.snd('click'); if (id === 'tour' && this.sel.stage) { this.sel.stage = 0; this.preview(); } this.paintSel(); this.save(); }
+  setTier(i) {
+    if (i > this.open) { this.snd('hover'); $('mTierNote').classList.remove('nudge'); void $('mTierNote').offsetWidth; $('mTierNote').classList.add('nudge'); return; }
+    this.sel.tier = i; this.snd('click'); this.paintSel(); this.save(); this.on.tier?.(i);
+  }
+  career(c) { this.c = c; this.sel.tier = Math.min(this.sel.tier, this.open); if (!c.has(this.cars[this.sel.car].id)) this.sel.car = 0; this.paintSel(); }
+  get open() { return this.c ? this.c.d.open : 0; }
+  get locked() { const id = this.cars[this.sel.car].id; return this.c && !this.c.has(id) ? UNLOCK[id] : null; }
   setCar(i) { this.sel.car = (i + this.cars.length) % this.cars.length; this.snd('click'); this.paintSel(); this.preview(); }
   setStage(i) { this.sel.stage = (i + this.stages.length) % this.stages.length; this.snd('click'); this.paintSel(); this.preview(); }
   preview() { this.save(); this.on.preview?.({ mode: this.sel.mode, car: this.sel.car, stage: this.sel.stage }); }
@@ -57,13 +67,17 @@ export class UI {
     const { mode, car, stage } = this.sel, tour = mode === 'tour', c = this.cars[car], st = this.stages[stage];
     MODES.forEach((m, i) => { this.mb[i].setAttribute('aria-checked', m.id === mode); this.mb[i].tabIndex = m.id === mode ? 0 : -1; });
     this.stages.forEach((s, i) => { const b = this.sb[i], r = this._rec[s.id]; b.setAttribute('aria-checked', i === stage); b.tabIndex = i === stage ? 0 : -1; const e = b.querySelector('em'), laps = `${s.laps || 3} 圈`; if (tour) e.textContent = `第 ${i + 1} 站，${laps}`; else if (mode === 'time' && r) e.textContent = `最佳 ${fmt(r)}`; else e.replaceChildren(el('i', '', s.en ? s.en + '，' : ''), laps); });
-    $('mStages').classList.toggle('tour', tour); this.sdesc.textContent = st.desc || '';
-    $('plateNo').textContent = c.plate || ''; $('plateName').textContent = c.name; $('carDesc').textContent = c.desc || '';
+    const trial = mode === 'time', open = this.open, g = GOALS[st.id], sec = t => fmt(t).replace(/\.00$/, '');
+    this.stages.forEach((s, i) => { const b = this.sb[i].lastElementChild; b.querySelector('.mds')?.remove(); if (!this.c) return; const m = el('span', 'mds'); const got = trial ? [this.c.timeMedal(s.id, this._rec[s.id])] : TIERS.map((_, t) => this.c.medal(s.id, t)); m.innerHTML = got.map(x => medal(x)).join(''); m.setAttribute('role', 'img'); m.setAttribute('aria-label', got.map((x, t) => (trial ? '' : TIERS[t]) + (MEDALS[x] || '還沒有獎牌')).join('，')); b.append(m); });
+    $('mTierBox').hidden = trial; this.tb.forEach((b, i) => { b.setAttribute('aria-checked', i === this.sel.tier); b.tabIndex = i === this.sel.tier ? 0 : -1; b.classList.toggle('lock', i > open); b.setAttribute('aria-disabled', i > open); });
+    $('mTierNote').textContent = open < 2 ? `在${TIERS[open]}組贏一場，解鎖${TIERS[open + 1]}` : '三級都開了，去拿滿金牌';
+    $('mStages').classList.toggle('tour', tour); this.sdesc.textContent = trial && g ? `金牌 ${sec(g[0])}，銀牌 ${sec(g[1])}，銅牌 ${sec(g[2])}` : st.desc || '';
+    $('plateNo').textContent = c.plate || ''; $('plateName').textContent = c.name; $('carDesc').textContent = c.desc || ''; const lock = this.locked, at = lock?.at?.(this.c.d); $('plate').classList.toggle('lock', !!lock); if (lock) { $('plateNo').textContent = '未解鎖'; $('carDesc').textContent = lock.text + (at ? `（目前 ${Math.min(at[0], at[1]).toLocaleString('en-US')}）` : '') + '，就能開走。'; }
     [...$('plateDots').children].forEach((d, i) => d.classList.toggle('on', i === car)); this.bars.forEach((b, i) => { const v = c.stat?.[i] ?? 5; b.firstChild.style.transform = `scaleX(${v / 10})`; b.classList.toggle('top', v >= 10); });
-    $('mGoSub').textContent = tour ? `從${this.stages[0].name}開始，共 ${this.stages.length} 站` : st.name;
+    $('mGo').classList.toggle('lock', !!lock); $('mGo').firstElementChild.textContent = lock ? '未解鎖' : '出發'; $('mGoSub').textContent = lock ? lock.text : tour ? `從${this.stages[0].name}開始，共 ${this.stages.length} 站` : st.name;
   }
   records(map) { this._rec = map || {}; this.paintSel(); } // optional: best times in seconds, keyed by stage id
-  start() { this.save(); this.snd('go'); const { mode, car, stage } = this.sel; this.on.start?.({ mode, car, stage: mode === 'tour' ? 0 : stage }); }
+  start() { if (this.locked) { this.snd('hover'); return; } this.save(); this.snd('go'); const { mode, car, stage, tier } = this.sel; this.on.start?.({ mode, car, tier, stage: mode === 'tour' ? 0 : stage }); }
 
   buildSettings() {
     const radios = (box, name, list) => list.forEach(([v, t]) => { const l = el('label'), i = el('input'); i.type = 'radio'; i.name = name; i.id = `${name}-${v}`; i.value = v; i.checked = this.s[name] == v; i.onchange = () => { this.s[name] = v; this.pushSet(); }; l.append(i, el('span', '', t)); box.append(l); });
@@ -96,7 +110,7 @@ export class UI {
     if (this.screen === 'menu') {
       if (k === 'ArrowLeft' || k === 'a' || k === 'ArrowRight' || k === 'd') { const s = k === 'ArrowRight' || k === 'd' ? 1 : -1; if (on?.closest('#mModes') && innerWidth <= 960) return this.stepMode(s); this.setCar(this.sel.car + s); return true; }
       if (k === 'ArrowUp' || k === 'w' || k === 'ArrowDown' || k === 's') { const s = k === 'ArrowDown' || k === 's' ? 1 : -1; if (on?.closest('#mModes')) return this.stepMode(s); this.setStage(this.sel.stage + s); if (on?.closest('#mStages')) this.sb[this.sel.stage].focus(); return true; }
-      if (/^[123]$/.test(k)) { this.setMode(MODES[k - 1].id); return true; }
+      if (/^[123]$/.test(k)) { this.setMode(MODES[k - 1].id); return true; } if (k === 't' && this.sel.mode !== 'time') { this.setTier((this.sel.tier + 1) % (this.open + 1)); return true; }
       if (k === 'Enter' && !rep && (!on || on.getAttribute('role') === 'radio')) { this.start(); return true; }
       return false;
     }
@@ -108,7 +122,7 @@ export class UI {
   stepMode(s) { const i = (MODES.findIndex(m => m.id === this.sel.mode) + s + 3) % 3; this.setMode(MODES[i].id); this.mb[i].focus(); return true; }
   pads() { // gamepad navigation, polled only while a menu is up
     if (this._pad || !navigator.getGamepads) return; const last = {}; const tick = () => { if (this.screen === 'race' || this.screen === 'boot') { this._pad = 0; return; } this._pad = requestAnimationFrame(tick); let g; try { g = [...navigator.getGamepads()].find(Boolean); } catch { return; } if (!g) return; const b = i => !!g.buttons[i]?.pressed, x = g.axes[0] || 0, y = g.axes[1] || 0;
-      const now = { ArrowLeft: b(14) || x < -.6, ArrowRight: b(15) || x > .6, ArrowUp: b(12) || y < -.6, ArrowDown: b(13) || y > .6, ok: b(0) || b(9), back: b(1) }; if (!this._padReady) { this._padReady = 1; Object.assign(last, now); return; }
+      const now = { ArrowLeft: b(14) || x < -.6, ArrowRight: b(15) || x > .6, ArrowUp: b(12) || y < -.6, ArrowDown: b(13) || y > .6, ok: b(0) || b(9), back: b(1), t: b(4) || b(5) }; if (!this._padReady) { this._padReady = 1; Object.assign(last, now); return; }
       for (const k in now) { if (now[k] && !last[k]) { const dlg = document.querySelector('dialog[open]'); if (dlg) { if (k === 'ok' || k === 'back') dlg.close(); } else if (k === 'ok') { const a = document.activeElement; if (this.screen === 'menu' && !(a?.id?.startsWith('m') && a.tagName === 'BUTTON')) this.start(); else if (a?.closest?.('.screen.on') && a.tagName === 'BUTTON') a.click(); else this.key('Enter'); } else if (k === 'back') { if (this.screen === 'pause') this.on.resume?.(); } else this.key(k); } last[k] = now[k]; } };
     this._padReady = 0; this._pad = requestAnimationFrame(tick);
   }
@@ -126,14 +140,17 @@ export class UI {
     this._ret = null; this.go('race'); this._h = {}; this.intro(null); document.activeElement?.blur?.(); $('hud').classList.toggle('trial', mode === 'time'); $('hBestL').textContent = mode === 'time' ? '紀錄' : '最快圈'; $('hud').classList.add('on'); $('touch').classList.add('on'); this.teach(); $('toasts').replaceChildren(); this.sizeCanvases(); this.drawMapBase(); this.dial({ kmh: 0, gear: 'N', rpm: 0 }); this._t = { steer: 0, brake: false, drift: false, nitro: false }; this._burst = 0; this._clr?.();
   }
   hudHide() { $('hud').classList.remove('on'); $('touch').classList.remove('on'); this.countdown(null); $('toasts').replaceChildren(); }
-  intro(st) { const b = $('intro'); if (!st) { b.classList.remove('on'); return; } $('introShield').innerHTML = shieldSVG(st); $('introName').textContent = st.name; $('introEn').textContent = st.en || ''; $('introMeta').textContent = [st.route, `${st.laps || 3} 圈`].filter(Boolean).join('，'); $('introDesc').textContent = st.desc || ''; $('introDesc').hidden = !st.desc; b.classList.add('on'); this.screen = 'race'; for (const s of ['boot', 'title', 'menu', 'pause', 'results']) $(s).classList.remove('on'); }
+  intro(st) { const b = $('intro'); if (!st) { b.classList.remove('on'); return; } $('introShield').innerHTML = shieldSVG(st); $('introName').textContent = st.name; $('introEn').textContent = st.en || ''; $('introMeta').textContent = [st.route, st.meta || `${st.laps || 3} 圈`].filter(Boolean).join('，'); $('introDesc').textContent = st.desc || ''; $('introDesc').hidden = !st.desc; b.classList.add('on'); this.screen = 'race'; for (const s of ['boot', 'title', 'menu', 'pause', 'results']) $(s).classList.remove('on'); }
+  ceremony(d) { this.hudHide(); const me = d.rows.find(r => r.me); this.intro({ ...d.stage, name: d.final ? (me.pos === 1 ? '環島總冠軍' : `總排名第 ${me.pos} 名`) : me.pos === 1 ? '冠軍' : `第 ${me.pos} 名`, en: d.final ? '三站總積分' : d.stage.name, route: TIERS[d.tier] + '組', meta: `${me.car}`, desc: d.news.filter(n => n.type === 'tier' || n.type === 'car').map(n => this.newsText(n)).join('，') }); }
+  newsText(n) { return n.type === 'car' ? `解鎖 ${this.cars.find(c => c.id === n.id)?.name}` : n.type === 'tier' ? `解鎖${TIERS[n.tier]}組` : n.type === 'medal' || n.type === 'time' ? MEDALS[n.medal] : '甩尾新紀錄'; }
   pause(on) { if (on) { this.go('pause'); $('touch').classList.remove('on'); if (!document.body.classList.contains('touch')) $('pGo').focus(); } else { this.go('race'); document.activeElement?.blur?.(); $('hud').classList.add('on'); $('touch').classList.add('on'); this._t = { steer: 0, brake: false, drift: false, nitro: false }; this._burst = 0; this._clr?.(); } }
-  results(d) {
+  results(d, pod) {
+    $('results').classList.toggle('pod', !!pod); $('rNews').replaceChildren(...(d.news || []).map(n => { const s = el('li', n.type); s.innerHTML = n.type === 'medal' || n.type === 'time' ? medal(n.medal) : ''; s.append(this.newsText(n) + (n.type === 'medal' ? `，${TIERS[d.tier]}組` : '')); return s; }));
     this.hudHide(); const st = typeof d.stage === 'object' && d.stage ? d.stage : this.stages[d.stage] || this.stages.find(s => s.id === d.stage) || this.stages[0], rows = d.rows || [], me = rows.find(r => r.me) || {}, tour = d.mode === 'tour', trial = d.mode === 'time', fin = tour && (d.final || d.hasNext === false);
-    $('rShield').innerHTML = shieldSVG(st); let my = me.pos; if (fin) { const o = [...rows].sort((a, b) => (b.total || 0) - (a.total || 0)); my = o.indexOf(me) + 1; rows.splice(0, rows.length, ...o); }
+    $('rShield').innerHTML = shieldSVG(st); let my = me.pos; if (fin) { const o = [...rows].sort((a, b) => (b.total || 0) - (a.total || 0) || (a.sum || 0) - (b.sum || 0)); my = o.indexOf(me) + 1; rows.splice(0, rows.length, ...o); }
     $('rTitle').textContent = trial ? (d.record ? '新紀錄' : '完成計時') : fin ? (my === 1 ? '環島總冠軍' : `總排名第 ${my} 名`) : my === 1 ? '第一名' : `第 ${my} 名`;
-    $('rSub').textContent = fin ? '三站跑完，總積分排名' : [st.name, tour ? '巡迴賽積分已累計' : ''].filter(Boolean).join('，');
-    $('rRows').replaceChildren(...(trial ? [] : rows).map((r, i) => { const li = el('li', r.me ? 'me' : ''), n = el('span'); n.append(r.name, el('em', '', r.car || '')); li.append(el('b', '', fin ? i + 1 : r.pos), n, el('span', 'tm', fin ? '' : fmt(r.time)), el('span', '', tour ? (fin ? `${r.total ?? 0} 分` : `+${r.points ?? 0}，共 ${r.total ?? 0}`) : r.best ? fmt(r.best) : '')); return li; }));
+    $('rSub').textContent = fin ? `${TIERS[d.tier] || ''}組總積分，同分比時間` : [st.name + (trial || d.tier == null ? '' : `，${TIERS[d.tier]}組`), tour ? '積分已累計' : ''].filter(Boolean).join('，');
+    $('rRows').replaceChildren(...(trial ? [] : rows).map((r, i) => { const li = el('li', r.me ? 'me' : ''), n = el('span'); n.append(r.name, el('em', '', r.car || '')); li.append(el('b', '', fin ? i + 1 : r.pos), n, el('span', 'tm', fmt(fin ? r.sum : r.time)), el('span', '', tour ? (fin ? `${r.total ?? 0} 分` : `+${r.points ?? 0}，共 ${r.total ?? 0}`) : r.best ? fmt(r.best) : '')); return li; }));
     const f = []; if (trial) f.push(['本次總時間', fmt(me.time)]); if (me.best) f.push([d.record && !trial ? '最快圈（新紀錄）' : '最快圈', fmt(me.best), d.record]); if (d.driftScore != null) f.push(['甩尾分數', Math.round(d.driftScore).toLocaleString('en-US')]); if (d.topSpeed != null) f.push(['最高時速', `${Math.round(d.topSpeed)} 公里`]);
     $('rFacts').replaceChildren(...f.map(([t, v, rec]) => { const q = el('div', rec ? 'rec' : ''); q.append(el('dt', '', t), el('dd', '', v)); return q; }));
     const nx = tour && !fin && d.hasNext !== false; $('rNext').hidden = !nx; $('rAgain').hidden = nx; $('rAgain').textContent = fin ? '再環島一次' : '再跑一次'; $('rAgain').className = nx ? 'white' : 'yellow'; document.querySelector('.resbox').classList.toggle('solo', trial); this.go('results'); if (!document.body.classList.contains('touch')) $(nx ? 'rNext' : 'rAgain').focus();

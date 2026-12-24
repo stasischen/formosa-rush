@@ -4,13 +4,14 @@ import { META, DATA } from './carmesh.js';
 import { MAT } from './core.js';
 import { DET, DET_SIZE, detailArray } from './textures.js';
 import { liveryTexture, plateTexture, LIVERY } from './livery.js';
+import { BODIES } from './car-body.js';
 
 export const CARS = [
   { id: 'leopard', name: '雲豹 GT', en: 'Clouded Leopard', body: 'gt', livery: 'leopard', plate: 'TWN-0007', top: 286, acc: 1.0, grip: 1.0, drift: 1.0, nitro: 1.0, stat: [8, 8, 8, 7], desc: '台灣特有的雲豹斑紋。各項均衡，第一次上路選它。' },
   { id: 'magpie', name: '藍鵲 RS', en: 'Blue Magpie', body: 'gt', livery: 'magpie', plate: 'SKY-0009', top: 302, acc: 0.95, grip: 0.96, drift: 0.95, nitro: 1.0, stat: [10, 7, 7, 6], desc: '長尾山娘配色。極速最高，適合清水斷崖的長直線。' },
   { id: 'bear', name: '黑熊 V8', en: 'Black Bear', body: 'gt', livery: 'bear', plate: 'BER-0888', top: 280, acc: 1.1, grip: 0.95, drift: 1.06, nitro: 1.05, stat: [7, 10, 6, 8], desc: '引擎蓋上的白色 V 字就是牠的胸口。出彎加速最猛。' },
-  { id: 'taxi', name: '小黃 TAXI', en: 'City Cab', body: 'gt', livery: 'taxi', plate: 'TAX-0055', top: 274, acc: 1.05, grip: 1.1, drift: 0.9, nitro: 0.95, stat: [6, 9, 10, 5], desc: '運將開了三十年的抓地力。過彎最穩，跳表照跳。' },
-  { id: 'floral', name: '花布 甩尾號', en: 'Floral Drift', body: 'gt', livery: 'floral', plate: 'HUA-0088', top: 278, acc: 1.02, grip: 0.94, drift: 1.2, nitro: 1.2, stat: [7, 8, 5, 10], desc: '阿嬤棉被的大紅花布。甩尾好維持，集氣最快。' },
+  { id: 'taxi', name: '小黃 TAXI', en: 'City Cab', body: 'sedan', livery: 'taxi', plate: 'TAX-0055', top: 274, acc: 1.05, grip: 1.1, drift: 0.9, nitro: 0.95, stat: [6, 9, 10, 5], desc: '運將開了三十年的抓地力。過彎最穩，跳表照跳。' },
+  { id: 'floral', name: '花布 甩尾號', en: 'Floral Drift', body: 'hatch', livery: 'floral', plate: 'HUA-0088', top: 278, acc: 1.02, grip: 0.94, drift: 1.2, nitro: 1.2, stat: [7, 8, 5, 10], desc: '阿嬤棉被的大紅花布。甩尾好維持，集氣最快。' },
   { id: 'truck', name: '藍色小發財', en: 'Little Blue Truck', body: 'truck', livery: null, plate: 'FA-8888', top: 262, acc: 1.12, grip: 1.02, drift: 1.08, nitro: 1.3, stat: [5, 10, 7, 9], desc: '載高麗菜也能跑第一。極速較低，氮氣又大又持久。' },
 ];
 export const TINTS = { leopard: '#d9a441', magpie: '#2a63ff', bear: '#e9e4d6', taxi: '#ffc21a', floral: '#ff4d6d', truck: '#3f7fe0' };
@@ -26,20 +27,20 @@ function mergeParts(lod, keys, over = {}) {
 const simple = (lod, ks) => { const G = mergeParts(lod, ks.map(k => k), Object.fromEntries(ks.map(k => [k.slice(2), [k.includes('paint2') ? '#000' : '#fff', .5, 0, 0]]))); return G; };
 const geoCache = {}; const G = (k, f) => geoCache[k] ??= f();
 
-export function paintMaterial(liv, texSize, hq = true) {
+export function paintMaterial(liv, texSize, hq = true, own) { // own: { art, slot } from a body that brings its own artwork
   const L = LIVERY[liv]; const M = hq ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
-  const m = new M({ color: '#fff', metalness: .35, roughness: .38, ...(hq ? { clearcoat: 1, clearcoatRoughness: .04 } : { roughness: .2 }) });
-  const b = new THREE.Color(L.b), t = liveryTexture(liv, texSize), det = MAT.detail; const carb = Math.max(b.r, b.g, b.b) < .06 ? 1 : 0; // dark secondary panels are bare carbon
+  const m = new M({ color: '#fff', metalness: own?.metal ?? .35, roughness: .38, ...(hq ? { clearcoat: 1, clearcoatRoughness: .04 } : { roughness: .2 }) });
+  const b = new THREE.Color(own?.slot || L.b), t = own ? G('art' + liv + texSize, () => own.art(texSize)) : liveryTexture(liv, texSize), det = MAT.detail; const carb = Math.max(b.r, b.g, b.b) < .06 ? 1 : 0; // dark secondary panels are bare carbon
   m.onBeforeCompile = s => {
     s.uniforms.uLiv = { value: t }; s.uniforms.uB = { value: b }; if (det) { s.uniforms.uDet = { value: detailArray() }; s.uniforms.uCarb = { value: carb }; }
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 color; varying float vSlot; varying vec3 vOp,vOn; flat varying vec3 vTx,vTy,vTz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSlot=color.r; vOp=position; vOn=normal; vTx=normalize(normalMatrix[0]); vTy=normalize(normalMatrix[1]); vTz=normalize(normalMatrix[2]);');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vSlot; varying vec3 vOp,vOn; uniform sampler2D uLiv; uniform vec3 uB; flat varying vec3 vTx,vTy,vTz; ${det ? 'uniform highp sampler2DArray uDet; uniform float uCarb; vec3 pN,pF; float pD,pC;' : ''}\n${NOISE_GLSL}`)
       .replace('#include <color_fragment>', `{ vec3 n=normalize(vOn); float z=vOp.z/4.8; float r=step(n.x,0.);
-        vec2 su=vec2(.5+(r*2.-1.)*z, clamp(1.-vOp.y/1.2,.01,.99)*.25+r*.25); vec2 tu=vec2(.5+z,.5+clamp((1.125-vOp.x)/2.25,.003,.997)*.46875);
+        vec2 su=vec2(.5+(r*2.-1.)*z, clamp(abs(.99-vOp.y/1.2)+.01,.01,.99)*.25+r*.25); vec2 tu=vec2(.5+z,.5+clamp((1.125-vOp.x)/2.25,.003,.997)*.46875);
         vec2 dx=dFdx(vOp.zy)/vec2(4.8,4.8), dy=dFdy(vOp.zy)/vec2(4.8,4.8);
         vec3 cs=textureGrad(uLiv,su,dx,dy).rgb; vec2 tx=dFdx(vOp.zx)/vec2(4.8,4.8), ty=dFdy(vOp.zx)/vec2(4.8,4.8); vec3 ct=textureGrad(uLiv,tu,tx,ty).rgb;
         float w=smoothstep(.42,.58,abs(n.x)); vec3 qa=abs(n); // nose and tail take the top artwork folded over the edge instead of smearing it
-        float wf=smoothstep(.45,.66,qa.z)*(1.-w); if(wf>0.){ float fz=(2.3-(.95-vOp.y))*sign(n.z); vec2 fu=vec2(.5+fz/4.8,tu.y); vec2 fx=dFdx(vOp.yx)/vec2(4.8,4.8), fy=dFdy(vOp.yx)/vec2(4.8,4.8); ct=mix(ct,textureGrad(uLiv,fu,fx,fy).rgb,wf); }
+        float wf=smoothstep(.45,.66,qa.z)*(1.-w); ${own ? 'wf=0.;' : ''} if(wf>0.){ float fz=(2.3-(.95-vOp.y))*sign(n.z); vec2 fu=vec2(.5+fz/4.8,tu.y); vec2 fx=dFdx(vOp.yx)/vec2(4.8,4.8), fy=dFdy(vOp.yx)/vec2(4.8,4.8); ct=mix(ct,textureGrad(uLiv,fu,fx,fy).rgb,wf); }
         vec3 lc=mix(ct,cs,w); diffuseColor.rgb=mix(uB,lc,vSlot);
         ${det ? `vec3 an=abs(n), qx=dFdx(vOp), qy=dFdy(vOp); int ax=an.x>an.y&&an.x>an.z?0:an.y>an.z?1:2; vec2 q=ax==0?vOp.zy:ax==1?vOp.xz:vOp.xy, gx=ax==0?qx.zy:ax==1?qx.xz:qx.xy, gy=ax==0?qy.zy:ax==1?qy.xz:qy.xy;
         pC=uCarb*(1.-step(.5,vSlot)); float ds=mix(.42,.13,pC); vec4 dt=textureGrad(uDet,vec3(q/ds,mix(4.,12.,pC)),gx/ds,gy/ds); vec2 dn=dt.gb-.5; pN=ax==0?vec3(0.,dn.y,dn.x):ax==1?vec3(dn.x,0.,dn.y):vec3(dn,0.);
@@ -54,7 +55,7 @@ export function paintMaterial(liv, texSize, hq = true) {
       .replace('#include <clearcoat_normal_fragment_begin>', det ? '#include <clearcoat_normal_fragment_begin>\n#ifdef USE_CLEARCOAT\nclearcoatNormal=normalize(clearcoatNormal+(vTx*pN.x+vTy*pN.y+vTz*pN.z)*.05*(1.-pC));\n#endif' : '#include <clearcoat_normal_fragment_begin>')
       .replace('#include <lights_physical_fragment>', det ? '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=1.-pD*.85;\n#endif' : '#include <lights_physical_fragment>');
   };
-  m.customProgramCacheKey = () => 'paint' + hq + det; return m;
+  m.customProgramCacheKey = () => 'paint' + hq + det + !!own; return m;
 }
 
 let _prop; const propM = () => _prop ??= propertyMat(); function propertyMat() { const m = propMaterial(); m.envMapIntensity = 1; return m; }
@@ -111,14 +112,19 @@ export class CarModel {
       this.exh = [[.42, .33, -2.18], [-.42, .33, -2.18]]; this.lights = [[.72, .62, 2.12], [-.72, .62, 2.12]]; this.tails = [[.7, .72, -2.15], [-.7, .72, -2.15]]; this.size = [2.1, 4.6];
       const x = G('extra' + def.id, () => { const g = new Geo(); g.color('#0b0b0d').pbr(.35, .4); // exhausts, diffuser, wing
         for (const s of [1, -1]) { g.mtx(new THREE.Matrix4().makeTranslation(s * .42, .33, -1.98).multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2))); g.color('#9aa0a8').pbr(.2, 1); g.cyl(0, 0, 0, .065, .07, .2, 14, false); g.color('#050505').pbr(.9); g.cyl(0, .15, 0, .062, .062, .02, 14, true); }
-        g.at(); if (def.id !== 'taxi') { const wy = 1.13, wz = -1.93; const af = [[-.18, .0], [-.05, .035], [.1, .03], [.2, -.01], [.05, -.012], [-.1, -.012]]; const rings = []; for (let i = 0; i <= 14; i++) { const t = i / 14 * 2 - 1; const drop = Math.pow(Math.abs(t), 6) * .05; rings.push(af.map(q => [t * .92, wy + q[1] - drop, wz + q[0] * (1 - .15 * t * t)])); } g.color('#26282d').pbr(.24, .35).tex('carbon'); g.loft(rings, true, true, false, false); for (const s of [1, -1]) { g.box(s * .925, wy - .12, wz, .02, .2, .44); g.quad2([s * .5, .86, wz + .14], [s * .5, .86, wz - .06], [s * .5, wy - .01, wz - .12], [s * .5, wy - .01, wz + .06]); } }
-        else { g.color('#1a1a1a').pbr(.4, .3); g.box(0, 1.13, -.15, .72, .05, .26); }
+        g.at(); { const wy = 1.13, wz = -1.93; const af = [[-.18, .0], [-.05, .035], [.1, .03], [.2, -.01], [.05, -.012], [-.1, -.012]]; const rings = []; for (let i = 0; i <= 14; i++) { const t = i / 14 * 2 - 1; const drop = Math.pow(Math.abs(t), 6) * .05; rings.push(af.map(q => [t * .92, wy + q[1] - drop, wz + q[0] * (1 - .15 * t * t)])); } g.color('#26282d').pbr(.24, .35).tex('carbon'); g.loft(rings, true, true, false, false); for (const s of [1, -1]) { g.box(s * .925, wy - .12, wz, .02, .2, .44); g.quad2([s * .5, .86, wz + .14], [s * .5, .86, wz - .06], [s * .5, wy - .01, wz - .12], [s * .5, wy - .01, wz + .06]); } }
         return g.build(); }); add(x, propM());
-      if (def.id === 'taxi') { const c = cv(256, 96), k = c.getContext('2d'); k.fillStyle = '#fff6d8'; k.fillRect(0, 0, 256, 96); k.fillStyle = '#c4122b'; k.font = `900 66px ${LAT}`; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText('TAXI', 128, 52); const t = canvasTex(c); const mt = new THREE.MeshStandardMaterial({ map: t, emissive: '#fff', emissiveMap: t, emissiveIntensity: .9, roughness: .4 }); const b = add(G('taxisign', () => new THREE.BoxGeometry(.62, .2, .2)), mt); b.position.set(0, 1.28, -.15); }
       this.addPlate(def.plate, .36, -2.115, 0);
+    } else if (BODIES[def.body]) {
+      const B = BODIES[def.body], T = G(lod + def.body, () => B.make(hq)), W = G(lod + 'wheel' + def.body, () => mergeParts(lod, ['w_rimS', 'w_rimB', 'w_caliper', 'w_disc', 'w_tire'], B.rim).scale(B.wheel, B.wheel, B.wheel)), A = T.at;
+      this.paint = paintMaterial(def.livery, hq ? 2048 : 1024, hq, B.art && B); add(T.body, this.paint); add(T.prop, propM()); add(T.glass, G('paneM', () => new THREE.MeshPhysicalMaterial({ color: '#06080b', roughness: .04, metalness: .1, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.4 }))); add(T.brake, this.brakeMat, false); if (B.lit) add(G('litg' + def.body, () => B.litGeo(A)), G('litm' + def.body, B.lit));
+      this.wr = .38 * B.wheel; const [fx, fz, rx, rz] = B.track; for (const [x, z, st] of [[fx, fz, 1], [-fx, fz, 1], [rx, rz, 0], [-rx, rz, 0]]) this.addWheel(W, x, this.wr, z, st);
+      const [ex, ey] = B.exh, ez = A.L.end(ex, ey, false)[2]; add(G('exh' + def.body, () => { const g = new Geo(); for (const s of [1, -1]) { g.mtx(new THREE.Matrix4().makeTranslation(s * ex, ey, ez + .1).multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2))); g.color('#aab0b8').pbr(.16, 1); g.cyl(0, 0, 0, .046, .05, .16, 16, false); g.color('#050505').pbr(.9); g.cyl(0, .12, 0, .043, .043, .02, 14, true); } return g.build(); }), propM());
+      const l = A.front.at(.42, .66), t = A.rear.at(.3, .82); this.exh = [[ex, ey, ez - .07], [-ex, ey, ez - .07]]; this.lights = [[l[0], l[1], l[2] + .03], [-l[0], l[1], l[2] + .03]]; this.tails = [[t[0], t[1], t[2] - .03], [-t[0], t[1], t[2] - .03]]; this.size = B.size;
+      const [pr, pf] = B.plate; const out = (y, f) => [-.08, 0, .08].map(d => A.L.end(.12, y + d, f)[2]).reduce((a, b) => f ? Math.max(a, b) : Math.min(a, b)); this.addPlate(def.plate, pr, out(pr, false) - .008); const f = this.plate.clone(); f.rotation.y = Math.PI; f.position.set(0, pf, out(pf, true) + .012); this.body.add(f);
     } else {
       const T = G('truck', () => truckGeo()); add(T.body, propM()); add(T.glass, glassM(), false).renderOrder = 2; add(T.brake, this.brakeMat, false); this.wr = .31; for (const [x, z, st] of [[.7, 1.42, 1], [-.7, 1.42, 1], [.7, -1.25, 0], [-.7, -1.25, 0]]) this.addWheel(T.wheel, x, .31, z, st);
-      const c = cv(1024, 128), k = c.getContext('2d'); k.clearRect(0, 0, 1024, 128); k.fillStyle = '#fff'; k.font = `400 92px ${LUB}`; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText('高麗菜 一顆五十', 512, 68); const t = canvasTex(c); const mt = new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2 });
+      const mt = G('tsignm', () => { const c = cv(1024, 128), k = c.getContext('2d'); k.fillStyle = '#fff'; k.font = `400 92px ${LUB}`; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText('高麗菜 一顆五十', 512, 68); return new THREE.MeshStandardMaterial({ map: canvasTex(c), transparent: true, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2 }); });
       for (const s of [1, -1]) { const q = new THREE.Mesh(G('tsign', () => new THREE.PlaneGeometry(2.3, .29)), mt); q.position.set(s * .884, .98, -.75); q.rotation.y = s * Math.PI / 2; body.add(q); }
       this.exh = [[.45, .36, -2.22], [.62, .36, -2.22]]; this.lights = [[.62, .9, 2.2], [-.62, .9, 2.2]]; this.tails = [[.68, .62, -2.2], [-.68, .62, -2.2]]; this.size = [1.8, 4.5]; this.addPlate(def.plate, .6, -2.165, 0);
     }

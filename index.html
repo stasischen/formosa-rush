@@ -48,7 +48,10 @@
         <button id="mCred" class="plain">製作資訊</button>
       </nav>
     </header>
-    <div id="mModes" role="radiogroup" aria-label="比賽模式"></div>
+    <div id="mSide">
+      <div id="mModes" role="radiogroup" aria-label="比賽模式"></div>
+      <div id="mTierBox"><div id="mTier" role="radiogroup" aria-label="對手強度"></div><p id="mTierNote"></p></div>
+    </div>
     <div id="mStages" class="board" role="radiogroup" aria-label="賽道"></div>
     <div id="mStats" class="board blue" aria-label="車輛性能"></div>
     <div id="mCar">
@@ -106,6 +109,7 @@
   <section id="results" class="screen" aria-label="比賽結果">
     <div class="board resbox">
       <header><div id="rShield"></div><div><h2 id="rTitle"></h2><p id="rSub"></p></div></header>
+      <ul id="rNews"></ul>
       <ol id="rRows"></ol>
       <dl id="rFacts"></dl>
       <footer><button id="rNext" class="yellow">下一站</button><button id="rAgain" class="white">再跑一次</button><button id="rQuit" class="white">回主選單</button></footer>
@@ -147,6 +151,9 @@
       <div class="tips">
         <h3>覺得難開</h3>
         <p>到設定的「駕駛輔助」選「輕鬆」，車會自己跟著路走、進彎減速，你只要換線、甩尾、噴氮氣。</p>
+        <h3>獎牌和解鎖</h3>
+        <p>每條賽道分新手、職業、車神三級，跑進前三名就有獎牌。贏一場就開放下一級，對手會更快。</p>
+        <p>藍鵲：跑進前三名。花布：甩尾分數累積十萬。黑熊：拿下環島總冠軍。</p>
         <h3>怎麼跑得快</h3>
         <p>高速入彎時邊轉向邊拉手煞車，就會開始甩尾。角度越大、撐得越久，分數倍率越高。</p>
         <p>甩尾、貼近超車、撿路上的珍奶，都會把杯子裝滿。按下氮氣就一口氣喝掉。</p>

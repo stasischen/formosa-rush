@@ -40,11 +40,12 @@ export class PlayerCar {
 }
 
 // Opponents run on the track's own coordinates: distance along, lateral offset, and a target from the racing line.
+const WAIT = [.13, .09, .05]; // how much a leader eases off for a player who is behind, by level
 export class Rival {
-  constructor(def, trk, skill, rnd) { this.def = def; this.trk = trk; this.skill = skill; this.rnd = rnd; this.total = 0; this.lat = 0; this.lv = 0; this.v = 0; this.off = rnd.r(-1, 1); this.offT = 0; this.boost = 0; this.boostCd = rnd.r(6, 14); this.slip = 0; this.p = {}; this.spin = 0; this.gear = 1; this.rpm = .2; this.brk = false; this.done = 0; this.laps = []; }
+  constructor(def, trk, skill, rnd) { this.def = def; this.trk = trk; this.skill = skill; this.tier = 0; this.rnd = rnd; this.total = 0; this.lat = 0; this.lv = 0; this.v = 0; this.off = rnd.r(-1, 1); this.offT = 0; this.boost = 0; this.boostCd = rnd.r(6, 14); this.slip = 0; this.p = {}; this.spin = 0; this.gear = 1; this.rpm = .2; this.brk = false; this.done = 0; this.laps = []; }
   step(dt, t, all, traffic, player, race) {
     const T = this.trk, N = T.n, s = mod(this.total, T.length), i = Math.floor(s / T.ds) % N; const la = (i + Math.floor((6 + this.v * .22) / T.ds)) % N; let vt = T.vmax[la] * this.skill;
-    const gap = this.total - player.total; const rb = gap > 0 ? 1 - .13 * sstep(25, 260, gap) : 1 + .10 * sstep(15, 200, -gap); vt *= rb; const top = this.def.top / 3.6 * lerp(.93, 1.0, this.skill - .5) * rb; this.boostCd -= dt; if (this.boost > 0) { this.boost -= dt; vt *= 1.05; } else if (this.boostCd < 0 && T.vmax[(i + 60) % N] > 60 && this.v > 30) { this.boost = 1.8; this.boostCd = this.rnd.r(12, 24); } vt = Math.min(vt, top * (this.boost > 0 ? 1.13 : 1)); if (this.done) vt = Math.min(vt, 30);
+    const gap = this.total - player.total; const rb = gap > 0 ? 1 - WAIT[this.tier] * sstep(25, 260, gap) : 1 + .10 * sstep(15, 200, -gap); vt *= rb; const top = this.def.top / 3.6 * lerp(.93, 1.0, this.skill - .5) * rb; this.boostCd -= dt; if (this.boost > 0) { this.boost -= dt; vt *= 1.05; } else if (this.boostCd < 0 && T.vmax[(i + 60) % N] > 60 && this.v > 30) { this.boost = 1.8; this.boostCd = this.rnd.r(12, 24); } vt = Math.min(vt, top * (this.boost > 0 ? 1.13 : 1)); if (this.done) vt = Math.min(vt, 30);
     this.offT -= dt; if (this.offT < 0) { this.off = this.rnd.r(-1, 1); this.offT = this.rnd.r(3, 8); } let tl = T.line[la] * .9 + this.off * 1.1; const lim = T.hw[i] - 1.45;
     // look ahead for anything slower and choose a side
     let blocked = null, bd = 99; const scan = (o, w) => { const g = mod(o.total - this.total + T.length / 2, T.length) - T.length / 2; if (g > 0 && g < 10 + this.v * .75 && o.v < this.v + 3) { const lt = Math.abs(o.lat - lerp(this.lat, tl, .5)); if (lt < w && g < bd) { bd = g; blocked = o; } } }; for (const o of all) if (o !== this) scan(o, 2.7); for (const o of traffic) scan(o, o.w + 1.5); scan(player, 2.5);

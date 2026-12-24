@@ -39,17 +39,25 @@ npm start        # 等同 python3 -m http.server 8080
 | 標準 | 自己打方向，進彎自動減速，快撞護欄時拉回來 |
 | 專家 | 完全不介入 |
 
+## 難度、獎牌與解鎖
+
+- 對手分新手、職業、車神三級。在目前最高的一級贏一場，就開放下一級。
+- 每條賽道每一級各有金、銀、銅牌。計時挑戰另有圈速獎牌，標準在 `js/career.js` 的 `GOALS`。
+- 雲豹、小黃、小發財一開始就能開。藍鵲要跑進前三名，花布要甩尾累積十萬分，黑熊要拿下環島總冠軍。
+- 紀錄存在瀏覽器的 localStorage，換瀏覽器或清除資料就會重來。
+
 ## 檔案
 
 | 位置 | 內容 |
 |---|---|
 | `index.html`、`css/style.css` | 頁面與介面樣式 |
 | `js/main.js` | 啟動、選單、賽事流程、畫質自動調整 |
+| `js/career.js`、`podium.js` | 獎牌、解鎖、存檔；頒獎台 |
 | `js/perf.js` | 自動畫質：跑不動就降解析度，有餘裕再調回來 |
 | `js/game.js`、`js/physics.js`、`js/assist.js` | 比賽規則、鏡頭、駕駛物理、對手 AI、駕駛輔助 |
 | `js/stage-taipei.js`、`stage-jiufen.js`、`stage-taroko.js` | 三條賽道，格式說明在 `js/stage.js` |
-| `js/cars.js`、`livery.js`、`carmesh.js` | 車輛、塗裝、車體網格 |
-| `js/textures.js`、`props.js`、`world.js`、`track.js` | 表面材質、道具、地形、路面 |
+| `js/cars.js`、`car-body.js`、`livery.js`、`carmesh.js` | 車輛、轎車與掀背車身、塗裝、跑車網格 |
+| `js/textures.js`、`props.js`、`people.js`、`world.js`、`track.js` | 表面材質、道具、路人、地形、路面 |
 | `js/sky.js`、`post.js`、`fx.js` | 天空、後製、特效 |
 | `js/ui.js`、`gauge.js`、`audio.js`、`input.js` | 介面、速度表、音效配樂、輸入 |
 | `tools/` | 自動測試與車體轉檔工具 |
@@ -64,6 +72,9 @@ npm test             # 三條賽道各跑完一整場
 npm run test:tour    # 三站巡迴賽與積分
 npm run test:time    # 計時挑戰與幽靈車
 npm run test:touch   # 模擬手機多點觸控
+npm run test:career  # 獎牌、解鎖與存檔規則
+npm run test:podium  # 頒獎台、結算與選單截圖
+npm run test:menus   # 各種螢幕大小的選單：不出界、不重疊
 npm run test:tuner   # 自動畫質：模擬各種手機的速度
 npm run test:assist  # 比較各級駕駛輔助的撞牆次數與名次
 ```
