@@ -27,7 +27,17 @@ npm start        # 等同 python3 -m http.server 8080
 | R | 回到賽道 |
 | Esc 或 P | 暫停 |
 
-手把：RT 油門、LT 煞車、A 手煞車、X 氮氣、Y 視角、Start 暫停。手機有觸控按鈕，油門自動。
+手把：RT 油門、LT 煞車、A 手煞車、X 氮氣、Y 視角、Start 暫停。
+
+手機：左半邊換線或轉向（左右按鍵，或在設定改成單指滑動），右邊是甩尾和氮氣，油門自動。
+
+設定裡的「駕駛輔助」有三級，手機預設「輕鬆」，鍵盤預設「標準」：
+
+| 等級 | 作用 |
+|---|---|
+| 輕鬆 | 車自己跟著路走，油門和進彎減速自動，玩家只管換線、甩尾、氮氣 |
+| 標準 | 自己打方向，進彎自動減速，快撞護欄時拉回來 |
+| 專家 | 完全不介入 |
 
 ## 檔案
 
@@ -35,7 +45,7 @@ npm start        # 等同 python3 -m http.server 8080
 |---|---|
 | `index.html`、`css/style.css` | 頁面與介面樣式 |
 | `js/main.js` | 啟動、選單、賽事流程、畫質自動調整 |
-| `js/game.js`、`js/physics.js` | 比賽規則、鏡頭、駕駛物理、對手 AI |
+| `js/game.js`、`js/physics.js`、`js/assist.js` | 比賽規則、鏡頭、駕駛物理、對手 AI、駕駛輔助 |
 | `js/stage-taipei.js`、`stage-jiufen.js`、`stage-taroko.js` | 三條賽道，格式說明在 `js/stage.js` |
 | `js/cars.js`、`livery.js`、`carmesh.js` | 車輛、塗裝、車體網格 |
 | `js/textures.js`、`props.js`、`world.js`、`track.js` | 表面材質、道具、地形、路面 |
@@ -52,6 +62,8 @@ npm install && npx playwright install chromium
 npm test             # 三條賽道各跑完一整場
 npm run test:tour    # 三站巡迴賽與積分
 npm run test:time    # 計時挑戰與幽靈車
+npm run test:touch   # 模擬手機多點觸控
+npm run test:assist  # 比較各級駕駛輔助的撞牆次數與名次
 ```
 
 測試用軟體繪圖執行，只驗證流程和規則，量不出實際的畫面流暢度。

@@ -2,6 +2,7 @@
 import { THREE, Geo, RNG, clamp, lerp, damp, mod, angDiff, sstep, U } from './core.js';
 import { PlayerCar, Rival, bump } from './physics.js';
 import { CARS, TINTS, CarModel, trafficGeo, truckParts, sharedProp } from './cars.js';
+import { Pilot } from './assist.js';
 import { FX, Flame, Trails, LiveEnv } from './fx.js';
 
 const NAMES = { leopard: '山頂阿豹', magpie: '港都小藍', bear: '玉山阿德', taxi: '運將阿伯', floral: '夜市阿珠', truck: '菜市場阿強' };
@@ -14,7 +15,7 @@ function cupGeo() { const g = new Geo(); const R = (y, r) => Array.from({ length
 export class Race {
   constructor(o) { // {renderer, stage, cam, ui, audio, mode, car, settings, ghost}
     Object.assign(this, o); const T = this.trk = o.stage.trk, def = o.stage.def, q = o.stage.q; this.q = q; this.fx = o.fx; this.fx.attach(o.stage); this.rnd = RNG(((Math.random() * 1e9) | 0)); this.laps = o.mode === 'time' ? 3 : def.laps; this.state = 'idle'; this.t = 0; this.night = def.headlights ?? (def.id === 'taipei' ? 1 : def.id === 'jiufen' ? .7 : 0);
-    const cdef = CARS[o.car]; this.model = o.model || new CarModel(cdef, true); this.group = new THREE.Group(); o.stage.scene.add(this.group); this.group.add(this.model.root); this.model.root.rotation.order = 'YXZ'; this.flame = new Flame(this.model); this.trails = new Trails(); this.group.add(this.trails.mesh); this.p = new PlayerCar(cdef, T);
+    const cdef = CARS[o.car]; this.model = o.model || new CarModel(cdef, true); this.group = new THREE.Group(); o.stage.scene.add(this.group); this.group.add(this.model.root); this.model.root.rotation.order = 'YXZ'; this.flame = new Flame(this.model); this.trails = new Trails(); this.group.add(this.trails.mesh); this.p = new PlayerCar(cdef, T); this.pilot = new Pilot(this.p, T);
     const n = o.mode === 'time' ? 0 : 5; const sk = [.965, .942, .918, .893, .865]; for (let i = 4; i > 0; i--) { const j = this.rnd.i(i + 1);[sk[i], sk[j]] = [sk[j], sk[i]]; } const lift = { taipei: 0, jiufen: .01, taroko: .02 }[def.id] || 0; this.rivals = CARS.filter((c, i) => i !== o.car).slice(0, n).map((c, i) => { const r = new Rival(c, T, sk[i] + lift, RNG(i * 77 + 5)); r.name = NAMES[c.id]; r.model = new CarModel(c, false); r.model.root.rotation.order = 'YXZ'; r.mass = c.body === 'truck' ? 1.15 : 1; this.group.add(r.model.root); return r; }); const sh = this.rnd; this.rivals.sort(() => sh() - .5);
     this.rivals.forEach((r, i) => { const g = GRID(i); r.total = g.s; r.lat = g.lat; r.grid = i; }); const pg = GRID(n); this.p.reset(mod(pg.s, T.length), n ? pg.lat : 0); this.p.total = pg.s; this.p.lastS = this.p.loc.s; this.p.name = '你'; this.p.lapT = []; this.p.passed = 0;
     this.traffic = []; if (o.mode !== 'time') this.makeTraffic(def, q); this.makePickups(); this.places();
@@ -34,11 +35,11 @@ export class Race {
   camSnap() { this.cdir = this.p.yaw; this.updateCam(1, true); }
   places() { const all = [this.p, ...this.rivals]; all.sort((a, b) => (a.done && b.done ? a.finish - b.finish : a.done ? -1 : b.done ? 1 : b.total - a.total)); this.order = all; const i = all.indexOf(this.p) + 1; return i; }
   update(dt, inp) {
-    const T = this.trk, p = this.p, L = T.length; this.stage.update(dt, this.cam, { s: p.loc.s, car: this.model.root.position, race: this });
+    const T = this.trk, p = this.p, L = T.length; if (this.settings.help === 'easy' && this.state !== 'done') inp = { ...inp, gas: inp.brake > .1 ? 0 : 1 }; this.stage.update(dt, this.cam, { s: p.loc.s, car: this.model.root.position, race: this });
     if (this.state === 'grid') { this.cd -= dt; const n = Math.ceil(this.cd); if (n !== this.lastN && n <= 3) { this.lastN = n; this.ui.countdown(Math.max(0, n)); this.audio.sfx(n > 0 ? 'beep' : 'go'); if (n <= 0) { this.state = 'race'; this.t = 0; this.launch = inp.gas > .5 ? 1 : 0; if (this.launch) { p.nitro = Math.min(1, p.nitro + .1); } } } p.rpm = damp(p.rpm, .16 + inp.gas * .72 + (inp.gas ? Math.sin(U.sun.w * 34) * .025 : 0), 7, dt); }
     const racing = this.state === 'race' || this.state === 'done'; if (racing) this.t += dt;
     if (racing) {
-      const auto = this.state === 'done'; const c = auto ? this.autopilot() : { ...inp, assist: this.settings.assist ?? .35 }; const n = Math.max(1, Math.ceil(dt / (1 / 120))), h = dt / n;
+      const auto = this.state === 'done'; const c = auto ? this.autopilot() : this.pilot.drive(inp, this.settings.help, dt); const n = Math.max(1, Math.ceil(dt / (1 / 120))), h = dt / n;
       for (let i = 0; i < n; i++) { p.step(h, c); for (const r of this.rivals) r.step(h, this.t, this.rivals, this.traffic, p, this); for (const t of this.traffic) this.stepTraffic(t, h); this.contacts(); let ds = wrap(p.loc.s - p.lastS, L); p.lastS = p.loc.s; p.total += ds; }
       this.lapping(); this.rules(dt, inp);
     }
@@ -68,7 +69,7 @@ export class Race {
     p.draft = 0; for (const o of [...this.rivals, ...this.traffic]) { const g = wrap(o.total - p.total, T.length), dl = Math.abs(o.lat - p.loc.lat); if (g > 4 && g < 24 && dl < 1.5 && V > 35) p.draft = Math.max(p.draft, 1 - g / 26); } if (p.draft > 0) p.nitro = Math.min(1, p.nitro + dt * .05); for (const t of this.traffic) { const g = wrap(t.total - p.total, T.length); if (t.pg !== undefined && t.pg > 0 && g <= 0 && t.hitT <= 0 && this.state === 'race') { const gap = Math.abs(t.lat - p.loc.lat) - t.w - 1; if (gap < 1.25 && gap > -.1 && V - t.v > 13) { this.combo++; p.nitro = Math.min(1, p.nitro + .1); this.score += 150 * this.combo; this.ui.toast('驚險閃車', '+' + 150 * this.combo, 'near'); this.audio.sfx('near'); this.audio.sfx('horn', { gain: .5, pan: Math.sign(t.lat - p.loc.lat) * .7 }); } } t.pg = g; }
     // milk-tea pickups
     for (const c of this.cups) { if (c.off > 0) { c.off -= dt; if (c.off <= 0) c.m.visible = true; continue; } c.m.rotation.y += dt * 2.2; c.m.position.y = c.y + Math.sin(U.sun.w * 2.4 + c.s) * .12; if (Math.abs(wrap(c.s - p.loc.s, T.length)) < 2.8 && Math.abs(c.lat - p.loc.lat) < 1.75) { c.off = 14; c.m.visible = false; p.nitro = Math.min(1, p.nitro + .2); this.audio.sfx('pickup'); this.fx.burst(c.m.position.x, c.m.position.y, c.m.position.z, '#ffb870', 20, 7, .14, .6); if (!this.cupTold) { this.cupTold = 1; this.ui.toast('珍奶補給', '氮氣 +20%', 'cup'); } } }
-    const hd = Math.sin(p.yaw) * p.loc.tx + Math.cos(p.yaw) * p.loc.tz; this.wrongT = hd < -.3 && V > 4 && this.state === 'race' ? this.wrongT + dt : 0; this.stuckT = V < 2 && inp.gas > .5 && this.state === 'race' && this.t > 3 ? this.stuckT + dt : 0; if (inp.reset || this.stuckT > 3.5 || this.wrongT > 7) { this.stuckT = 0; this.wrongT = 0; const s = p.loc.s, tot = p.total, ni = p.nitro; p.reset(s, T.line[p.loc.i] * .5); p.total = tot; p.lastS = p.loc.s; p.nitro = ni; const a = p.loc; p.vx = a.tx * 12; p.vz = a.tz * 12; this.camSnap(); this.flash = .35; }
+    const hd = Math.sin(p.yaw) * p.loc.tx + Math.cos(p.yaw) * p.loc.tz; this.wrongT = hd < -.3 && V > 4 && this.state === 'race' ? this.wrongT + dt : 0; this.stuckT = V < 2 && inp.gas > .5 && this.state === 'race' && this.t > 3 ? this.stuckT + dt : 0; if (inp.reset || this.stuckT > 3.5 || this.wrongT > 7) { this.stuckT = 0; this.wrongT = 0; const s = p.loc.s, tot = p.total, ni = p.nitro; p.reset(s, T.line[p.loc.i] * .5); this.pilot.reset(); p.total = tot; p.lastS = p.loc.s; p.nitro = ni; const a = p.loc; p.vx = a.tx * 12; p.vz = a.tz * 12; this.camSnap(); this.flash = .35; }
     if (this.state === 'done') { this.finishT += dt; if (this.finishT > 5.2 && !this.shown) { this.shown = 1; this.onFinish?.(this); } }
   }
   effects(dt, inp) {

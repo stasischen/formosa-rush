@@ -83,11 +83,12 @@
 
   <!-- touch controls -->
   <section id="touch" aria-label="觸控操作">
-    <div id="tSteer"><i class="chev l"></i><i class="chev"></i><span id="tKnob"></span></div>
+    <div id="tZone"><span id="tL" class="pad"><i class="chev l"></i></span><span id="tR" class="pad"><i class="chev"></i></span><span id="tOrg"><i class="chev l"></i><i class="chev"></i><span id="tKnob"></span></span><p class="hint" id="tHintL"></p></div>
     <button id="tPause" aria-label="暫停"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
-    <button id="tNitro" data-t="nitro">氮氣</button>
-    <button id="tDrift" data-t="drift">甩尾</button>
-    <button id="tBrake" data-t="brake">煞車</button>
+    <button id="tNitro" data-t="nitro"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M25 4c3 8 12 13 12 25a13 13 0 0 1-26 0c0-6 3-9 6-13 0 4 1 6 3 7 0-8 2-13 5-19z" fill="currentColor"/><path d="M24 24c2 4 6 6 6 11a6 6 0 0 1-12 0c0-4 4-6 6-11z" fill="#0b1012" opacity=".55"/></svg><b>氮氣</b></button>
+    <button id="tDrift" data-t="drift"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"><path d="M8 42C8 24 17 14 34 13"/><path d="M20 42c0-9 5-15 15-16" stroke-dasharray="7 6"/></g><path d="M31 3l13 10-13 9z" fill="currentColor"/></svg><b>甩尾</b></button>
+    <button id="tBrake" data-t="brake"><b>煞車</b></button>
+    <p class="hint" id="tHintR">過彎按住甩尾，珍奶就會變滿</p>
   </section>
 
   <section id="pause" class="screen" aria-label="暫停">
@@ -113,12 +114,14 @@
 
   <dialog id="dlgSet" class="board blue" aria-labelledby="sH">
     <h2 id="sH">設定</h2>
+    <fieldset id="sHelp"><legend>駕駛輔助</legend></fieldset>
+    <p id="helpNote"></p>
+    <fieldset id="sSteer" class="fing"><legend>觸控轉向</legend></fieldset>
     <fieldset id="sQ"><legend>畫質</legend></fieldset>
     <label class="rng" for="sMaster"><span>總音量</span><input id="sMaster" type="range" min="0" max="100"><output></output></label>
     <label class="rng" for="sMusic"><span>音樂</span><input id="sMusic" type="range" min="0" max="100"><output></output></label>
     <label class="rng" for="sSfx"><span>音效</span><input id="sSfx" type="range" min="0" max="100"><output></output></label>
     <fieldset id="sCam"><legend>視角</legend></fieldset>
-    <label class="tog" for="sAssist"><span>轉向輔助<small>高速過彎時幫你把車頭拉回來</small></span><input id="sAssist" type="checkbox" role="switch"></label>
     <button class="yellow close">完成</button>
   </dialog>
 
@@ -126,10 +129,10 @@
     <h2 id="hH">操作說明</h2>
     <div class="helpcols">
       <dl class="keys finger">
-        <dt><b>左下滑桿</b></dt><dd>往左右推就轉向，油門會自動踩</dd>
-        <dt><b>甩尾</b></dt><dd>轉彎時按住，放開就拉正</dd>
-        <dt><b>氮氣</b></dt><dd>杯子有珍奶就能按</dd>
-        <dt><b>煞車</b></dt><dd>按住減速，停下後會倒車</dd>
+        <dt><b>左半邊</b></dt><dd>按左右鍵換線。也可以在設定改成單指滑動</dd>
+        <dt><b>甩尾</b></dt><dd>彎道按住，放開就拉正，會幫珍奶集氣</dd>
+        <dt><b>氮氣</b></dt><dd>點一下衝一段，按住就一直噴</dd>
+        <dt><b>油門</b></dt><dd>全自動，進彎前也會自動減速</dd>
       </dl>
       <dl class="keys mouse">
         <dt><kbd>W</kbd><kbd>↑</kbd></dt><dd>油門</dd>
@@ -142,6 +145,8 @@
         <dt><kbd>Esc</kbd><kbd>P</kbd></dt><dd>暫停</dd>
       </dl>
       <div class="tips">
+        <h3>覺得難開</h3>
+        <p>到設定的「駕駛輔助」選「輕鬆」，車會自己跟著路走、進彎減速，你只要換線、甩尾、噴氮氣。</p>
         <h3>怎麼跑得快</h3>
         <p>高速入彎時邊轉向邊拉手煞車，就會開始甩尾。角度越大、撐得越久，分數倍率越高。</p>
         <p>甩尾、貼近超車、撿路上的珍奶，都會把杯子裝滿。按下氮氣就一口氣喝掉。</p>

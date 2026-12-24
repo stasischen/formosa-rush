@@ -11,9 +11,10 @@ const MODES = [
   { id: 'race', name: '單場競速', sub: '選一條路，跟五個對手跑' },
   { id: 'time', name: '計時挑戰', sub: '沒有對手，只追自己的紀錄' },
 ];
+const HELP = { easy: '車會自己跟著路走，油門和進彎減速都自動。你只管換線、甩尾、噴氮氣。', normal: '方向自己打。進彎會自動減速，快撞上護欄時幫你拉回來。', pro: '完全不介入，煞車點和路線都靠自己。' };
 const STATS = ['極速', '加速', '抓地', '甩尾'];
 const TIPS = ['車過彎道先收油，再輕點手煞車，甩尾才漂亮。', '貼著車流超車有獎勵，貼太近就只有修車單。', '路上的珍奶撿起來，杯子滿了就能噴氮氣。', '聽到給愛麗絲就是垃圾車來了，記得讓一讓。', '小發財極速低，但是氮氣又大杯又持久。', '小黃抓地力最好，髮夾彎很多的路線可以選它。'];
-export const DEFAULT_SETTINGS = { quality: 'auto', master: .8, music: .6, sfx: .9, assist: .35, camera: 0 };
+export const DEFAULT_SETTINGS = { quality: 'auto', master: .8, music: .6, sfx: .9, help: 'normal', steer: 'pads', camera: 0 };
 
 // Route marker for a stage: provincial blue shield, county white square, or a city street sign.
 export function shieldSVG(st) {
@@ -68,11 +69,10 @@ export class UI {
     const radios = (box, name, list) => list.forEach(([v, t]) => { const l = el('label'), i = el('input'); i.type = 'radio'; i.name = name; i.id = `${name}-${v}`; i.value = v; i.checked = this.s[name] == v; i.onchange = () => { this.s[name] = v; this.pushSet(); }; l.append(i, el('span', '', t)); box.append(l); });
     radios($('sQ'), 'quality', [['auto', '自動'], ['low', '低'], ['medium', '中'], ['high', '高']]); radios($('sCam'), 'camera', [[0, '車後'], [1, '遠景'], [2, '引擎蓋']]);
     for (const [id, k] of [['sMaster', 'master'], ['sMusic', 'music'], ['sSfx', 'sfx']]) { const i = $(id), o = i.nextElementSibling, p = () => { i.style.setProperty('--v', i.value); o.textContent = i.value; }; i.value = Math.round(this.s[k] * 100); p(); i.oninput = () => { this.s[k] = i.value / 100; p(); this.pushSet(); }; }
-    // the game wants a strength (0 to 1), the switch only knows on and off: keep the strength it was started with
-    const full = this.s.assist > 0 && this.s.assist !== true ? this.s.assist : matchMedia('(pointer:coarse)').matches ? .75 : .35; this.s.assist = this.s.assist ? full : 0;
-    $('sAssist').checked = this.s.assist > 0; $('sAssist').onchange = e => { this.s.assist = e.target.checked ? full : 0; this.pushSet(); };
+    radios($('sHelp'), 'help', [['easy', '輕鬆'], ['normal', '標準'], ['pro', '專家']]); radios($('sSteer'), 'steer', [['pads', '左右按鍵'], ['drag', '單指滑動']]); this.applyTouch();
   }
-  pushSet() { try { localStorage.setItem('formosa.settings', JSON.stringify(this.s)); } catch { } this.on.settings?.({ ...this.s }); }
+  applyTouch() { const t = $('touch'); t.dataset.steer = this.s.steer; t.classList.toggle('easy', this.s.help === 'easy'); $('helpNote').textContent = HELP[this.s.help] || ''; $('tHintL').textContent = (this.s.steer === 'drag' ? '左右滑' : '按左右') + (this.s.help === 'easy' ? '換線，過彎自動' : '轉向，油門自動'); }
+  pushSet() { this.applyTouch(); try { localStorage.setItem('formosa.settings', JSON.stringify(this.s)); } catch { } this.on.settings?.({ ...this.s }); }
   static loadSettings() { try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem('formosa.settings') || '{}') }; } catch { return { ...DEFAULT_SETTINGS }; } }
   setCamera(v) { this.s.camera = v; const r = $('camera-' + v); if (r) r.checked = true; this.pushSet(); } // keep the dialog in step when C is pressed
   dialog(id) { const d = $(id); this.snd('click'); if (id === 'dlgSet' && this._src.camera != null) { this.s.camera = this._src.camera; const c = $('camera-' + this.s.camera); if (c) c.checked = true; } if (!d.open) d.showModal(); d.scrollTop = 0; }
@@ -123,11 +123,11 @@ export class UI {
   title() { this._ret = null; this.hudHide(); this.intro(null); this.go('title'); }
   menu() { this._ret = null; this.hudHide(); this.intro(null); this.paintSel(); this.go('menu'); if (!document.body.classList.contains('touch')) $('mGo').focus({ preventScroll: true }), $('mGo').blur(); }
   hudShow(mode) {
-    this._ret = null; this.go('race'); this._h = {}; this.intro(null); document.activeElement?.blur?.(); $('hud').classList.toggle('trial', mode === 'time'); $('hBestL').textContent = mode === 'time' ? '紀錄' : '最快圈'; $('hud').classList.add('on'); $('touch').classList.add('on'); $('toasts').replaceChildren(); this.sizeCanvases(); this.drawMapBase(); this.dial({ kmh: 0, gear: 'N', rpm: 0 }); this._t = { steer: 0, brake: false, drift: false, nitro: false }; $('tKnob').style.transform = '';
+    this._ret = null; this.go('race'); this._h = {}; this.intro(null); document.activeElement?.blur?.(); $('hud').classList.toggle('trial', mode === 'time'); $('hBestL').textContent = mode === 'time' ? '紀錄' : '最快圈'; $('hud').classList.add('on'); $('touch').classList.add('on'); this.teach(); $('toasts').replaceChildren(); this.sizeCanvases(); this.drawMapBase(); this.dial({ kmh: 0, gear: 'N', rpm: 0 }); this._t = { steer: 0, brake: false, drift: false, nitro: false }; this._burst = 0; this._clr?.();
   }
   hudHide() { $('hud').classList.remove('on'); $('touch').classList.remove('on'); this.countdown(null); $('toasts').replaceChildren(); }
   intro(st) { const b = $('intro'); if (!st) { b.classList.remove('on'); return; } $('introShield').innerHTML = shieldSVG(st); $('introName').textContent = st.name; $('introEn').textContent = st.en || ''; $('introMeta').textContent = [st.route, `${st.laps || 3} 圈`].filter(Boolean).join('，'); $('introDesc').textContent = st.desc || ''; $('introDesc').hidden = !st.desc; b.classList.add('on'); this.screen = 'race'; for (const s of ['boot', 'title', 'menu', 'pause', 'results']) $(s).classList.remove('on'); }
-  pause(on) { if (on) { this.go('pause'); $('touch').classList.remove('on'); if (!document.body.classList.contains('touch')) $('pGo').focus(); } else { this.go('race'); document.activeElement?.blur?.(); $('hud').classList.add('on'); $('touch').classList.add('on'); this._t = { steer: 0, brake: false, drift: false, nitro: false }; $('tKnob').style.transform = ''; } }
+  pause(on) { if (on) { this.go('pause'); $('touch').classList.remove('on'); if (!document.body.classList.contains('touch')) $('pGo').focus(); } else { this.go('race'); document.activeElement?.blur?.(); $('hud').classList.add('on'); $('touch').classList.add('on'); this._t = { steer: 0, brake: false, drift: false, nitro: false }; this._burst = 0; this._clr?.(); } }
   results(d) {
     this.hudHide(); const st = typeof d.stage === 'object' && d.stage ? d.stage : this.stages[d.stage] || this.stages.find(s => s.id === d.stage) || this.stages[0], rows = d.rows || [], me = rows.find(r => r.me) || {}, tour = d.mode === 'tour', trial = d.mode === 'time', fin = tour && (d.final || d.hasNext === false);
     $('rShield').innerHTML = shieldSVG(st); let my = me.pos; if (fin) { const o = [...rows].sort((a, b) => (b.total || 0) - (a.total || 0)); my = o.indexOf(me) + 1; rows.splice(0, rows.length, ...o); }
@@ -149,7 +149,7 @@ export class UI {
     this.cup(s.nitro ?? 0, s.nitroOn); this.dial(s);
   }
   buildCup() { const P = []; let y = 121, row = 0; while (P.length < 24) { const n = row % 2 ? 4 : 5; for (let i = 0; i < n; i++) P.push([(row % 2 ? 26.5 : 21) + i * 10.5, y]); y -= 9; row++; } $('cupPearl').innerHTML = P.slice(0, 23).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.9"/>`).join(''); this.pearl = [...$('cupPearl').children]; this.cup(0, false); }
-  cup(v, on) { const q = Math.round(clamp(v, 0, 1) * 60); if (this._h.cup !== q) { const was = this._h.cup ?? 0; this._h.cup = q; $('cupTea').setAttribute('transform', `translate(0 ${((1 - q / 60) * 100).toFixed(1)})`); const n = Math.round(q / 60 * this.pearl.length); for (let i = Math.min(n, this._pearls); i < Math.max(n, this._pearls); i++) this.pearl[i].classList.toggle('on', i < n); this._pearls = n; if (q === 60 && was < 60) { $('hCup').classList.add('full'); setTimeout(() => $('hCup').classList.remove('full'), 520); } } this.flag('hCup', 'go', on); }
+  cup(v, on) { const q = Math.round(clamp(v, 0, 1) * 60); if (this._h.cup !== q) { const was = this._h.cup ?? 0; this._h.cup = q; $('tNitro').style.setProperty('--n', q / 60); $('tNitro').classList.toggle('ready', q > 14); $('cupTea').setAttribute('transform', `translate(0 ${((1 - q / 60) * 100).toFixed(1)})`); const n = Math.round(q / 60 * this.pearl.length); for (let i = Math.min(n, this._pearls); i < Math.max(n, this._pearls); i++) this.pearl[i].classList.toggle('on', i < n); this._pearls = n; if (q === 60 && was < 60) { $('hCup').classList.add('full'); setTimeout(() => $('hCup').classList.remove('full'), 520); } } this.flag('hCup', 'go', on); }
   sizeCanvases() { const d = Math.min(devicePixelRatio || 1, 2); for (const id of ['hDial', 'hMap']) { const c = $(id), w = Math.round((c.clientWidth || 150) * d); if (c.width !== w) { c.width = c.height = w; } } }
   dial(s) { this._d = { kmh: s.kmh, gear: s.gear, rpm: s.rpm, nitroOn: s.nitroOn }; (this.gauge ||= new Gauge($('hDial'))).draw(this._d); }
   map(pts) { this._map = pts.map(p => Array.isArray(p) ? [p[0], p[1]] : [p.x, p.z]); this.drawMapBase(); }
@@ -174,11 +174,18 @@ export class UI {
 
   // ---------------------------------------------------------------- touch
   buildTouch() {
-    const T = () => this._t, st = $('tSteer'), kn = $('tKnob'); let sid = null; const mv = e => { const r = st.getBoundingClientRect(), v = clamp((e.clientX - r.left - r.width / 2) / (r.width * .33), -1, 1); T().steer = Math.abs(v) < .08 ? 0 : v; kn.style.transform = `translateX(${v * r.width * .3}px)`; }; const up = e => { if (e.pointerId !== sid) return; sid = null; T().steer = 0; kn.style.transform = ''; };
-    st.addEventListener('pointerdown', e => { sid = e.pointerId; try { st.setPointerCapture(sid); } catch { } mv(e); e.preventDefault(); }); st.addEventListener('pointermove', e => { if (e.pointerId === sid) mv(e); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) st.addEventListener(n, up);
-    for (const b of document.querySelectorAll('#touch [data-t]')) { const set = v => { T()[b.dataset.t] = v; b.classList.toggle('on', v); }; b.addEventListener('pointerdown', e => { try { b.setPointerCapture(e.pointerId); } catch { } set(true); e.preventDefault(); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, () => set(false)); }
+    // The whole left half steers. Pads: whichever half of the pair the newest finger is over. Drag: the stick appears under the finger and follows it.
+    const T = () => this._t, z = $('tZone'), L = $('tL'), R = $('tR'), org = $('tOrg'), kn = $('tKnob'), F = new Map(), REACH = 54; let ox = 0;
+    const pads = () => { const last = [...F.values()].at(-1); let v = 0; if (last != null) { const a = L.getBoundingClientRect(), b = R.getBoundingClientRect(); v = last < (a.right + b.left) / 2 ? -1 : 1; } if (v && v !== T().steer) navigator.vibrate?.(8); T().steer = v; L.classList.toggle('on', v < 0); R.classList.toggle('on', v > 0); };
+    const drag = x => { let v = (x - ox) / REACH; if (Math.abs(v) > 1) { ox = x - Math.sign(v) * REACH; org.style.left = ox - z.getBoundingClientRect().left + 'px'; v = Math.sign(v); } T().steer = Math.abs(v) < .1 ? 0 : v; kn.style.transform = `translateX(${v * REACH}px)`; };
+    this._clr = () => { F.clear(); T().steer = 0; L.classList.remove('on'); R.classList.remove('on'); org.classList.remove('on'); org.style.left = org.style.top = kn.style.transform = ''; };
+    z.addEventListener('pointerdown', e => { e.preventDefault(); try { z.setPointerCapture(e.pointerId); } catch { } if (this.s.steer !== 'drag') { F.set(e.pointerId, e.clientX); pads(); return; } F.clear(); F.set(e.pointerId, e.clientX); const r = z.getBoundingClientRect(); ox = e.clientX; org.style.left = ox - r.left + 'px'; org.style.top = e.clientY - r.top + 'px'; org.classList.add('on'); drag(ox); });
+    z.addEventListener('pointermove', e => { if (!F.has(e.pointerId)) return; F.set(e.pointerId, e.clientX); this.s.steer === 'drag' ? drag(e.clientX) : pads(); });
+    for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) z.addEventListener(n, e => { if (!F.delete(e.pointerId)) return; this.s.steer === 'drag' ? this._clr() : pads(); });
+    for (const b of document.querySelectorAll('#touch [data-t]')) { const set = v => { T()[b.dataset.t] = v; b.classList.toggle('on', v); if (v) { navigator.vibrate?.(12); if (b.dataset.t === 'nitro') this._burst = performance.now() + 1300; } }; b.addEventListener('pointerdown', e => { try { b.setPointerCapture(e.pointerId); } catch { } set(true); e.preventDefault(); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, () => set(false)); }
     $('touch').addEventListener('contextmenu', e => e.preventDefault()); $('tPause').addEventListener('click', () => { this.snd('click'); this.on.pause ? this.on.pause() : dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape' })); });
   }
+  teach() { let n = 0; try { n = +localStorage.getItem('rush.taught') || 0; localStorage.setItem('rush.taught', n + 1); } catch { } clearTimeout(this._tt); $('touch').classList.toggle('teach', n < 3); if (n < 3) this._tt = setTimeout(() => $('touch').classList.remove('teach'), 11000); }
   // throttle is automatic on touch; `active` is false on keyboard-only devices
-  touchState() { const t = this._t, active = document.body.classList.contains('touch') && $('touch').classList.contains('on'); return { active, steer: t.steer, gas: active && !t.brake, brake: t.brake, drift: t.drift, nitro: t.nitro }; }
+  touchState() { const t = this._t, active = document.body.classList.contains('touch') && $('touch').classList.contains('on'); return { active, steer: t.steer, gas: active && !t.brake, brake: t.brake, drift: t.drift, nitro: active && (t.nitro || performance.now() < (this._burst || 0)) }; }
 }

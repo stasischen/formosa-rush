@@ -15,7 +15,7 @@ import jiufen from './stage-jiufen.js';
 import taroko from './stage-taroko.js';
 
 const STAGES = [taipei, jiufen, taroko]; const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('rush.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('rush.' + k, JSON.stringify(v)); } catch { } } };
-const coarse = matchMedia('(pointer:coarse)').matches; const settings = { quality: 'auto', master: .8, music: .55, sfx: .85, assist: coarse ? .75 : .35, camera: 0, ...store.get('settings', {}) }; settings.still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const coarse = matchMedia('(pointer:coarse)').matches; const settings = { quality: 'auto', master: .8, music: .55, sfx: .85, help: coarse ? 'easy' : 'normal', steer: 'pads', camera: 0, ...store.get('settings', {}) }; settings.still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const audio = new Audio(); let ui, renderer, post, cam, stage = null, stageIdx = -1, race = null, show = null, state = 'boot', paused = false, sel = { mode: 'tour', car: 0, stage: 0, ...store.get('sel', {}) }, tour = null, busy = false, q = 1, scale = 1, fx, input, orbit = 0, tun = 0, last = 0;
 sel.car = clamp(sel.car | 0, 0, CARS.length - 1); sel.stage = clamp(sel.stage | 0, 0, 2);
 
