@@ -2,11 +2,13 @@
 
 台灣主題的 3D 賽車遊戲，直接在瀏覽器裡玩，不需要安裝或建置。
 
+**線上遊玩：<https://stasischen.github.io/formosa-rush/>**
+
 - **三條賽道**：雨夜的台北信義區、黃昏的九份山城、太魯閣清水斷崖
 - **六台車**：雲豹 GT、藍鵲 RS、黑熊 V8、小黃 TAXI、花布甩尾號、藍色小發財
 - **三種模式**：環島巡迴賽（三站積分）、單場競速、計時挑戰（跟自己的幽靈車比）
 
-## 執行
+## 在本機執行
 
 瀏覽器不允許直接從檔案開啟 ES module，所以要先開一個本機伺服器：
 
@@ -60,7 +62,8 @@ npm start        # 等同 python3 -m http.server 8080
 | `js/textures.js`、`props.js`、`people.js`、`world.js`、`track.js` | 表面材質、道具、路人、地形、路面 |
 | `js/sky.js`、`post.js`、`fx.js` | 天空、後製、特效 |
 | `js/ui.js`、`gauge.js`、`audio.js`、`input.js` | 介面、速度表、音效配樂、輸入 |
-| `tools/` | 自動測試與車體轉檔工具 |
+| `tools/` | 自動測試、車體轉檔工具、整理發布檔案的 `build-site.sh` |
+| `.github/workflows/pages.yml` | 自動發布到 GitHub Pages |
 | `stage.html`、`dev.html`、`js/stage-test.js` | 開發用的場景檢視頁，遊戲本身用不到 |
 | `CONTRACT.md` | 模組之間的介面約定 |
 
@@ -81,13 +84,21 @@ npm run test:assist  # 比較各級駕駛輔助的撞牆次數與名次
 
 測試用軟體繪圖執行，只驗證流程和規則，量不出實際的畫面流暢度。
 
+## 發布
+
+合併到 `main` 後，GitHub Actions 會自動把遊戲發布到 GitHub Pages。只發布 `index.html`、`css/`、`js/`（不含開發用的 `stage-test.js`）和 `vendor/`，清單在 `tools/build-site.sh`。
+
+第一次使用前，要在 Settings > Pages 把 Source 設成 **GitHub Actions**。也可以到 Actions 頁手動執行「Deploy to GitHub Pages」。
+
+遊戲放在 `/formosa-rush/` 子路徑下，所以程式裡的資源一律用相對路徑，不要用 `/` 開頭。
+
 ## 已知狀況
 
 - 還沒有在實體顯示卡、手機和手把上驗證過，音量平衡也還沒有人實際聽過。
 
 ## 出處與授權
 
-- 跑車車體改作自 [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept)（Khronos glTF Sample Assets），依 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授權使用。已簡化網格、移除標誌與貼圖並重新塗裝。原始模型由 Unity Fan 以公眾領域釋出。
+- 跑車車體（`js/carmesh.js`）改作自 Eric Chadwick 製作的 [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept)（© 2024 Darmstadt Graphics Group GmbH，Khronos glTF Sample Assets），依 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授權使用。已簡化網格、移除標誌與貼圖並重新塗裝。[原始模型](https://sketchfab.com/3d-models/free-concept-car-004-public-domain-cc0-4cba124633eb494eadc3bb0c4660ad7e)由 Unity Fan 以公眾領域釋出。
 - [three.js](https://threejs.org) r170，MIT 授權，全文在 `vendor/THREE-LICENSE.txt`。
 - 字型 Overpass、Barlow Condensed、思源黑體、思源宋體、霞鶩文楷、WDXL Lubrifont，皆為開放授權，由 Google Fonts 提供。
 - 場景、塗裝、音效與配樂都由程式產生。招牌店名與選手皆為虛構，賽道以真實地點為靈感，並非實際路線。
