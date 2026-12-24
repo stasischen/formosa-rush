@@ -237,7 +237,7 @@ let _nt; export function noiseTexture() {
   }
   _nt = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); _nt.wrapS = _nt.wrapT = THREE.RepeatWrapping; _nt.minFilter = THREE.LinearMipmapLinearFilter; _nt.magFilter = THREE.LinearFilter; _nt.generateMipmaps = true; _nt.anisotropy = 8; _nt.needsUpdate = true; return _nt;
 }
-export function glowTexture() {
-  const c = cv(128, 128), x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.12, 'rgba(255,255,255,.55)'); g.addColorStop(0.35, 'rgba(255,255,255,.14)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return canvasTex(c);
+let _gt; export function glowTexture() {
+  if (_gt) return _gt; const c = cv(128, 128), x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.12, 'rgba(255,255,255,.55)'); g.addColorStop(0.35, 'rgba(255,255,255,.14)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return _gt = canvasTex(c);
 }
 export const TC = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif', KAI = '"LXGW WenKai TC","Kaiti TC","DFKai-SB",serif', LUB = '"WDXL Lubrifont TC","Noto Sans TC","PingFang TC",sans-serif', SER = '"Noto Serif TC","Songti TC","PMingLiU",serif', LAT = '"Overpass","Noto Sans TC",sans-serif';

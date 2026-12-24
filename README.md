@@ -45,6 +45,7 @@ npm start        # 等同 python3 -m http.server 8080
 |---|---|
 | `index.html`、`css/style.css` | 頁面與介面樣式 |
 | `js/main.js` | 啟動、選單、賽事流程、畫質自動調整 |
+| `js/perf.js` | 自動畫質：跑不動就降解析度，有餘裕再調回來 |
 | `js/game.js`、`js/physics.js`、`js/assist.js` | 比賽規則、鏡頭、駕駛物理、對手 AI、駕駛輔助 |
 | `js/stage-taipei.js`、`stage-jiufen.js`、`stage-taroko.js` | 三條賽道，格式說明在 `js/stage.js` |
 | `js/cars.js`、`livery.js`、`carmesh.js` | 車輛、塗裝、車體網格 |
@@ -63,6 +64,7 @@ npm test             # 三條賽道各跑完一整場
 npm run test:tour    # 三站巡迴賽與積分
 npm run test:time    # 計時挑戰與幽靈車
 npm run test:touch   # 模擬手機多點觸控
+npm run test:tuner   # 自動畫質：模擬各種手機的速度
 npm run test:assist  # 比較各級駕駛輔助的撞牆次數與名次
 ```
 

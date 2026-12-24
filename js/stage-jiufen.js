@@ -99,13 +99,13 @@ function mistField(list, col) {
 }
 
 export default {
-  id: 'jiufen', name: '九份暮色', en: 'Jiufen Dusk', route: '市道102', shield: 'c102', laps: 2, desc: '從陰陽海沿市道 102 爬上山城，紅燈籠、茶樓和天燈都在髮夾彎後面。',
+  id: 'jiufen', name: '九份暮色', en: 'Jiufen Dusk', route: '市道102', shield: 'c102', laps: 2, desc: '從陰陽海沿市道 102 爬上山城，紅燈籠和茶樓都在髮夾彎後面。',
   track: { points: POINTS, hw: 6.6, widths: [[TOWN[0] + .01, TOWN[1] - .012, 5.9]], lampGap: 38, lampK: 3.2, lampCol: '#ffb060', lanes: 2, redLine: false, wet: false, bank: 1.6, asphalt: 1.75 },
   sky: { sun: SUN, sunCol: '#ff8a3c', sunGlow: 1.25, zenith: '#33508f', mid: '#a9749a', horizon: '#ffb072', ground: '#3a2e36', cloudLit: '#ffa468', cloudShade: '#5d4a74', cloudAmb: '#86699a', cover: .60, dens: 3.2, base: 1200, thick: 1200, cirrus: .8, disc: 16, discSize: .99985, stars: .5, seed: .35 },
   light: { sun: '#ff9a56', sunK: 3.4, shadow: true, hemiSky: '#a593c8', hemiGround: '#5c463c', hemiK: 1.5, env: 1.45 },
   fog: { color: '#7d6380', density: .00115, falloff: .0052, base: 0, max: .93, sun: '#ff8a48', sunK: .5, sunPow: 5 },
   grade: { exposure: 1.3, bloom: .75, bloomTh: 1.1, vig: .34, sat: 1.06, con: 1.03, shaft: .42, shaftCol: new THREE.Vector3(1, .58, .30), lift: new THREE.Vector3(.012, .004, .022), gain: new THREE.Vector3(1.03, 1, .98) },
-  weather: 'mist',
+  weather: 'mist', signs: 'jiufen',
   async build(ctx) {
     const { scene, trk, q, glows, props, decals, tick } = ctx, r = RNG(1027), N = trk.n, uv = facadeAtlas().uv, sg = signAtlas(), K = [.4, .66, .92][q]; const pm = propMaterial(), F = new Batch(300), S = new Batch(400), P = new Batch(300);
     const inTown = i => i / N > TOWN[0] && i / N < TOWN[1]; const len = trk.length, at = (f, l) => trk.at(f * len, l);
@@ -178,8 +178,8 @@ export default {
 
     // mist pooled in the ravine and trailing off the hills
     let mist = null; if (q > 0) { const ml = []; for (let i = 0; i < 26; i++) { const t = i < 11; const x = t ? r.r(-175, -40) : r.r(-560, 230), z = t ? r.r(-170, 90) : r.r(-520, 640); const h = H(x, z); const n = trk.near(x, z, 40); if (!t && n && n.d < 34) continue; ml.push([x, h + r.r(10, 26), z, r.r(55, t ? 85 : 130)]); } for (let i = 0; i < 9; i++) { const a = r() * 6.28; ml.push([-345 + Math.cos(a) * 190, 215 + r.r(-20, 70), 590 + Math.sin(a) * 190, r.r(110, 190)]); } mist = mistField(ml, '#b08a9c'); scene.add(mist); }
-    // sky lanterns
-    const nl = [26, 60, 90][q], lm = new THREE.InstancedMesh(skyLantern(), pm, nl), st = []; for (let i = 0; i < nl; i++) { const near = i % 4 === 0; st.push({ x: near ? r.r(-160, 20) : r.r(-280, 420), z: near ? r.r(-180, 120) : r.r(-420, 620), y: r.r(0, 260), v: r.r(2.2, 4.2), p: r() * 6.28, s: r.r(1.3, 2.1) }); } lm.frustumCulled = false; lm.layers.enable(1); scene.add(lm); const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E3 = new THREE.Euler(), V = new THREE.Vector3(), C = new THREE.Vector3(); let lt = 0;
+    // sky lanterns: far off over the inland ridge, where Pingxi is
+    const nl = [26, 60, 90][q], lm = new THREE.InstancedMesh(skyLantern(), pm, nl), st = []; for (let i = 0; i < nl; i++) { st.push({ x: r.r(-1050, -620), z: r.r(-520, 420), y: r.r(0, 260), v: r.r(2.2, 4.2), p: r() * 6.28, s: r.r(2.2, 3.4) }); } lm.frustumCulled = false; lm.layers.enable(1); scene.add(lm); const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E3 = new THREE.Euler(), V = new THREE.Vector3(), C = new THREE.Vector3(); let lt = 0;
     const move = t => { for (let i = 0; i < nl; i++) { const o = st[i], y = mod(o.y + t * o.v, 270), k = sstep(0, 12, y) * sstep(270, 235, y) * o.s; V.set(o.x + Math.sin(t * .13 + o.p) * 9 + y * .16, 112 + y, o.z + Math.cos(t * .1 + o.p) * 8 - y * .1); E3.set(Math.sin(t * .7 + o.p) * .07, o.p, Math.cos(t * .6 + o.p) * .07); M.compose(V, Q.setFromEuler(E3), C.setScalar(Math.max(k, .001))); lm.setMatrixAt(i, M); } lm.instanceMatrix.needsUpdate = true; }; move(0);
     const w = (f, l, y) => { const o = trk.at(f * len, l); return [o.x, o.y + y, o.z]; };
     return {

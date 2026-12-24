@@ -102,8 +102,8 @@ export function roadMaterial(trk, reflect) {
         reflectedLight.directDiffuse+=acc*diffuseColor.rgb*(1.-tn);
         if(tn>0.){ float a=0.; for(float q=-1.;q<=1.;q++){ float id=floor(sL/9.+.5)+q; vec3 L=vec3(-x,5.4,id*9.-sL); a+=12./dot(L,L); } reflectedLight.indirectDiffuse*=1.-tn; reflectedLight.indirectSpecular*=1.-tn; reflectedLight.directDiffuse=mix(reflectedLight.directDiffuse,vec3(0.),tn); reflectedLight.directSpecular*=1.-tn; reflectedLight.directDiffuse+=vec3(1.,.56,.2)*a*4.*diffuseColor.rgb*tn; } }`)
       .replace('#include <opaque_fragment>', `${wet ? `{ vec4 rp=uRM*vec4(vWp,1.); vec2 ru=rp.xy/rp.w; vec3 V=normalize(cameraPosition-vWp); float ds=length(cameraPosition-vWp); vec2 rip=vec2(texture2D(uN,p*.35+uSunT.w*vec2(.02,.013)).r,texture2D(uN,p*.35+.37-uSunT.w*vec2(.017,.01)).r)-.5;
-        float rn=mix(.045,.008,gPud); ru+=(gN.xz*.6+rip*.25)*rn; float lod=mix(3.2,.6,gPud)*mix(.55,1.,clamp(ds/60.,0.,1.)); vec3 rc=vec3(0.); float st=mix(.05,.010,gPud); for(int i=0;i<7;i++){ float t=float(i)/6.-.35; rc+=textureLod(uRefl,ru+vec2(0.,t*st),lod).rgb; } rc/=7.;
-        float fr=.045+.955*pow(1.-max(dot(V,vec3(0.,1.,0.)),0.),4.2); outgoingLight=mix(outgoingLight,outgoingLight*.55+rc,clamp(fr*mix(.75,1.25,gPud)+.05,0.,1.)*(1.-paint*.35)); }` : ''}
+        float rn=mix(.045,.008,gPud); ru+=(gN.xz*.6+rip*.25)*rn; float lod=mix(4.1,.5,gPud)*mix(.55,1.,clamp(ds/60.,0.,1.)); vec3 rc=vec3(0.); float st=mix(.10,.010,gPud); for(int i=0;i<7;i++){ float t=float(i)/6.-.35; rc+=textureLod(uRefl,ru+vec2(0.,t*st),lod).rgb; } rc/=7.;
+        float fr=.045+.955*pow(1.-max(dot(V,vec3(0.,1.,0.)),0.),4.2); outgoingLight=mix(outgoingLight,outgoingLight*.55+rc,clamp(fr*mix(.46,1.25,gPud)+.03,0.,1.)*(1.-paint*.35)); }` : ''}
       #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'road' + wet; return m;

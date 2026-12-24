@@ -139,7 +139,7 @@ nav{display:flex;gap:8px}
 fieldset.fing{display:none}.touch fieldset.fing{display:flex}#helpNote{font-size:15px;line-height:1.45;margin:0 0 12px;min-height:2.9em}
 #tPause{right:var(--r);top:var(--t);width:48px;height:48px}#tPause svg{width:22px}
 .touch #hMap{right:calc(var(--r) + 58px);width:132px;height:132px}
-.touch #hDash{right:auto;left:50%;transform:translateX(-50%);gap:8px}.touch #hDial{width:146px;height:146px}.touch #hCup{width:52px;height:82px;margin-bottom:8px}
+.touch #hDash{bottom:calc(var(--b) + 236px);gap:8px}.touch #hDial{width:146px;height:146px}.touch #hCup{width:52px;height:82px;margin-bottom:8px}
 
 /* pause and results */
 #pause{background:rgba(6,16,12,.72);display:grid;place-items:center;overflow:auto;padding:20px}
@@ -191,7 +191,7 @@ kbd{font:900 15px/1 var(--tc);background:#fff;color:var(--ink);border-radius:5px
   .bootsign .logo{font-size:15vw}
   .titlesign{width:100%;padding-inline:12px}.titlesign .logo{font-size:14.2vw}
   #hPos{gap:12px;padding:11px 16px 7px 15px}.rank b{font-size:46px}.rank span{font-size:19px}#hPos dl{font-size:14px;gap:0 8px}#hPos dd{min-width:4em}#hStand{display:none}
-  #hMap,.touch #hMap{width:92px;height:92px;right:var(--r);top:calc(var(--t) + 54px)}.touch #hDash{left:var(--l);transform:none;bottom:calc(var(--b) + 134px)}
+  #hMap,.touch #hMap{width:92px;height:92px;right:var(--r);top:calc(var(--t) + 54px)}.touch #hDash{left:var(--l);right:auto;bottom:calc(var(--b) + 134px)}
   #hDash{gap:8px}#hDial{width:152px;height:152px}#hCup{width:56px;height:88px}
   .pad{width:84px;height:84px;font-size:42px;border-radius:20px}#tR{left:calc(var(--l) + 90px)}#tDrift{width:104px;height:104px}#tNitro{width:84px;height:84px;bottom:calc(var(--b) + 118px)}#tBrake{width:60px;height:60px;right:calc(var(--r) + 112px);bottom:calc(var(--b) + 2px)}#tHintL{bottom:calc(var(--b) + 93px);max-width:none;white-space:nowrap}#tHintR{right:var(--r);bottom:calc(var(--b) + 212px)}
   #hDrift{bottom:auto;top:44%}.toast{font-size:21px}#hWrong{top:27%}#hWrong svg{width:52px}#hWrong b{font-size:23px}#hDelta{top:calc(var(--t) + 100px);font-size:22px}
@@ -212,7 +212,7 @@ kbd{font:900 15px/1 var(--tc);background:#fff;color:var(--ink);border-radius:5px
   .titlesign{padding:18px 30px 12px}#titleGo{padding:9px 22px 7px;font-size:19px}
   #hPos{gap:12px;padding:10px 16px 6px 15px}.rank b{font-size:44px}.rank span{font-size:18px}#hPos dl{font-size:14px;line-height:1.3}#hStand{display:none}
   #hMap,.touch #hMap{width:108px;height:108px}#hDial{width:144px;height:144px}#hCup{width:50px;height:78px}#hDrift{bottom:auto;top:40%}.toast{font-size:21px;padding:5px 16px 3px}#toasts{top:26%}
-  .touch #hDial{width:132px;height:132px}.pad{width:98px;height:98px;font-size:46px}#tR{left:calc(var(--l) + 105px)}#tDrift{width:110px;height:110px}#tNitro{width:84px;height:84px;right:calc(var(--r) + 116px);bottom:calc(var(--b) + 26px)}#tBrake{width:62px;height:62px;right:calc(var(--r) + 24px);bottom:calc(var(--b) + 124px)}#tHintL{bottom:calc(var(--b) + 108px)}#tHintR{right:var(--r);bottom:calc(var(--b) + 122px)}
+  .touch #hDash{right:calc(var(--r) + 96px);bottom:calc(var(--b) + 120px);gap:4px}.touch #hDial{width:112px;height:112px}.touch #hCup{width:38px;height:60px;margin-bottom:4px}.pad{width:98px;height:98px;font-size:46px}#tR{left:calc(var(--l) + 105px)}#tDrift{width:110px;height:110px}#tNitro{width:84px;height:84px;right:calc(var(--r) + 116px);bottom:calc(var(--b) + 26px)}#tBrake{width:62px;height:62px;right:calc(var(--r) + 24px);bottom:calc(var(--b) + 124px)}#tHintL{bottom:calc(var(--b) + 108px)}#tHintR{right:calc(var(--r) + 208px);bottom:var(--b);max-width:138px}
   #count .light{top:22px;padding:9px 14px}#count .light i{width:42px;height:42px}#led{top:92px;width:190px;height:98px}
   .pausebox{width:min(560px,100%);grid-template-columns:repeat(4,minmax(0,1fr));align-items:center}.pausebox svg{width:72px}.pausebox h2{grid-column:2/-1;text-align:left;font-size:28px;margin:0}.pausebox .yellow{grid-column:1/-1}.pausebox .white{padding:8px 4px;font-size:15px}
   .resbox{width:min(620px,100%);padding:18px 24px 16px}.resbox header{margin-bottom:8px}#rShield{width:50px;height:44px}#rTitle{font-size:28px}#rRows li{padding:5px 10px 2px;font-size:15px}#rFacts{margin:8px 2px 10px}#rFacts dd{font-size:20px}

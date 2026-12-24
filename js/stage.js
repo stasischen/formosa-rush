@@ -2,13 +2,13 @@
 import { THREE, U, clamp, nextFrame } from './core.js';
 import { bakeSky, skyDome } from './sky.js';
 import { Track, roadMaterial, roadMesh, decalMesh, PlanarReflection } from './track.js';
-import { Glows, Batch } from './world.js';
+import { Glows, Batch, useSigns } from './world.js';
 
 /* Stage definition (default export of each stage-*.js):
  { id, name, en, route, shield, laps, desc,
    track: { fillet|points, hw, widths, tunnels, lampGap, lampK, lampCol, lanes, redLine, wet, bank },
    sky: {...bakeSky options, disc}, light: { sun, sunK, shadow, hemiSky, hemiGround, hemiK, env, capture },
-   fog: { color, density, falloff, base, max, sun, sunPow }, grade: {post.g overrides}, weather: 'rain'|'mist'|'clear',
+   fog: { color, density, falloff, base, max, sun, sunPow }, grade: {post.g overrides}, weather: 'rain'|'mist'|'clear', signs: 'city'|'jiufen',
    build: async (ctx) => ({ update(dt, t, camera, info), shots: [{from,to,look,look2,dur}] }) }
  ctx = { scene, trk, renderer, q, glows, props:Batch, decals:[], roadMat, tick(text) }  */
 export async function loadStage(def, renderer, q = 2, onProgress = () => { }) {
@@ -23,7 +23,7 @@ export async function loadStage(def, renderer, q = 2, onProgress = () => { }) {
   const size = renderer.getDrawingBufferSize(new THREE.Vector2()); const refl = def.track.wet && q > 0 ? new PlanarReflection(renderer, size.x >> 1, size.y >> 1) : null;
   const roadMat = roadMaterial(trk, refl); if (q === 0 && def.track.wet) roadMat.roughness = .5; const road = roadMesh(trk, roadMat); scene.add(road);
   const glows = new Glows(), props = new Batch(), decals = []; const ctx = { scene, trk, renderer, q, glows, props, decals, roadMat, tick };
-  const parts = (await def.build(ctx)) || {}; if (decals.length) scene.add(decalMesh(trk, roadMat, decals)); scene.add(glows.mesh); glows.freeze(); glows.end();
+  useSigns(def.signs); const parts = (await def.build(ctx)) || {}; if (decals.length) scene.add(decalMesh(trk, roadMat, decals)); scene.add(glows.mesh); glows.freeze(); glows.end();
   if (L.capture) { await tick('點亮街燈'); const cr = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); const cc = new THREE.CubeCamera(.5, 3000, cr); cc.layers.set(2); const a = trk.at(L.captureS ?? 40, 0); cc.position.set(a.x, a.y + 2.2, a.z); scene.add(cc); cc.update(renderer, scene); const e2 = pm.fromCubemap(cr.texture); scene.remove(cc); cr.dispose(); env.dispose(); env = e2; scene.environment = env.texture; }
   onProgress(1, '出發'); const tmp = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), right = new THREE.Vector3(), fwd = new THREE.Vector3();
   return {
@@ -35,6 +35,6 @@ export async function loadStage(def, renderer, q = 2, onProgress = () => { }) {
     },
     prerender(camera) { refl?.render(scene, camera); },
     resize(w, h) { refl?.resize(w >> 1, h >> 1); },
-    dispose() { scene.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.isMesh && !o.userData.keep) o.geometry?.dispose(); }); skyRT.dispose(); env.dispose(); pm.dispose(); refl?.dispose(); sun.shadow.map?.dispose(); roadMat.dispose(); }
+    dispose() { scene.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.isMesh && !o.userData.keep) o.geometry?.dispose(); }); skyRT.dispose(); env.dispose(); pm.dispose(); refl?.dispose(); sun.shadow.dispose(); roadMat.dispose(); }
   };
 }
