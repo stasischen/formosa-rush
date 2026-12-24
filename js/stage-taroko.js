@@ -109,7 +109,9 @@ export default {
       const beach = n.d < 25 && nh < 4 ? sstep(4, 1.5, nh) : 0; const gorge = n.rd < 60 && n.d > 90 ? clamp(.5 + (nh - n.ry) / 34, .5, 1) : 1;
       return { h: nh, r: Math.max(n.bed * .5, 0), s: Math.max(beach, n.bed * .85, ex < 3.5 && !(best >= 0 && flag[best] & 1) ? .8 : 0), ao: gorge };
     };
-    const tubeCut = (x, z, lo, hi) => { const nr = trk.near(x, z, 30); if (!nr) return false; const hw = trk.hw[nr.i]; if (!(flag[nr.i] & 1) && !(flag[(nr.i + 4) % N] & 1) && !(flag[(nr.i - 4 + N) % N] & 1)) return false; if (Math.abs(nr.lat) > hw + 2.6 || nr.d > hw + 6) return false; const y = trk.y[nr.i]; return hi > y + .05 && lo < y + 9.5; };
+    // A 4m terrain cell can reach into the lining even when its centre is outside the arch.
+    // Keep the wider cut inside the tunnel flag so the approach banks stay intact.
+    const tubeCut = (x, z, lo, hi) => { const nr = trk.near(x, z, 30); if (!nr) return false; const hw = trk.hw[nr.i]; if (!(flag[nr.i] & 1) && !(flag[(nr.i + 4) % N] & 1) && !(flag[(nr.i - 4 + N) % N] & 1)) return false; if (Math.abs(nr.lat) > hw + (flag[nr.i] & 1 ? 3.8 : 2.6) || nr.d > hw + 6) return false; const y = trk.y[nr.i]; return hi > y + .05 && lo < y + 9.5; };
     const tm = cliffMaterial();
     await tick('堆起中央山脈'); const T = buildTerrain(scene, trk, hf, tm, { x0: -480, x1: 480, z0: -880, z1: 880, chunk: 160, fine: 4, coarse: 16, nearR: 105, skipTri: tubeCut });
     buildTerrain(scene, trk, hf, tm, { x0: -480, x1: 800, z0: 880, z1: 2800, chunk: 640, coarse: 20, nearR: 1 }); buildTerrain(scene, trk, hf, tm, { x0: -480, x1: 800, z0: -2800, z1: -880, chunk: 640, coarse: 20, nearR: 1 });
@@ -133,22 +135,37 @@ export default {
     for (let i = 0; i < N; i += 2) { const j = (i + 2) % N; if ((flag[i] | flag[j]) & 5) continue; for (const sd of [1, -1]) { const p = (k, o, h) => { const e = trk.at(k * trk.ds, sd * (trk.hw[k] + o)); return [e.x, e.y + h, e.z]; }; const g = props.g(trk.x[i], trk.z[i]); const q4 = (o0, h0, o1, h1) => { const a = p(i, o0, h0), b = p(j, o0, h0), c = p(j, o1, h1), d = p(i, o1, h1); sd > 0 ? g.quad(a, d, c, b) : g.quad(a, b, c, d); }; const inland = (flag[i] & 8) ? sd > 0 : true; g.color('#8f8c84').pbr(.9); q4(.25, .0, 1.15, -.05); g.color(inland ? '#4a4841' : '#6f6b5f').pbr(.95); q4(1.15, -.05, 1.7, -.22); g.color('#6d675a').pbr(.97); if (view[i] * rivLat[i] * sd > 0) q4(1.7, -.22, 2.1, -.6); else q4(1.7, -.22, 4.5, -.24); } }
 
     // ---- tunnels
-    const arch = hw => { const W = hw + 1.25, o = []; o.push([W, -.3], [W, 1.3], [W, 2.7]); for (let k = 1; k < 10; k++) { const t = k / 10 * Math.PI; o.push([Math.cos(t) * W * (1 - .0 * k), 2.7 + Math.sin(t) * 4.6]); } o.push([-W, 2.7], [-W, 1.3], [-W, -.3]); return o; };
+    const arch = hw => { const W = hw + 1.25, o = []; o.push([W, -1.4], [W, 1.3], [W, 2.7]); for (let k = 1; k < 10; k++) { const t = k / 10 * Math.PI; o.push([Math.cos(t) * W * (1 - .0 * k), 2.7 + Math.sin(t) * 4.6]); } o.push([-W, 2.7], [-W, 1.3], [-W, -1.4]); return o; };
     const tubeTex = _tube ??= (() => { const c = cv(256, 256), x = c.getContext('2d'); x.fillStyle = '#cfcac0'; x.fillRect(0, 0, 256, 256); const q = RNG(8); for (let i = 0; i < 240; i++) { x.fillStyle = `rgba(${q() > .5 ? '30,24,18' : '255,250,240'},${q.r(.02, .1)})`; x.fillRect(q.r(0, 256), q.r(0, 256), q.r(3, 50), q.r(3, 40)); } x.strokeStyle = 'rgba(40,34,28,.4)'; x.lineWidth = 3; for (const y of [0, 64, 128, 192]) { x.beginPath(); x.moveTo(0, y); x.lineTo(256, y); x.stroke(); } for (let i = 0; i < 12; i++) { const X = q.r(0, 256); const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, 'rgba(30,22,16,.18)'); g.addColorStop(1, 'rgba(30,22,16,0)'); x.fillStyle = g; x.fillRect(X, 0, q.r(2, 9), 256); } return canvasTex(c, true, true); })();
     const tubeMat = new THREE.MeshBasicMaterial({ map: tubeTex, vertexColors: true, side: THREE.DoubleSide }); const tunRange = [];
     TUN.forEach(([f0, f1], ti) => {
       const i0 = Math.ceil(f0 * N), i1 = Math.floor(f1 * N), s0 = i0 * trk.ds - 5, s1 = i1 * trk.ds + 5; tunRange.push([s0, s1]); const Pn = [], C = [], Uv = [], I = [], n = Math.ceil((s1 - s0) / 3); const M = arch(6.8).length;
       for (let k = 0; k <= n; k++) { const s = lerp(s0, s1, k / n), a0 = trk.at(s), Ar = arch(a0.hw); let arc = 0; Ar.forEach(([l, h], m) => { const a = trk.at(s, l); Pn.push(a.x, a0.y + h, a.z); let e = 0; for (let g = Math.floor(s / 9) - 1; g <= Math.floor(s / 9) + 2; g++) { const ls = g * 9; if (ls < s0 + 3 || ls > s1 - 3) continue; e += 12 / (l * l + (h - 5.4) ** 2 + (ls - s) ** 2 + 2); } const day = Math.exp(-Math.min(s - s0, s1 - s) / 9) * .55 * (h < 6 ? 1 : .6); const alb = h < 2.6 ? .44 : .26; const k1 = Math.min(e * 1.15, 3.2) * alb; C.push(k1 + day * alb * 1.5, k1 * .56 + day * alb * 1.6, k1 * .2 + day * alb * 1.7); if (m) arc += Math.hypot(l - Ar[m - 1][0], h - Ar[m - 1][1]); Uv.push(s / 6, arc / 6); }); if (k) for (let m = 0; m < M - 1; m++) { const a = (k - 1) * M + m; I.push(a, a + M, a + 1, a + 1, a + M, a + M + 1); } }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(Pn, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(Uv, 2)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, tubeMat); m.castShadow = true; m.layers.enable(2); scene.add(m);
+      // Close the floor between the asphalt edge and the lining (the normal shoulders skip tunnels).
+      for (let k = 0; k < n; k++) {
+        const a = lerp(s0, s1, k / n), b = lerp(s0, s1, (k + 1) / n), c = trk.at(a), p = props.g(c.x, c.z);
+        p.color('#77736b').pbr(.95);
+        for (const side of [1, -1]) {
+          const pt = (s, off) => { const t = trk.at(s, side * (trk.at(s).hw + off)); return [t.x, t.y - .04, t.z]; };
+          const A = pt(a, .25), B = pt(b, .25), C = pt(b, 1.4), D = pt(a, 1.4);
+          side > 0 ? p.quad(A, D, C, B) : p.quad(A, B, C, D);
+        }
+      }
       // lamps, reflectors, kerb line
       for (let g2 = Math.ceil((s0 + 3) / 9); g2 * 9 < s1 - 3; g2++) { const a = trk.at(g2 * 9), p = props.g(a.x, a.z); p.at(a.x, a.y, a.z, a.yaw); p.color('#ffb765').pbr(.4, 0, 9); p.box(0, 6.98, 0, .5, .1, 1.7); p.color('#333').pbr(.6); p.box(0, 7.08, 0, .7, .12, 1.9); for (const e of [1, -1]) { p.color(e > 0 ? '#ff9a1a' : '#f6f6f0').pbr(.3, 0, 1.4); p.box(e * (a.hw + 1.2), .75, 0, .04, .16, .16); } p.at(); glows.add(a.x, a.y + 6.8, a.z, 1.3, '#ff9a3c', .5); }
       for (let s = s0; s < s1 - 1; s += 4) { const a = trk.at(s), b = trk.at(Math.min(s1, s + 4)); const p = props.g(a.x, a.z); for (const e of [1, -1]) { const at = (o, l, h) => { const q2 = trk.at(o === a ? s : Math.min(s1, s + 4), e * l); return [q2.x, q2.y + h, q2.z]; }; const l0 = a.hw + .55, l1 = a.hw + 1.27; p.color(Math.floor(s / 4) % 2 ? '#d9b21a' : '#1c1c1d').pbr(.7); const A0 = at(a, l0, -.05), B0 = at(b, l0, -.05), A1 = at(a, l0, .32), B1 = at(b, l0, .32), A2 = at(a, l1, .32), B2 = at(b, l1, .32); if (e < 0) { p.quad(A0, B0, B1, A1); p.quad(A1, B1, B2, A2); } else { p.quad(B0, A0, A1, B1); p.quad(B1, A1, A2, B2); } } }
       // portals: concrete headwall, hood, woven band, name stone
       [[s0, 1], [s1, -1]].forEach(([s, dir]) => {
         const a = trk.at(s), hw = a.hw, p = props.g(a.x, a.z), yaw = a.yaw + (dir > 0 ? Math.PI : 0); p.at(a.x, a.y, a.z, yaw); const Ar = arch(hw), OW = hw + 5.2, OT = 11.4; const outer = ([l, h]) => { const vx = l, vy = h - 1.5; const t = Math.min(Math.abs(vx) > 1e-3 ? OW / Math.abs(vx) : 1e9, vy > 0 ? (OT - 1.5) / vy : 1e9); return h < 1.6 ? [Math.sign(l) * OW, h < 0 ? -2.5 : h] : [vx * t, 1.5 + vy * t]; };
-        p.color('#b4aea1').pbr(.9); for (let k = 0; k < Ar.length - 1; k++) { const u = Ar[k], v = Ar[k + 1], U0 = outer(u), V0 = outer(v); p.quad([u[0], u[1], 0], [U0[0], U0[1], 0], [V0[0], V0[1], 0], [v[0], v[1], 0]); }
+        p.color('#b4aea1').pbr(.9); for (let k = 0; k < Ar.length - 1; k++) { const u = Ar[k], v = Ar[k + 1], U0 = outer(u), V0 = outer(v); p.quad2([u[0], u[1], 0], [U0[0], U0[1], 0], [V0[0], V0[1], 0], [v[0], v[1], 0]);
+          // Radial projection chamfers the two outer corners; fill those corners up to the return walls.
+          if ((U0[1] > OT - .001) !== (V0[1] > OT - .001)) {
+            const side = Math.sign(U0[0] + V0[0]), corner = [side * OW, OT, 0];
+            p.quad2([U0[0], U0[1], 0], corner, [V0[0], V0[1], 0], [V0[0], V0[1], 0]);
+          } }
         p.color('#8e897d').pbr(.85); for (let k = 2; k < Ar.length - 3; k++) { const u = Ar[k], v = Ar[k + 1], g2 = 1.09; const U1 = [u[0] * g2, 2.7 + (u[1] - 2.7) * 1.13], V1 = [v[0] * g2, 2.7 + (v[1] - 2.7) * 1.13]; p.quad([u[0], u[1], .35], [U1[0], U1[1], .35], [V1[0], V1[1], .35], [v[0], v[1], .35]); p.quad([U1[0], U1[1], .35], [U1[0], U1[1], 0], [V1[0], V1[1], 0], [V1[0], V1[1], .35]); p.quad([v[0], v[1], .35], [v[0], v[1], -.2], [u[0], u[1], -.2], [u[0], u[1], .35]); }
-        p.color('#a49e91').pbr(.9); p.box(0, OT, -.3, OW * 2 + .8, .7, 1.5); for (const e of [1, -1]) { p.box(e * (OW + .1), -2.5, -.2, 1.1, OT + 3.6, 1.3); p.quad2([e * OW, -2.5, 0], [e * OW, -2.5, -17], [e * OW, OT, -17], [e * OW, OT, 0]); } p.quad2([-OW, OT, 0], [OW, OT, 0], [OW, OT, -17], [-OW, OT, -17]); p.at();
+        p.color('#a49e91').pbr(.9); p.box(0, OT, -.3, OW * 2 + .8, .7, 1.5); for (const e of [1, -1]) { p.box(e * (OW + .1), -2.5, -.2, 1.1, OT + 3.6, 1.3); p.quad2([e * OW, -2.5, 0], [e * (OW + 3), -6, -17], [e * (OW + 3), OT + 3, -17], [e * OW, OT, 0]); } p.quad2([-OW, OT, 0], [OW, OT, 0], [OW + 3, OT + 3, -17], [-OW - 3, OT + 3, -17]); p.at();
         const b = BS.g(a.x, a.z); b.at(a.x, a.y, a.z, yaw); b.col = [1, 1, 1]; b.mat = [0, 0, .04]; b.quad([-OW + .4, 9.95, .05], [OW - .4, 9.95, .05], [OW - .4, 11.15, .05], [-OW + .4, 11.15, .05], bd.B.weave); b.quad([-2.6, 8.35, .42], [2.6, 8.35, .42], [2.6, 9.5, .42], [-2.6, 9.5, .42], bd.B['t' + ti]); b.at();
       });
     });
