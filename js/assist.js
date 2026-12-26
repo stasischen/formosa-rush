@@ -12,11 +12,14 @@ export class Pilot {
   drive(inp, mode, dt = 1 / 60) {
     if (mode === 'pro') return { ...inp, assist: 0 };
     const p = this.p, T = this.trk, L = p.loc, V = p.speed, easy = mode === 'easy', c = { ...inp, assist: easy ? 0 : .6 };
+    // On exposed courses reserve room for crosswind, a sideways car and contact.
+    const margin = easy ? T.def.easyMargin || 0 : 0;
+    const surface = T.sandAt(L.s,L.lat) ? .86 : 1;
     // corner speed: the track already knows the braking distance to every bend
-    const j = T.at(L.s + 5 + V * .28, 0).i, onLine = clamp(1.6 - Math.abs(L.lat - T.line[j]) * .5, 0, 1); const vt = (this.vc[j] + (Math.max(T.vmax[j], this.vc[j]) - this.vc[j]) * onLine) * Math.sqrt(p.def.grip) * (easy ? p.drift ? 1.06 : .975 : 1.07);
+    const j = T.at(L.s + 5 + V * .28, 0).i, onLine = clamp(1.6 - Math.abs(L.lat - T.line[j]) * .5, 0, 1); const vt = (this.vc[j] + (Math.max(T.vmax[j], this.vc[j]) - this.vc[j]) * onLine) * Math.sqrt(p.def.grip * (T.sandAt(j*T.ds,L.lat) ? .86 : 1)) * (easy ? p.drift ? 1.06 : .975 : 1.07);
     if (V > vt) { c.gas = 0; c.brake = Math.max(c.brake, clamp((V - vt - 1) / 5, 0, 1)); } if (V > vt - 2) c.nitro = false;
-    const rx = -L.tz, rz = L.tx, vl = p.vx * rx + p.vz * rz, edge = L.hw - p.half - .35;
-    const n = T.at(L.s + V * .3, 0).i, k = T.k[n], room = Math.min(edge, T.hw[n] - p.half - .35), grip = 23.5 * p.def.grip * (c.brake > .1 ? .93 : 1), have = Math.min((p.drift ? 23 * p.def.grip : grip) / Math.max(V, 5), V / 6.5);
+    const rx = -L.tz, rz = L.tx, vl = p.vx * rx + p.vz * rz + (T.def.gusts ? T.wind(L.s,V) : 0), edge = L.hw - p.half - .35;
+    const n = T.at(L.s + V * .3, 0).i, k = T.k[n], room = Math.min(edge, T.hw[n] - p.half - .35) - margin, grip = 23.5 * p.def.grip * surface * (c.brake > .1 ? .93 : 1), have = Math.min((p.drift ? 23 * p.def.grip * surface : grip) / Math.max(V, 5), V / 6.5);
     // fastest sideways speed that can still be stopped before the barrier with the grip the bend leaves over
     const kk = [k, T.k[T.at(L.s + V * .6, 0).i], T.k[T.at(L.s + V * .95, 0).i]]; const most = d => { const x = Math.max(0, room - d * (L.lat + vl * .2)), a = Math.max(1.5, grip - V * V * Math.max(0, ...kk.map(q => -d * q))); return Math.min(x * 1.4, Math.sqrt(1.2 * a * x)); }, hi = most(1), lo = -most(-1); c.align = easy ? 4 : 3;
     if (!easy) { const over = vl > hi ? hi - vl : vl < lo ? lo - vl : 0; if (over && V > 8) c.steer = clamp(c.steer + clamp(3 * over / V / have, -1.3, 1.3) * (p.drift ? .6 : 1), -1, 1); return c; }

@@ -138,7 +138,7 @@ function bridge({trk,props}){
 export default {
   id:'penghu', name:'澎湖', en:'Penghu', route:'縣道 203', shield:'c203', laps:2,
   desc:'穿過澎湖跨海大橋白拱，留意側風。收油切入漁村連彎，再沿沙岸甩尾。',
-  track:{fillet:route, hw:8.5, widths:[[.35,.615,5.9],[.62,.958,7]], lanes:4, fourLaneEnd:1430, gusts, sand:[[2640,2740],[2920,3030],[3260,3350],[3460,3540],[3830,3935]], lampK:0, lampGap:40, bank:0, asphalt:1.6},
+  track:{fillet:route, hw:8.5, widths:[[.35,.615,5.9],[.62,.958,7]], lanes:4, easyMargin:1.25, fourLaneEnd:1430, gusts, sand:[[2640,2740],[2920,3030],[3260,3350],[3460,3540],[3830,3935]], lampK:0, lampGap:40, bank:0, asphalt:1.6},
   sky:{sun:new THREE.Vector3(.48,.58,-.85),sunCol:'#ffde94',zenith:'#0358b4',mid:'#279ee6',horizon:'#ffe8bd',ground:'#82959a',
     cloudLit:'#fff6de',cloudShade:'#98badb',cloudAmb:'#deecff',cover:.43,dens:3.7,base:920,thick:1240,cirrus:.22,disc:75,sunGlow:.47,seed:5.8},
   light:{sun:'#ffdf9e',sunK:4.3,shadow:true,hemiSky:'#e2f2ff',hemiGround:'#c8ab89',hemiK:.65,env:.8},
