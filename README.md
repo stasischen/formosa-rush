@@ -61,7 +61,8 @@ npm start        # 等同 python3 -m http.server 8080
 | 位置 | 內容 |
 |---|---|
 | `index.html`、`css/style.css` | 頁面與介面樣式 |
-| `js/main.js` | 啟動、選單、賽事流程、畫質自動調整 |
+| `js/main.js` | 先補載語言，失敗時提示並在復線後重開 |
+| `js/app.js` | 啟動、選單、賽事流程、畫質自動調整 |
 | `js/career.js`、`podium.js` | 獎牌、解鎖、存檔；頒獎台 |
 | `js/perf.js` | 自動畫質：跑不動就降解析度，有餘裕再調回來 |
 | `js/game.js`、`js/physics.js`、`js/assist.js` | 比賽規則、鏡頭、駕駛物理、對手 AI、駕駛輔助 |
@@ -113,3 +114,9 @@ npm run test:assist  # 比較各級駕駛輔助的撞牆次數與名次
 - [three.js](https://threejs.org) r170，MIT 授權，全文在 `vendor/THREE-LICENSE.txt`。
 - 字型 Overpass、Barlow Condensed、思源黑體、思源宋體、霞鶩文楷、WDXL Lubrifont，皆為開放授權，由 Google Fonts 提供。
 - 場景、塗裝、音效與配樂都由程式產生。招牌店名與選手皆為虛構，賽道以真實地點為靈感，並非實際路線。
+
+### 遊戲文字
+
+玩家看得到的文字（含招牌、車牌、儀表）放在 `lang/zh-Hant.js`，整句用具名參數。獨立開發的 `i18n.js` 必須與 mini-games 根目錄逐位元相同。用 `npm test` 跑四條賽道，開 `/?lang=qps` 查漏字。提交來源後，在 mini-games 根目錄執行 `tools/sync-formosa-rush.sh <來源資料夾>` 和 `node tools/i18n-check.mjs formosa-rush`，比對直橫畫面。
+
+改字表或底座後，先執行 `node tools/update-fallbacks.mjs <mini-games 資料夾>`，用共用檢查器產生三個 HTML 的繁中備份及 `js/main.js` 的復線提示。會取字的模組須直接匯入 `./locale.js`，讓舊入口混用新版模組時也能先補字。同步後在 mini-games 跑 `node tools/i18n-mix-test.mjs formosa-rush`、`node tools/i18n-mix-test.mjs formosa-rush f547ce3` 和 `node games/formosa-rush/tools/i18n-modules.mjs`。

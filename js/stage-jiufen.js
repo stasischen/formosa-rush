@@ -1,3 +1,5 @@
+import './locale.js';
+const { t: tr } = MGI18N;
 // Stage: 九份暮色 — county road 102 from the coast up to the lantern-lit hill town and back at dusk.
 import { THREE, Geo, propMaterial, RNG, clamp, lerp, sstep, mod, noise2, fbm2, ridge2, U, noiseTexture } from './core.js';
 import { Batch, plant, terrainMaterial, buildTerrain, buildSea, signAtlas, signMaterial, instances } from './world.js';
@@ -99,7 +101,7 @@ function mistField(list, col) {
 }
 
 export default {
-  id: 'jiufen', name: '九份暮色', en: 'Jiufen Dusk', route: '市道102', shield: 'c102', laps: 2, desc: '從陰陽海沿市道 102 爬上山城，紅燈籠和茶樓都在髮夾彎後面。',
+  id: 'jiufen', name: tr('jiufen.name'), en: tr('jiufen.en'), route: tr('jiufen.route'), shield: 'c102', laps: 2, desc: tr('jiufen.desc'),
   track: { points: POINTS, hw: 6.6, widths: [[TOWN[0] + .01, TOWN[1] - .012, 5.9]], lampGap: 38, lampK: 3.2, lampCol: '#ffb060', lanes: 2, redLine: false, wet: false, bank: 1.6, asphalt: 1.75 },
   sky: { sun: SUN, sunCol: '#ff8a3c', sunGlow: 1.25, zenith: '#33508f', mid: '#a9749a', horizon: '#ffb072', ground: '#3a2e36', cloudLit: '#ffa468', cloudShade: '#5d4a74', cloudAmb: '#86699a', cover: .60, dens: 3.2, base: 1200, thick: 1200, cirrus: .8, disc: 16, discSize: .99985, stars: .5, seed: .35 },
   light: { sun: '#ff9a56', sunK: 3.4, shadow: true, hemiSky: '#a593c8', hemiGround: '#5c463c', hemiK: 1.5, env: 1.45 },
@@ -112,15 +114,15 @@ export default {
     // pads carved flat for landmarks
     const tq = at(.688, -(trk.hw[Math.floor(.688 * N)] + 13)), kq = at(.568, -(trk.hw[Math.floor(.568 * N)] + 16)); const pads = [{ x: tq.x, z: tq.z, r: 13, b: 14, y: tq.y - .5 }, { x: kq.x, z: kq.z, r: 14, b: 14, y: kq.y - .4 }];
     const hf = makeHF(trk, pads);
-    await tick('隆起山勢');
+    await tick(tr('jiufen.mountains'));
     const tmat = terrainMaterial({ rockA: '#4b443c', rockB: '#8a7d6b', grassA: '#2c4f1e', grassB: '#5f7a30', dry: '#8f8a48', sand: '#8c6a3a', rockLo: .40, rockHi: .60, strata: 1.4, bump: 2.6 });
     const ter = buildTerrain(scene, trk, hf, tmat, { x0: -960, x1: 480, z0: -960, z1: 960, chunk: 160, fine: q === 0 ? 5 : 4, coarse: 20, nearR: 100 }); const H = (x, z) => hf(x, z).h;
-    await tick('灌入陰陽海'); buildSea(scene, natural, { x0: 300, x1: 1500, z0: -1100, z1: 1200, step: 30, shallow: '#8f6a30', deep: '#123248', tint2: '#96631f', dd: 34, rough: .15, env: 1.0 });
+    await tick(tr('jiufen.sea')); buildSea(scene, natural, { x0: 300, x1: 1500, z0: -1100, z1: 1200, step: 30, shallow: '#8f6a30', deep: '#123248', tint2: '#96631f', dd: 34, rough: .15, env: 1.0 });
     // Keelung Islet and the ranges behind town
     { const g = new Geo(), R = [], ns = 40; for (let k = 0; k <= 9; k++) { const t = k / 9, ring = []; for (let s = 0; s < ns; s++) { const a = s / ns * 6.283, pk = 1 + .28 * noise2(Math.cos(a) * 2 + 3, Math.sin(a) * 2 + t * 3) + .12 * noise2(a * 6, t * 9); const rr = lerp(210, 12, Math.pow(t, .82)) * pk; ring.push([Math.sin(a) * rr * .72 + t * 14, lerp(-6, 168, t) + noise2(a * 5, t * 7) * 9 * (1 - t), Math.cos(a) * rr * 1.25 + (t > .5 ? 26 * (t - .5) : 0)]); } R.push(ring); } g.color('#2f3f2c').pbr(1); g.at(1180, 0, 1010, .4); g.loft(R, true, true, false, true); const m = new THREE.Mesh(g.build(), pm); m.layers.enable(2); scene.add(m); }
     ranges(scene, pm, [{ r: 2300, a0: 2.0, a1: 4.5, f: 5, seed: 4, h: 620, color: '#3b3b55', edge: 4 }, { r: 3400, a0: 1.7, a1: 4.9, f: 4, seed: 11, h: 1050, color: '#4a4568', edge: 4 }, { r: 4300, a0: -1.45, a1: -.55, f: 6, seed: 21, h: 360, color: '#4a4468', edge: 4 }]);
 
-    await tick('砌石牆、立護欄');
+    await tick(tr('jiufen.walls'));
     // shoulders, walls, kerbs
     const gutter = '#7d7a72', dirt = '#3b3a22'; const wallAt = [new Uint8Array(N), new Uint8Array(N)];
     for (const sd of [1, -1]) for (let i = 0; i < N; i++) { if (inTown(i)) continue; const a = trk.at(i * trk.ds, sd * (trk.hw[i] + 12)); wallAt[sd > 0 ? 0 : 1][i] = H(a.x, a.z) > trk.y[i] + 1.7 ? 1 : 0; }
@@ -141,7 +143,7 @@ export default {
     // lamps line up with the light pools drawn by the road shader
     const lamps = Math.floor(len / 38); for (let k = 0; k <= lamps; k++) { const sd = k % 2 ? -1 : 1, s = k * 38; if (s > len - 8) break; const b = trk.at(s), i = b.i, o = trk.at(s, sd * (trk.hw[i] + 1.25)); const h = lampPost(P.g(o.x, o.z), o.x, o.y - .3, o.z, b.tz * sd, -b.tx * sd, '#ffb463'); glows.add(...h, 1.7, '#ffa54e', .9); }
 
-    await tick('蓋起山城'); const spots = []; const lan = [], eaves = []; const free = (x, z, rad) => spots.every(p => Math.hypot(p[0] - x, p[1] - z) > (p[2] + rad)); spots.push([tq.x, tq.z, 14], [kq.x, kq.z, 14]);
+    await tick(tr('jiufen.village')); const spots = []; const lan = [], eaves = []; const free = (x, z, rad) => spots.every(p => Math.hypot(p[0] - x, p[1] - z) > (p[2] + rad)); spots.push([tq.x, tq.z, 14], [kq.x, kq.z, 14]);
     const put = (x, y, z, ry, o, w2) => { const f = F.g(x, z), p = P.g(x, z), s = S.g(x, z); for (const k of [f, p, s]) k.at(x, y, z, ry); const h = house(f, p, o.shop ? s : null, { ...o, r, uv }); for (const k of [f, p, s]) k.at(); return h; };
     // street frontage
     for (const sd of [1, -1]) { let s = (TOWN[0] + .006) * len; while (s < (TOWN[1] - .008) * len) { const w = r.r(6.2, 9.4), d = r.r(7, 9), c = s + w / 2; const b = trk.at(c, 0), lat = b.hw + 2.7 + d / 2, o = trk.at(c, sd * lat); s += w + (r() < .16 ? r.r(3, 8) : .25); const n = trk.near(o.x, o.z); if (n.d < b.hw + 2 + d / 2 - .8) continue; if (!free(o.x, o.z, w * .46)) continue; const kk = b.k * sd; if (kk > .02) continue; spots.push([o.x, o.z, w * .5]); const ry = b.yaw + (sd > 0 ? Math.PI / 2 : -Math.PI / 2); const fl = 1 + r.i(3); put(o.x, b.y + .12, o.z, ry, { w, d, floors: fl, shop: true, skirt: 12, lit: .7 }); if (r() < .75) { const nx = Math.round(w / 1.7); for (let i = 0; i <= nx; i++) { const u = -w / 2 + .4 + i * (w - .8) / nx, Z = d / 2 + 1.45; lan.push([o.x + Math.cos(ry) * u + Math.sin(ry) * Z, b.y + 2.35, o.z - Math.sin(ry) * u + Math.cos(ry) * Z, 0, .62]); } } } }
@@ -153,7 +155,7 @@ export default {
     // strings of lanterns over the old street
     { let s = (TOWN[0] + .012) * len; const end = (TOWN[1] - .01) * len; while (s < end) { const b = trk.at(s), W = b.hw + 2.9, g = P.g(b.x, b.z), y0 = b.y + 6.2, n = 7, sag = u => -.95 * (1 - u * u); let pr = null; for (let k = 0; k <= 10; k++) { const u = k / 5 - 1, o = trk.at(s + u * 1.4, u * W), v = [o.x, y0 + sag(u), o.z]; if (pr) { g.color('#1b1512').pbr(.9); g.rod(pr, v, .02, 3); } pr = v; } for (let k = 0; k < n; k++) { const u = (k + .5) / n * 1.8 - .9, o = trk.at(s + u * 1.4, u * W); lan.push([o.x, y0 + sag(u) - .42, o.z, 0, 1.0]); if (k % 2) glows.add(o.x, y0 + sag(u) - .42, o.z, 1.3, '#ff3210', .42); } for (const sd of [1, -1]) { const o = trk.at(s + sd * 1.4, sd * W); g.color('#33251a').pbr(.9); g.cyl(o.x, b.y - .5, o.z, .09, .07, 7, 5, false); } s += q === 0 ? 20 : 13; } }
 
-    await tick('點亮十三層遺址'); ruin(P.g(230, -20), q ? glows : null, r);
+    await tick(tr('jiufen.ruins')); ruin(P.g(230, -20), q ? glows : null, r);
     // start gate
     { const b = trk.at(3), y = b.y, W = b.hw + 1.7, W2 = W + 4.2, p = P.g(b.x, b.z), s = S.g(b.x, b.z), f = F.g(b.x, b.z); p.at(b.x, y, b.z, b.yaw); f.at(b.x, y, b.z, b.yaw); s.at(b.x, y, b.z, b.yaw + Math.PI);
       for (const e of [1, -1]) for (const [x, h, q0] of [[e * W, 9.6, .62], [e * W2, 6.6, .46]]) { p.color('#8b877c').pbr(.85); p.box(x, -2, 0, q0 * 3, 3.2, q0 * 3.4, 'b'); p.color('#a5231a').pbr(.38); p.cyl(x, 1.2, 0, q0, q0 * .92, h - 1.2, 16, false); p.color('#d9a020').pbr(.3, .6, .12); p.cyl(x, h - .5, 0, q0 * 1.3, q0 * 1.6, .5, 10); p.color('#0f6a52').pbr(.4, .1); p.cyl(x, h * .62, 0, q0 * 1.04, q0 * 1.04, .5, 16, false); }
@@ -167,7 +169,7 @@ export default {
     const post = (f, key, sz = 1.1) => { const b = trk.at(f * len), o = trk.at(f * len, b.hw + 1.6), p = P.g(o.x, o.z), s = S.g(o.x, o.z); p.at(o.x, o.y, o.z, b.yaw); p.color('#9aa0a5').pbr(.4, .8); p.box(0, -.8, .06, .08, 3.4 + sz * .5, .08); p.box(0, 2.5 - .03, .05, sz * .9, sz * .9, .02); p.at(); s.at(o.x, o.y, o.z, b.yaw + Math.PI); s.col = [1, 1, 1]; s.mat = [0, 0, .3]; face(s, -sz / 2, sz / 2, 2.5, 2.5 + sz, .03, B[key]); s.at(); }; for (const [f, k] of [[.05, 'c102'], [.14, 'speed'], [.225, 'rock'], [.30, 'c102'], [.385, 'rock'], [.455, 'c102'], [.74, 'c102'], [.80, 'rock'], [.90, 'c102']]) post(f, k);
     for (const f of [.215, .30, .375, .50, .655, .755, .795, .945]) decals.push([0, f * len, trk.hw[0] * .5, 2.2, 5.5]); for (const f of [.035, .42, .87]) decals.push([5, f * len, trk.hw[0] * .5, 2.2, 5]); for (const f of [.535, .62, .70]) decals.push([6, f * len, 0, 11, 3.2]);
 
-    await tick('種下芒草與檳榔'); const L = { grass: [], bush: [], broad: [], betel: [], fern: [] }; const ok = (x, z, rad) => { const n = trk.near(x, z, 60); return (!n || n.d > trk.hw[n.i] + rad) && !(x > RUIN.x0 - 8 && x < RUIN.x1 + 6 && z > RUIN.z0 && z < RUIN.z1); }; const near = (x, z, rad) => { for (const p of spots) if (Math.hypot(p[0] - x, p[1] - z) < p[2] + rad) return true; return false; };
+    await tick(tr('jiufen.plants')); const L = { grass: [], bush: [], broad: [], betel: [], fern: [] }; const ok = (x, z, rad) => { const n = trk.near(x, z, 60); return (!n || n.d > trk.hw[n.i] + rad) && !(x > RUIN.x0 - 8 && x < RUIN.x1 + 6 && z > RUIN.z0 && z < RUIN.z1); }; const near = (x, z, rad) => { for (const p of spots) if (Math.hypot(p[0] - x, p[1] - z) < p[2] + rad) return true; return false; };
     const slope = (x, z) => Math.hypot(H(x + 2, z) - H(x - 2, z), H(x, z + 2) - H(x, z - 2)) / 4;
     for (let k = 0; k < 5200 * K; k++) { const i = r.i(N); if (inTown(i) && r() < .85) continue; const sd = r() < .5 ? 1 : -1; const W = wallAt[sd > 0 ? 0 : 1][i]; const l = trk.hw[i] + (W ? 3.0 : 2.3) + Math.pow(r(), 1.7) * 26, o = trk.at(i * trk.ds, sd * l); if (!ok(o.x, o.z, 2.1) || near(o.x, o.z, 1)) continue; const h = H(o.x, o.z); if (h < 2.5) continue; (r() < .74 ? L.grass : L.bush).push([o.x, h - .12, o.z, r.r(.75, 1.45)]); }
     for (let k = 0; k < 3700 * K; k++) { const i = r.i(N), sd = r() < .5 ? 1 : -1, l = trk.hw[i] + 7 + Math.pow(r(), 1.25) * 150, o = trk.at(i * trk.ds, sd * l); if (!ok(o.x, o.z, 6.2) || near(o.x, o.z, 3)) continue; const h = H(o.x, o.z); if (h < 5 || slope(o.x, o.z) > 1.15) continue; const den = noise2(o.x * .013 + 5, o.z * .013); const t = r(); if (t < .13 && l < 70) L.betel.push([o.x, h - .2, o.z, r.r(.75, 1.1)]); else if (t < .30 && l < 60) L.fern.push([o.x, h - .2, o.z, r.r(.75, 1.25)]); else if (den > -.25 || l > 60) L.broad.push([o.x, h - .4, o.z, r.r(.6, 1.15) * (l > 70 ? 1.25 : 1)]); else L.bush.push([o.x, h - .2, o.z, r.r(1.2, 2.2)]); }
@@ -175,7 +177,7 @@ export default {
     for (let k = 0; k < 3600 * K; k++) { const i = r.i(N), sd = r() < .5 ? 1 : -1, o = trk.at(i * trk.ds, sd * (trk.hw[i] + 6 + r() * 95)); if (!ok(o.x, o.z, 5) || near(o.x, o.z, .5)) continue; const h = H(o.x, o.z); if (h < 5) continue; (r() < .3 ? L.grass : L.bush).push([o.x, h - .35, o.z, r.r(1.3, 2.9)]); }
     const dim = new THREE.Color(1.35, 1.32, 1.15); plant(scene, 'grass', L.grass, pm, { shadow: false, cell: 420, wind: .3, tint: new THREE.Color(1.15, 1.02, .82) }); plant(scene, 'bush', L.bush, pm, { shadow: false, cell: 420, tint: new THREE.Color(2.1, 2.1, 1.7) }); plant(scene, 'broad', L.broad, pm, { cell: 360, tint: dim, shadow: q > 0 }); plant(scene, 'betel', L.betel, pm, { cell: 520, wind: .1, tint: dim }); plant(scene, 'fern', L.fern, pm, { cell: 520, tint: dim, shadow: false });
 
-    await tick('觀眾就位'); const folk = [{ pants: '#23262e', top: '#c9402e', hair: '#15100c', cheer: 1, stick: '#ff5a2a' }, { pants: '#3b3f52', top: '#e8e2d2', hair: '#1a1410', cheer: 1 }, { pants: '#4a3b2c', top: '#2f5d8a', hair: '#0f0d0c' }, { pants: '#1f1f24', top: '#d9a441', hair: '#20150e', cheer: 1, stick: '#ffd23c' }]; const pl = folk.map(() => []); const crowd = (a, b, n, l0) => { for (let k = 0; k < n; k++) { const s = lerp(a, b, r()) * len, sd = r() < .5 ? 1 : -1, b0 = trk.at(s), o = trk.at(s, sd * (b0.hw + l0 + r() * .8)); pl[r.i(4)].push([o.x, o.y + (inTown(b0.i) ? .16 : -.12), o.z, b0.yaw + (sd > 0 ? Math.PI / 2 : -Math.PI / 2) + r.r(-.4, .4), r.r(.92, 1.06)]); } }; crowd(TOWN[0] + .01, TOWN[1] - .01, Math.round(130 * K), 1.2); crowd(0, .012, Math.round(26 * K), 1.35); pl.forEach((l, i) => instances(scene, person(folk[i]), pm, l, { cell: 420 }));
+    await tick(tr('jiufen.crowd')); const folk = [{ pants: '#23262e', top: '#c9402e', hair: '#15100c', cheer: 1, stick: '#ff5a2a' }, { pants: '#3b3f52', top: '#e8e2d2', hair: '#1a1410', cheer: 1 }, { pants: '#4a3b2c', top: '#2f5d8a', hair: '#0f0d0c' }, { pants: '#1f1f24', top: '#d9a441', hair: '#20150e', cheer: 1, stick: '#ffd23c' }]; const pl = folk.map(() => []); const crowd = (a, b, n, l0) => { for (let k = 0; k < n; k++) { const s = lerp(a, b, r()) * len, sd = r() < .5 ? 1 : -1, b0 = trk.at(s), o = trk.at(s, sd * (b0.hw + l0 + r() * .8)); pl[r.i(4)].push([o.x, o.y + (inTown(b0.i) ? .16 : -.12), o.z, b0.yaw + (sd > 0 ? Math.PI / 2 : -Math.PI / 2) + r.r(-.4, .4), r.r(.92, 1.06)]); } }; crowd(TOWN[0] + .01, TOWN[1] - .01, Math.round(130 * K), 1.2); crowd(0, .012, Math.round(26 * K), 1.35); pl.forEach((l, i) => instances(scene, person(folk[i]), pm, l, { cell: 420 }));
     instances(scene, lantern(q === 2 ? 9 : 8), pm, lan, { cell: 260 });
     // squid boats working the horizon
     for (let i = 0; i < 9; i++) { const x = r.r(900, 1500), z = r.r(-700, 1100); const p = P.g(x, z); p.at(x, 0, z, r() * 6); p.color('#20242c').pbr(.8); p.box(0, -.5, 0, 4, 3, 16); p.color('#e8e4d8').pbr(.6, 0, .4); p.box(0, 2.5, 2, 3, 3, 5); p.at(); for (let k = 0; k < 3; k++)glows.add(x + r.r(-4, 4), 7, z + r.r(-6, 6), 7, '#c8fff0', .7); }

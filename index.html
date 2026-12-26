@@ -2,7 +2,493 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<title>狂飆福爾摩沙</title>
+<script src="i18n.js"></script>
+<script data-mg-fallback>
+if (!window.MGI18N) {
+// Classic scripts only. The page and the shared score form have separate dictionaries.
+(() => {
+  const base = 'zh-Hant', storage = 'mg:lang';
+  const requested = new URL(location.href).searchParams.get('lang');
+  let saved;
+  try { saved = localStorage.getItem(storage); } catch {} // file: or private browsing
+  const preferences = [requested, saved, ...(navigator.languages || [])].filter(Boolean);
+  const tables = new Map();
+  let page, available = [base], active = base;
+  const used = new Set(), drawn = new Set(), missing = new Set();
+  const pseudo = requested === 'qps';
+  function choose(codes) {
+    if (pseudo) return 'qps';
+    for (const tag of preferences) {
+      const lower = tag.toLowerCase();
+      const match = codes.find(c => c.toLowerCase() === lower)
+        || codes.find(c => c.toLowerCase() === lower.split('-')[0])
+        || (lower.split('-')[0] === 'zh' && base);
+      if (match) return match;
+    }
+    return base;
+  }
+  function wrap(value) {
+    if (typeof value === 'string') return '［' + value + '］';
+    if (Array.isArray(value)) return value.map(wrap);
+    if (value && typeof value === 'object')
+      return Object.fromEntries(Object.entries(value).map(([k,v]) => [k, wrap(v)]));
+    return value;
+  }
+  function get(key, scope = page) {
+    if (pseudo) used.add(scope + '.' + key);
+    const dict = tables.get(scope);
+    const current = dict?.get(api.lang), fallback = dict?.get(base);
+    if (current && Object.hasOwn(current, key)) return current[key];
+    if (fallback && Object.hasOwn(fallback, key)) return fallback[key];
+    const id = scope + '.' + key;
+    const message = 'Missing translation: ' + id;
+    if (pseudo) throw Error(message);
+    if (!missing.has(id)) {
+      missing.add(id);
+      console.error(message);
+    }
+    return key;
+  }
+  function t(key, args = {}, scope) {
+    const value = get(key, scope);
+    if (typeof value !== 'string' || !value.includes('{')) return value;
+    return value.replace(/\{(\w+)\}/g, (token, k) => Object.hasOwn(args,k) ? args[k] : token);
+  }
+  const api = window.MGI18N = {
+    get, t,
+    has: scope => tables.has(scope),
+    get lang() { return pseudo ? 'qps' : active; },
+    languages: () => [...available],
+    add(scope, code, data) {
+      if (!tables.has(scope)) tables.set(scope, new Map());
+      tables.get(scope).set(code, pseudo ? wrap(data) : data);
+      if (scope !== 'score') {
+        page = scope;
+        if (!available.includes(code)) available.push(code);
+        active = choose([...tables.get(page).keys()]);
+        document.documentElement.lang = pseudo ? base : active;
+      }
+    },
+    // Call from a parser-blocking inline script after the fallback dictionary.
+    load(codes, folder = 'lang/') {
+      available = [...new Set([base, ...codes.filter(c => c !== 'qps')])];
+      const code = choose(available);
+      if (code !== base && !pseudo && /^[a-zA-Z0-9-]+$/.test(code))
+        document.write('<script src="' + folder + code + '.js"><\/script>');
+    },
+    set(code) {
+      if (!available.includes(code)) return false;
+      try { localStorage.setItem(storage, code); } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set('lang', code);
+      location.replace(url);
+      return true;
+    },
+    apply() {
+      // A cached page may call apply before a failed dictionary can be reported by the entry.
+      if (!page) return;
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        const text = t(el.dataset.i18n);
+        if (el.dataset.i18nAttr) el.setAttribute(el.dataset.i18nAttr, text);
+        else el.textContent = text;
+      }
+    }
+  };
+  if (pseudo) {
+    api.debug = { used, drawn };
+    for (const method of ['fillText','strokeText']) {
+      const proto = CanvasRenderingContext2D.prototype, draw = proto[method];
+      proto[method] = function(text, ...args) {
+        // Split lines, animated letters and separately styled numbers need visual review.
+        let rest = String(text);
+        while (/［[^［］]*］/.test(rest)) rest = rest.replace(/［[^［］]*］/g, '');
+        if (/\p{Script=Han}/u.test(rest)) drawn.add(String(text));
+        return draw.call(this, text, ...args);
+      };
+    }
+  }
+})();
+}
+</script>
+<script src="lang/zh-Hant.js"></script>
+<script data-mg-fallback>
+if (!MGI18N.has('formosa-rush')) {
+MGI18N.add('formosa-rush', 'zh-Hant', {
+  'aria.controls': "觸控操作",
+  'aria.hud': "賽況",
+  'aria.menu': "主選單",
+  'aria.mode': "比賽模式",
+  'aria.next': "下一台車",
+  'aria.nitro': "珍奶氮氣",
+  'aria.pause': "暫停",
+  'aria.previous': "上一台車",
+  'aria.progress': "載入進度",
+  'aria.results': "比賽結果",
+  'aria.speed': "時速表",
+  'aria.stage': "賽道",
+  'aria.stats': "車輛性能",
+  'aria.tier': "對手強度",
+  'aria.title': "標題畫面",
+  'boot.download': "下載遊戲檔案 {received} / {total} MB",
+  'boot.engine': "發動引擎",
+  'boot.error': "載入失敗，請重新整理頁面。（{message}）",
+  'boot.failed': "載入失敗，請重新整理頁面再試一次",
+  'boot.gpu': "這台裝置的繪圖晶片太舊，無法執行遊戲。請換一台手機或電腦試試。",
+  'boot.lost': "顯示卡連線中斷，請重新整理頁面。",
+  'boot.paint': "描繪招牌字",
+  'boot.percent': "{value}%",
+  'boot.ready': "準備上路",
+  'boot.tip': "車過彎道先收油，再輕點手煞車，甩尾才漂亮。",
+  'boot.tips': ["車過彎道先收油，再輕點手煞車，甩尾才漂亮。", "貼著車流超車有獎勵，貼太近就只有修車單。", "路上的珍奶撿起來，杯子滿了就能噴氮氣。", "聽到給愛麗絲就是垃圾車來了，記得讓一讓。", "小發財極速低，但是氮氣又大杯又持久。", "小黃抓地力最好，髮夾彎很多的路線可以選它。", "贏一場就能升級，職業組和車神組的對手不會等你。", "甩尾分數會一直累積，十萬分換一台花布掀背車。"],
+  'boot.travel': "前往{stage}",
+  'boot.warm': "暖車中",
+  'boot.webgl': "這台裝置的瀏覽器沒有開啟 WebGL 2，無法執行遊戲。請更新瀏覽器或開啟硬體加速。",
+  'boot.zero': "0%",
+  'brand': "Formosa Rush",
+  'car.bear.desc': "引擎蓋上的白色 V 字就是牠的胸口。出彎加速最猛。",
+  'car.bear.en': "Black Bear",
+  'car.bear.name': "黑熊 V8",
+  'car.bear.plate': "BER-0888",
+  'car.floral.desc': "阿嬤棉被的大紅花布。甩尾好維持，集氣最快。",
+  'car.floral.en': "Floral Drift",
+  'car.floral.name': "花布 甩尾號",
+  'car.floral.plate': "HUA-0088",
+  'car.leopard.desc': "台灣特有的雲豹斑紋。各項均衡，第一次上路選它。",
+  'car.leopard.en': "Clouded Leopard",
+  'car.leopard.name': "雲豹 GT",
+  'car.leopard.plate': "TWN-0007",
+  'car.magpie.desc': "長尾山娘配色。極速最高，適合清水斷崖的長直線。",
+  'car.magpie.en': "Blue Magpie",
+  'car.magpie.name': "藍鵲 RS",
+  'car.magpie.plate': "SKY-0009",
+  'car.taxi.desc': "運將開了三十年的抓地力。過彎最穩，跳表照跳。",
+  'car.taxi.en': "City Cab",
+  'car.taxi.name': "小黃 TAXI",
+  'car.taxi.plate': "TAX-0055",
+  'car.truck.desc': "載高麗菜也能跑第一。極速較低，氮氣又大又持久。",
+  'car.truck.en': "Little Blue Truck",
+  'car.truck.name': "藍色小發財",
+  'car.truck.plate': "FA-8888",
+  'career.bear': "拿下一次環島總冠軍",
+  'career.floral': "甩尾分數累積 {points} 分",
+  'career.goals': "金牌 {gold}，銀牌 {silver}，銅牌 {bronze}",
+  'career.magpie': "任何一場比賽跑進前三名",
+  'career.medal': "{tier}{medal}",
+  'career.medals': ["金牌", "銀牌", "銅牌"],
+  'career.next': "在{tier}組贏一場，解鎖{next}",
+  'career.none': "還沒有獎牌",
+  'career.progress': "{goal}（目前 {points}），就能開走。",
+  'career.requirement': "{goal}，就能開走。",
+  'career.tiers': ["新手", "職業", "車神"],
+  'credits.about': "場景、塗裝、音效與配樂都由程式即時產生。招牌店名與選手皆為虛構，賽道以真實地點為靈感，並非實際路線。上路請遵守交通規則。",
+  'credits.close': "關閉",
+  'credits.graphics': "3D 繪圖使用 {engine}（{license}）。字型為 Overpass、Barlow Condensed、思源黑體、思源宋體、霞鶩文楷與 WDXL Lubrifont，皆為開放授權，由 Google Fonts 提供。",
+  'credits.graphics.engine': "three.js",
+  'credits.graphics.license': "MIT 授權",
+  'credits.model': "跑車車體改作自 Eric Chadwick 製作的 {model}（© 2024 Darmstadt Graphics Group GmbH，Khronos glTF Sample Assets），依 {license} 授權使用，已簡化網格、移除標誌與貼圖並重新塗裝。{original}由 Unity Fan 以公眾領域釋出。",
+  'credits.model.license': "CC BY 4.0",
+  'credits.model.model': "Car Concept",
+  'credits.model.original': "原始模型",
+  'gauge.neutral': "N",
+  'gauge.reverse': "R",
+  'gauge.speed': "公里 / 時",
+  'help.auto': "全自動，進彎前也會自動減速",
+  'help.boost': "點一下衝一段，按住就一直噴",
+  'help.brake': "煞車、倒車",
+  'help.camera': "切換視角",
+  'help.combo': "高速入彎時邊轉向邊拉手煞車，就會開始甩尾。角度越大、撐得越久，分數倍率越高。",
+  'help.drift': "彎道按住，放開就拉正，會幫珍奶集氣",
+  'help.easy': "覺得難開",
+  'help.easyText': "到設定的「駕駛輔助」選「輕鬆」，車會自己跟著路走、進彎減速，你只要換線、甩尾、噴氮氣。",
+  'help.gas': "油門",
+  'help.lanes': "按左右鍵換線。也可以在設定改成單指滑動",
+  'help.left': "左半邊",
+  'help.medals': "獎牌和解鎖",
+  'help.ok': "知道了",
+  'help.pad': "手把可以直接插上：右扳機油門，左扳機煞車，A 手煞車，X 氮氣，Y 視角，Start 暫停。",
+  'help.phone': "手機橫著拿，視野比較寬。",
+  'help.reset': "回到賽道",
+  'help.slide': "手煞車甩尾",
+  'help.speed': "怎麼跑得快",
+  'help.steer': "轉向",
+  'help.tea': "甩尾、貼近超車、撿路上的珍奶，都會把杯子裝滿。按下氮氣就一口氣喝掉。",
+  'help.tiers': "每條賽道分新手、職業、車神三級，跑進前三名就有獎牌。贏一場就開放下一級，對手會更快。",
+  'help.unlock': "藍鵲：跑進前三名。花布：甩尾分數累積十萬。黑熊：拿下環島總冠軍。",
+  'hud.best': "最佳",
+  'hud.clock': "{minutes}:{seconds}",
+  'hud.driftZero': "0",
+  'hud.field': "/{total}",
+  'hud.first': "1",
+  'hud.lapCount': "{lap}/{laps}",
+  'hud.lapStart': "1/3",
+  'hud.laps': "圈數",
+  'hud.multStart': "×1",
+  'hud.none': "--",
+  'hud.reset': "按 R 回到賽道",
+  'hud.left': "← {message}",
+  'hud.right': "{message} →",
+  'hud.time': "時間",
+  'hud.total': "/6",
+  'hud.turn': "請掉頭",
+  'hud.wrong': "逆向行駛",
+  'hud.zero': "0:00.00",
+  'intro.key': "按任意鍵略過",
+  'intro.route': "{route}，{laps} 圈",
+  'intro.tap': "點一下略過",
+  'jiufen.crowd': "觀眾就位",
+  'jiufen.desc': "從陰陽海沿市道 102 爬上山城，紅燈籠和茶樓都在髮夾彎後面。",
+  'jiufen.en': "Jiufen Dusk",
+  'jiufen.mountains': "隆起山勢",
+  'jiufen.name': "九份暮色",
+  'jiufen.plants': "種下芒草與檳榔",
+  'jiufen.route': "市道102",
+  'jiufen.ruins': "點亮十三層遺址",
+  'jiufen.sea': "灌入陰陽海",
+  'jiufen.village': "蓋起山城",
+  'jiufen.walls': "砌石牆、立護欄",
+  'key.a': "A",
+  'key.c': "C",
+  'key.d': "D",
+  'key.down': "↓",
+  'key.esc': "Esc",
+  'key.left': "←",
+  'key.n': "N",
+  'key.p': "P",
+  'key.r': "R",
+  'key.right': "→",
+  'key.s': "S",
+  'key.shift': "Shift",
+  'key.space': "空白鍵",
+  'key.up': "↑",
+  'key.w': "W",
+  'list.separator': "，",
+  'loadError': "遊戲尚未載入完成，請連上網路後重新整理。",
+  'load.clouds': "堆疊雲層",
+  'load.lights': "點亮街燈",
+  'load.road': "鋪設賽道",
+  'load.start': "出發",
+  'menu.best': "最佳 {time}",
+  'menu.credits': "製作資訊",
+  'menu.distance': "{name}{laps} 圈",
+  'menu.help': "操作說明",
+  'menu.quit': "回主選單",
+  'menu.settings': "設定",
+  'menu.start': "出發",
+  'menu.stats': ["極速", "加速", "抓地", "甩尾"],
+  'menu.stop': "第 {stop} 站，{laps} 圈",
+  'menu.subtitle': "{name}，",
+  'menu.tourStart': "從{stage}開始，共 {count} 站",
+  'paint.bear': "台灣黑熊",
+  'paint.fare': "起跳 85",
+  'paint.floralNo': "88",
+  'paint.hero': "珍奶超人",
+  'paint.jade': "太魯閣",
+  'paint.jadeNo': "21",
+  'paint.leopard': "雲豹",
+  'paint.leopardNo': "7",
+  'paint.magpie': "藍鵲",
+  'paint.magpieNo': "9",
+  'paint.pork': "阿嬤滷肉飯",
+  'paint.stirFry': "熱炒 100",
+  'paint.taxi': "TAXI",
+  'paint.taxiNo': "55",
+  'pause.heading': "比賽暫停",
+  'pause.restart': "重新開始",
+  'pause.resume': "繼續比賽",
+  'pause.sign': "停",
+  'penghu.bridge': "澎湖跨海大橋",
+  'penghu.build': "架設跨海大橋",
+  'penghu.coupletLeft': "一帆風順年年好",
+  'penghu.coupletRight': "萬事如意步步高",
+  'penghu.desc': "穿過澎湖跨海大橋白拱，留意側風。收油切入漁村連彎，再沿沙岸甩尾。",
+  'penghu.en': "Penghu",
+  'penghu.name': "澎湖",
+  'penghu.route': "縣道 203",
+  'props.cheer': "台灣衝",
+  'race.boost': "氮氣 +20%",
+  'race.champion': "冠軍",
+  'race.drift': "甩尾",
+  'race.drivers': {"leopard": "山頂阿豹", "magpie": "港都小藍", "bear": "玉山阿德", "taxi": "運將阿伯", "floral": "夜市阿珠", "truck": "菜市場阿強"},
+  'race.end': "計時結束",
+  'race.lap': "第 {lap} 圈",
+  'race.last': "最後一圈",
+  'race.near': "驚險閃車",
+  'race.nice': "漂亮甩尾",
+  'race.perfect': "神級甩尾",
+  'race.personal': "{time} 個人最快",
+  'race.rank': "第 {rank} 名",
+  'race.refill': "珍奶補給",
+  'race.you': "你",
+  'result.again': "再跑一次",
+  'result.car': "解鎖 {car}",
+  'result.gain': "+{points}，共 {total}",
+  'result.km': "{speed} 公里",
+  'result.leg': "{stage}，{tier}組，積分已累計",
+  'result.medal': "{medal}，{tier}組",
+  'result.next': "下一站",
+  'result.overall': "總排名第 {rank} 名",
+  'result.podium': "{tier}組，{car}",
+  'result.points': "{total} 分",
+  'result.race': "{stage}，{tier}組",
+  'result.tier': "解鎖{tier}組",
+  'result.total': "{tier}組總積分，同分比時間",
+  'road.county': "102",
+  'road.forbidden': "禁行機車",
+  'road.nine': "台 9",
+  'road.scooter': "機車",
+  'road.slow': "慢",
+  'road.stop': "停",
+  'road.turn': "待轉",
+  'settings.camera': "視角",
+  'settings.done': "完成",
+  'settings.effects': "音效",
+  'settings.help': "駕駛輔助",
+  'settings.hints': {"easy": "車會自己跟著路走，油門和進彎減速都自動。你只管換線、甩尾、噴氮氣。", "normal": "方向自己打。進彎會自動減速，快撞上護欄時幫你拉回來。", "pro": "完全不介入，煞車點和路線都靠自己。"},
+  'settings.music': "音樂",
+  'settings.quality': "畫質",
+  'settings.steer': "觸控轉向",
+  'settings.volume': "總音量",
+  'sign.formosa': "福爾摩沙",
+  'sign.highway': "路公貫橫西東",
+  'sign.jiufen': "九份老街 ↑",
+  'sign.jiufenEn': "Jiufen Old Street",
+  'sign.market': "夜市 →",
+  'sign.marketEn': "Night Market",
+  'sign.nine': "9",
+  'sign.province': "台",
+  'sign.race': "FORMOSA GRAND PRIX",
+  'sign.route102': "102",
+  'sign.shops': {"city": {"V": ["牛肉麵", "珍珠奶茶", "當鋪", "檳榔", "電子遊戲場", "鹹酥雞", "中醫診所", "彩券行", "眼鏡", "麻辣鍋", "熱炒100", "文理補習班", "滷肉飯", "機車行", "茶葉蛋", "卡拉OK", "藥局", "夾娃娃機", "旅社", "蚵仔煎", "牙醫", "通訊行", "早餐店", "髮廊", "豆漿燒餅", "香腸", "書局", "五金百貨", "鍋貼水餃", "刨冰", "美而香", "寵物美容"], "H": ["阿嬤古早味滷肉飯", "巷口豆漿大王", "老張牛肉麵", "珍奶研究所", "24H 自助洗衣", "台灣第一味", "幸福彩券", "金玉滿堂銀樓", "好運來檳榔", "夜市雞排", "信義機車行", "百元熱炒", "超級夾娃娃", "蚵仔煎 臭豆腐", "阿水師藥燉排骨", "大腸包小腸"]}, "jiufen": {"V": ["芋圓", "茶樓", "草仔粿", "魚丸湯", "紅糟肉圓", "民宿", "陶笛", "花生捲冰", "豆花", "麻糬", "牛軋糖", "茶坊", "古玩", "木屐", "明信片", "鳳梨酥", "芋粿巧", "地瓜圓", "烤香腸", "燒仙草", "薑汁地瓜", "雜貨", "剉冰", "油飯", "滷味", "山城咖啡", "老照片", "肉粽", "金礦故事", "手工皂", "酸梅湯", "看海民宿"], "H": ["山城芋圓", "芋圓 地瓜圓", "草仔粿 芋粿巧", "紅糟肉圓", "綜合魚丸湯", "望海茶樓", "金礦紀念品", "花生捲冰淇淋", "山城飯包", "傳統豆花", "手工麻糬", "觀海民宿", "古早味雜貨店", "東方美人茶", "陶笛 木屐", "基隆山茶坊"]}},
+  'sign.slogan': "半糖少冰 全油門",
+  'sign.speed': "∞",
+  'sign.taipei': "台北 101 ↑",
+  'sign.taipeiEn': "Taipei 101   300 m",
+  'sign.taroko': "太魯閣 ←",
+  'sign.tarokoEn': "Taroko Gorge",
+  'sign.tea': "珍奶加速",
+  'sign.town': "九份",
+  'taipei.apartments': "蓋老公寓",
+  'taipei.arch': "台北 101 大獎賽",
+  'taipei.barriers': "架設護欄",
+  'taipei.bridge': "福爾摩沙大獎賽 台北站",
+  'taipei.cheer': "衝一波",
+  'taipei.crowd': "觀眾進場",
+  'taipei.desc': "雨夜的台北。招牌倒映在積水裡，盡頭就是 101。",
+  'taipei.en': "Xinyi Neon Night",
+  'taipei.fireworks': "跨年煙火",
+  'taipei.gate': "信義觀光夜市",
+  'taipei.lighting': "打光",
+  'taipei.market': "擺夜市攤",
+  'taipei.name': "信義不夜城",
+  'taipei.route': "信義路",
+  'taipei.sidewalk': "鋪人行道",
+  'taipei.signs': "掛招牌",
+  'taipei.skyline': "點亮天際線",
+  'taipei.start': "START / FINISH",
+  'taipei.station': "信義站",
+  'taipei.stationEn': "Xinyi",
+  'taipei.taxi': "運將 加油",
+  'taipei.tea': "珍奶",
+  'taipei.temple': "福德宮",
+  'taipei.tower': "TAIPEI 101",
+  'taipei.train': "捷運進站",
+  'taroko.banner': "福爾摩沙大獎賽  清水斷崖",
+  'taroko.bend': "九曲隧道",
+  'taroko.bridge': "紅橋 200 公尺",
+  'taroko.bridgeEn': "Arch Bridge ahead",
+  'taroko.cheer': "台灣衝",
+  'taroko.cliff': "清水斷崖",
+  'taroko.cliffEn': "Qingshui Cliff",
+  'taroko.construction': "架起紅橋與隧道",
+  'taroko.desc': "左邊是六十公尺下的太平洋，右邊是大理石山壁。穿過隧道、紅橋與峽谷，再衝回海邊。",
+  'taroko.en': "Qingshui Cliff",
+  'taroko.flag': "清水斷崖",
+  'taroko.forest': "種下整座山林",
+  'taroko.formosa': "福爾摩沙",
+  'taroko.gorge': "太魯閣 →",
+  'taroko.gorgeEn': "Taroko Gorge",
+  'taroko.mountains': "堆起中央山脈",
+  'taroko.name': "清水斷崖",
+  'taroko.nine': "9",
+  'taroko.rock': "開鑿山壁",
+  'taroko.route': "台9線",
+  'taroko.sea': "注入太平洋",
+  'taroko.shrine': "長春祠 ↖",
+  'taroko.shrineEn': "Eternal Spring Shrine",
+  'taroko.tunnel': "大清水隧道",
+  'taxi.cab': "TAXI 0055",
+  'taxi.empty': "空車",
+  'taxi.fare': "起跳 85",
+  'taxi.hero': "珍奶超人",
+  'taxi.luck': "福",
+  'taxi.number': "55",
+  'taxi.plate': "TAX-0055",
+  'taxi.private': "個人",
+  'taxi.roof': "TAXI",
+  'taxi.team': "福爾摩沙車隊",
+  'tire.brand': "FORMOSA",
+  'tire.rating': "ZR19",
+  'tire.size': "265/35",
+  'title': "狂飆福爾摩沙",
+  'title.exit': "出口 {number}",
+  'title.key': "按任意鍵上路",
+  'title.number': "101",
+  'title.tap': "點一下上路",
+  'touch.brake': "煞車",
+  'touch.drag': "左右滑轉向，油門自動",
+  'touch.dragEasy': "左右滑換線，過彎自動",
+  'touch.drift': "甩尾",
+  'touch.hint': "過彎按住甩尾，珍奶就會變滿",
+  'touch.nitro': "氮氣",
+  'touch.pads': "按左右轉向，油門自動",
+  'touch.padsEasy': "按左右換線，過彎自動",
+  'truck.cabbage': "高麗菜 一顆五十",
+  'ui.ahead': "前方側風",
+  'ui.allOpen': "三級都開了，去拿滿金牌",
+  'ui.auto': "自動",
+  'ui.chase': "車後",
+  'ui.drag': "單指滑動",
+  'ui.driftRecord': "甩尾新紀錄",
+  'ui.driftScore': "甩尾分數",
+  'ui.easy': "輕鬆",
+  'ui.far': "遠景",
+  'ui.first': "第一名",
+  'ui.four': "四站總積分",
+  'ui.go': "GO",
+  'ui.high': "高",
+  'ui.hood': "引擎蓋",
+  'ui.jiufen': "102",
+  'ui.lapBest': "最快圈",
+  'ui.locked': "未解鎖",
+  'ui.low': "低",
+  'ui.medium': "中",
+  'ui.newLap': "最快圈（新紀錄）",
+  'ui.newRecord': "新紀錄",
+  'ui.nine': "9",
+  'ui.normal': "標準",
+  'ui.pads': "左右按鍵",
+  'ui.penghu': "203",
+  'ui.pro': "專家",
+  'ui.province': "台",
+  'ui.race': "單場競速",
+  'ui.raceHint': "選一條路，跟五個對手跑",
+  'ui.record': "紀錄",
+  'ui.repeat': "再環島一次",
+  'ui.speed': "最高時速",
+  'ui.time': "計時挑戰",
+  'ui.timeHint': "沒有對手，只追自己的紀錄",
+  'ui.timed': "完成計時",
+  'ui.totalTime': "本次總時間",
+  'ui.tour': "環島巡迴賽",
+  'ui.tourHint': "四站積分，總分定冠軍",
+  'ui.tourWin': "環島總冠軍",
+  'ui.wind': "側風",
+  'ui.xinyi': "信義路",
+  'ui.xinyiEn': "Xinyi Rd.",
+});
+}
+</script>
+<title data-i18n="title">狂飆福爾摩沙</title>
 <meta name="claude:search" content="A 3D arcade racing game set in Taiwan, played in the browser: rainy neon Taipei streets under the 101 tower, the lantern-lit hill roads of Jiufen at dusk, the sea cliffs of Taroko, and the windswept Penghu bridge. Pick a car such as the clouded leopard GT, a yellow cab or a little blue truck, then race a four-stop tour, a single race or a time trial with drifting and bubble-tea nitro. Menus and HUD look like Taiwanese road signs. Also called Formosa Rush, a Need for Speed or Ridge Racer style driving game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#00593a">
@@ -16,69 +502,69 @@
   <!-- loading: visible before any script runs -->
   <section id="boot" class="screen on" aria-live="polite">
     <div class="bootsign">
-      <p class="logo">狂飆福爾摩沙</p>
-      <p class="logoen">Formosa Rush</p>
+      <p class="logo" data-i18n="title"></p>
+      <p class="logoen" data-i18n="brand"></p>
     </div>
     <div class="bootroad">
-      <div id="bootLine" role="progressbar" aria-label="載入進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div id="bootLine" role="progressbar" data-i18n="aria.progress" data-i18n-attr="aria-label" aria-label="載入進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <svg id="bootTruck" viewBox="0 0 92 46" aria-hidden="true"><path fill="#2f6fdc" d="M2 14h54v16H2z"/><path fill="#1d4fae" d="M2 24h54v6H2z"/><path fill="#8fc25a" d="M6 14a6 6 0 0 1 11-3 6 6 0 0 1 11 0 6 6 0 0 1 11 0 6 6 0 0 1 11 3z"/><path fill="#2f6fdc" d="M58 4h18c4 0 6 2 8 6l5 11v9H58z"/><path fill="#0d1a2c" d="M64 8h12c2 0 3 1 4 3l3 8H64z"/><path fill="#fff3c0" d="M84 22h5v5h-5z"/><g fill="#15181c"><circle cx="17" cy="35" r="9"/><circle cx="73" cy="35" r="9"/></g><g fill="#dfe3e8"><circle cx="17" cy="35" r="4"/><circle cx="73" cy="35" r="4"/></g></svg>
       </div>
-      <p><span id="bootText">準備上路</span><b id="bootPct">0%</b></p>
+      <p><span id="bootText" data-i18n="boot.ready"></span><b id="bootPct" data-i18n="boot.zero"></b></p>
     </div>
-    <p id="bootTip">車過彎道先收油，再輕點手煞車，甩尾才漂亮。</p>
+    <p id="bootTip" data-i18n="boot.tip"></p>
   </section>
 
   <!-- title -->
-  <section id="title" class="screen" aria-label="標題畫面">
+  <section id="title" class="screen" data-i18n="aria.title" data-i18n-attr="aria-label" aria-label="標題畫面">
     <div class="gantry" aria-hidden="true"></div>
     <div class="titlesign board">
-      <span class="exit">出口 <b>101</b></span>
-      <h1 class="logo">狂飆福爾摩沙</h1>
-      <p class="logoen">Formosa Rush</p>
+      <span class="exit"><b></b></span>
+      <h1 class="logo" data-i18n="title"></h1>
+      <p class="logoen" data-i18n="brand"></p>
     </div>
-    <button id="titleGo" class="yellow"><i class="chev"></i><span class="mouse">按任意鍵上路</span><span class="finger">點一下上路</span><i class="chev"></i></button>
+    <button id="titleGo" class="yellow"><i class="chev"></i><span class="mouse" data-i18n="title.key"></span><span class="finger" data-i18n="title.tap"></span><i class="chev"></i></button>
   </section>
 
   <!-- main menu -->
-  <section id="menu" class="screen" aria-label="主選單">
+  <section id="menu" class="screen" data-i18n="aria.menu" data-i18n-attr="aria-label" aria-label="主選單">
     <header>
-      <p class="logo">狂飆福爾摩沙</p>
+      <p class="logo" data-i18n="title"></p>
       <nav>
-        <button id="mHelp" class="plain">操作說明</button>
-        <button id="mSet" class="plain">設定</button>
-        <button id="mCred" class="plain">製作資訊</button>
+        <button id="mHelp" class="plain" data-i18n="menu.help"></button>
+        <button id="mSet" class="plain" data-i18n="menu.settings"></button>
+        <button id="mCred" class="plain" data-i18n="menu.credits"></button>
       </nav>
     </header>
     <div id="mSide">
-      <div id="mModes" role="radiogroup" aria-label="比賽模式"></div>
-      <div id="mTierBox"><div id="mTier" role="radiogroup" aria-label="對手強度"></div><p id="mTierNote"></p></div>
+      <div id="mModes" role="radiogroup" data-i18n="aria.mode" data-i18n-attr="aria-label" aria-label="比賽模式"></div>
+      <div id="mTierBox"><div id="mTier" role="radiogroup" data-i18n="aria.tier" data-i18n-attr="aria-label" aria-label="對手強度"></div><p id="mTierNote"></p></div>
     </div>
-    <div id="mStages" class="board" role="radiogroup" aria-label="賽道"></div>
-    <div id="mStats" class="board blue" aria-label="車輛性能"></div>
+    <div id="mStages" class="board" role="radiogroup" data-i18n="aria.stage" data-i18n-attr="aria-label" aria-label="賽道"></div>
+    <div id="mStats" class="board blue" data-i18n="aria.stats" data-i18n-attr="aria-label" aria-label="車輛性能"></div>
     <div id="mCar">
-      <button id="carPrev" class="chevsign" aria-label="上一台車"><i class="chev l"></i></button>
+      <button id="carPrev" class="chevsign" data-i18n="aria.previous" data-i18n-attr="aria-label" aria-label="上一台車"><i class="chev l"></i></button>
       <div id="plate" aria-live="polite"><span id="plateNo"></span><b id="plateName"></b><i id="plateDots"></i></div>
-      <button id="carNext" class="chevsign" aria-label="下一台車"><i class="chev"></i></button>
+      <button id="carNext" class="chevsign" data-i18n="aria.next" data-i18n-attr="aria-label" aria-label="下一台車"><i class="chev"></i></button>
       <p id="carDesc"></p>
     </div>
-    <button id="mGo" class="yellow"><span>出發</span><small id="mGoSub"></small></button>
+    <button id="mGo" class="yellow"><span data-i18n="menu.start"></span><small id="mGoSub"></small></button>
   </section>
 
   <!-- stage title card during the fly-over -->
-  <section id="intro" class="overlay" aria-live="polite"><div class="board"><div id="introShield"></div><div><h2 id="introName"></h2><p id="introEn"></p><p id="introMeta"></p></div></div><p id="introDesc"></p><p id="introSkip"><span class="mouse">按任意鍵略過</span><span class="finger">點一下略過</span></p></section>
+  <section id="intro" class="overlay" aria-live="polite"><div class="board"><div id="introShield"></div><div><h2 id="introName"></h2><p id="introEn"></p><p id="introMeta"></p></div></div><p id="introDesc"></p><p id="introSkip"><span class="mouse" data-i18n="intro.key"></span><span class="finger" data-i18n="intro.tap"></span></p></section>
 
   <!-- in-race display -->
-  <section id="hud" class="overlay" aria-label="賽況">
-    <div id="hPos" class="board"><div class="rank"><b id="hRank">1</b><span id="hTotal">/6</span></div><dl><dt>圈數</dt><dd id="hLap">1/3</dd><dt>時間</dt><dd id="hTime">0:00.00</dd><dt id="hBestL">最佳</dt><dd id="hBest">--</dd></dl></div>
+  <section id="hud" class="overlay" data-i18n="aria.hud" data-i18n-attr="aria-label" aria-label="賽況">
+    <div id="hPos" class="board"><div class="rank"><b id="hRank" data-i18n="hud.first"></b><span id="hTotal" data-i18n="hud.total"></span></div><dl><dt data-i18n="hud.laps"></dt><dd id="hLap" data-i18n="hud.lapStart"></dd><dt data-i18n="hud.time"></dt><dd id="hTime" data-i18n="hud.zero"></dd><dt id="hBestL" data-i18n="hud.best"></dt><dd id="hBest" data-i18n="hud.none"></dd></dl></div>
     <ol id="hStand"></ol>
     <canvas id="hMap" width="10" height="10" aria-hidden="true"></canvas>
     <div id="hDelta"></div>
-    <div id="hDrift"><i class="chev"></i><i class="chev"></i><i class="chev"></i><b id="hDriftN">0</b><span id="hDriftM">×1</span></div>
-    <div id="hWind"></div><div id="hWrong"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fff"/><circle cx="50" cy="50" r="44" fill="#d3121f"/><path fill="#fff" d="M18 41h64v18H18z"/></svg><div><b>逆向行駛</b><span class="mouse">按 R 回到賽道</span><span class="finger">請掉頭</span></div></div>
+    <div id="hDrift"><i class="chev"></i><i class="chev"></i><i class="chev"></i><b id="hDriftN" data-i18n="hud.driftZero"></b><span id="hDriftM" data-i18n="hud.multStart"></span></div>
+    <div id="hWind"></div><div id="hWrong"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fff"/><circle cx="50" cy="50" r="44" fill="#d3121f"/><path fill="#fff" d="M18 41h64v18H18z"/></svg><div><b data-i18n="hud.wrong"></b><span class="mouse" data-i18n="hud.reset"></span><span class="finger" data-i18n="hud.turn"></span></div></div>
     <div id="hDash">
-      <svg id="hCup" viewBox="0 0 84 132" role="img" aria-label="珍奶氮氣"><defs><clipPath id="cupIn"><path d="M11 33h62l-8 91q-1 5-6 5H25q-5 0-6-5z"/></clipPath><linearGradient id="cgT" y2="1" x2="0"><stop stop-color="#e9bd8b"/><stop offset=".45" stop-color="#c98a52"/><stop offset="1" stop-color="#8a4f28"/></linearGradient><linearGradient id="cgS"><stop stop-color="#000" stop-opacity=".42"/><stop offset=".2" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".82" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient><linearGradient id="cgG" y2="1" x2="0"><stop stop-color="#1d262a" stop-opacity=".62"/><stop offset="1" stop-color="#0a0e10" stop-opacity=".82"/></linearGradient><linearGradient id="cgW"><stop stop-color="#b3134e"/><stop offset=".4" stop-color="#ff7fb0"/><stop offset="1" stop-color="#a60f46"/></linearGradient><linearGradient id="cgR"><stop stop-color="#8b9599"/><stop offset=".22" stop-color="#fff"/><stop offset=".6" stop-color="#9aa5a9"/><stop offset="1" stop-color="#e9eef0"/></linearGradient><radialGradient id="cgP" cx=".35" cy=".3" r=".8"><stop stop-color="#a8795a"/><stop offset=".22" stop-color="#4a2814"/><stop offset="1" stop-color="#140702"/></radialGradient></defs>
+      <svg id="hCup" viewBox="0 0 84 132" role="img" data-i18n="aria.nitro" data-i18n-attr="aria-label" aria-label="珍奶氮氣"><defs><clipPath id="cupIn"><path d="M11 33h62l-8 91q-1 5-6 5H25q-5 0-6-5z"/></clipPath><linearGradient id="cgT" y2="1" x2="0"><stop stop-color="#e9bd8b"/><stop offset=".45" stop-color="#c98a52"/><stop offset="1" stop-color="#8a4f28"/></linearGradient><linearGradient id="cgS"><stop stop-color="#000" stop-opacity=".42"/><stop offset=".2" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".82" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient><linearGradient id="cgG" y2="1" x2="0"><stop stop-color="#1d262a" stop-opacity=".62"/><stop offset="1" stop-color="#0a0e10" stop-opacity=".82"/></linearGradient><linearGradient id="cgW"><stop stop-color="#b3134e"/><stop offset=".4" stop-color="#ff7fb0"/><stop offset="1" stop-color="#a60f46"/></linearGradient><linearGradient id="cgR"><stop stop-color="#8b9599"/><stop offset=".22" stop-color="#fff"/><stop offset=".6" stop-color="#9aa5a9"/><stop offset="1" stop-color="#e9eef0"/></linearGradient><radialGradient id="cgP" cx=".35" cy=".3" r=".8"><stop stop-color="#a8795a"/><stop offset=".22" stop-color="#4a2814"/><stop offset="1" stop-color="#140702"/></radialGradient></defs>
         <path d="M11 33h62l-8 91q-1 5-6 5H25q-5 0-6-5z" fill="url(#cgG)"/><g clip-path="url(#cupIn)"><path d="M41 128 54 20h8L49 128z" fill="url(#cgW)" opacity=".55"/><g id="cupTea"><path d="M-4 34q22-6 44 0t48 0v112H-4z" fill="url(#cgT)"/><path d="M-4 34q22-6 44 0t48 0v6q-24 6-48 0t-44 0z" fill="#ffe6c4"/></g><g id="cupPearl" fill="url(#cgP)"></g><path d="M8 30h68v102H8z" fill="url(#cgS)"/><path d="M20 40l6 78" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/><path d="M27.500 40l1 14" stroke="#fff" stroke-width="1.600" stroke-linecap="round" opacity=".6"/></g><path d="M11 33h62l-8 91q-1 5-6 5H25q-5 0-6-5z" fill="none" stroke="#e8f0f2" stroke-opacity=".6" stroke-width="1.300"/><path d="M53.600 29 57 1h9l-4 28z" fill="url(#cgW)"/><rect x="6" y="27" width="72" height="7" rx="3.200" fill="url(#cgR)"/></svg>
-      <canvas id="hDial" width="10" height="10" role="img" aria-label="時速表"></canvas>
+      <canvas id="hDial" width="10" height="10" role="img" data-i18n="aria.speed" data-i18n-attr="aria-label" aria-label="時速表"></canvas>
     </div>
   </section>
 
@@ -86,102 +572,130 @@
   <div id="toasts" aria-live="polite"></div>
 
   <!-- touch controls -->
-  <section id="touch" aria-label="觸控操作">
+  <section id="touch" data-i18n="aria.controls" data-i18n-attr="aria-label" aria-label="觸控操作">
     <div id="tZone"><span id="tL" class="pad"><i class="chev l"></i></span><span id="tR" class="pad"><i class="chev"></i></span><span id="tOrg"><i class="chev l"></i><i class="chev"></i><span id="tKnob"></span></span><p class="hint" id="tHintL"></p></div>
-    <button id="tPause" aria-label="暫停"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
-    <button id="tNitro" data-t="nitro"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M25 4c3 8 12 13 12 25a13 13 0 0 1-26 0c0-6 3-9 6-13 0 4 1 6 3 7 0-8 2-13 5-19z" fill="currentColor"/><path d="M24 24c2 4 6 6 6 11a6 6 0 0 1-12 0c0-4 4-6 6-11z" fill="#0b1012" opacity=".55"/></svg><b>氮氣</b></button>
-    <button id="tDrift" data-t="drift"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"><path d="M8 42C8 24 17 14 34 13"/><path d="M20 42c0-9 5-15 15-16" stroke-dasharray="7 6"/></g><path d="M31 3l13 10-13 9z" fill="currentColor"/></svg><b>甩尾</b></button>
-    <button id="tBrake" data-t="brake"><b>煞車</b></button>
-    <p class="hint" id="tHintR">過彎按住甩尾，珍奶就會變滿</p>
+    <button id="tPause" data-i18n="aria.pause" data-i18n-attr="aria-label" aria-label="暫停"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+    <button id="tNitro" data-t="nitro"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M25 4c3 8 12 13 12 25a13 13 0 0 1-26 0c0-6 3-9 6-13 0 4 1 6 3 7 0-8 2-13 5-19z" fill="currentColor"/><path d="M24 24c2 4 6 6 6 11a6 6 0 0 1-12 0c0-4 4-6 6-11z" fill="#0b1012" opacity=".55"/></svg><b data-i18n="touch.nitro"></b></button>
+    <button id="tDrift" data-t="drift"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"><path d="M8 42C8 24 17 14 34 13"/><path d="M20 42c0-9 5-15 15-16" stroke-dasharray="7 6"/></g><path d="M31 3l13 10-13 9z" fill="currentColor"/></svg><b data-i18n="touch.drift"></b></button>
+    <button id="tBrake" data-t="brake"><b data-i18n="touch.brake"></b></button>
+    <p class="hint" id="tHintR" data-i18n="touch.hint"></p>
   </section>
 
-  <section id="pause" class="screen" aria-label="暫停">
+  <section id="pause" class="screen" data-i18n="aria.pause" data-i18n-attr="aria-label" aria-label="暫停">
     <div class="pausebox">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M30 1h40l29 29v40L70 99H30L1 70V30z"/><path fill="#d3121f" d="M31.500 5h37L95 31.500v37L68.500 95h-37L5 68.500v-37z"/><text x="50" y="69" text-anchor="middle" font-size="54" font-weight="900" fill="#fff">停</text></svg>
-      <h2>比賽暫停</h2>
-      <button id="pGo" class="yellow">繼續比賽</button>
-      <button id="pRe" class="white">重新開始</button>
-      <button id="pSet" class="white">設定</button>
-      <button id="pHelp" class="white">操作說明</button>
-      <button id="pQuit" class="white">回主選單</button>
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M30 1h40l29 29v40L70 99H30L1 70V30z"/><path fill="#d3121f" d="M31.500 5h37L95 31.500v37L68.500 95h-37L5 68.500v-37z"/><text x="50" y="69" text-anchor="middle" font-size="54" font-weight="900" fill="#fff" data-i18n="pause.sign"></text></svg>
+      <h2 data-i18n="pause.heading"></h2>
+      <button id="pGo" class="yellow" data-i18n="pause.resume"></button>
+      <button id="pRe" class="white" data-i18n="pause.restart"></button>
+      <button id="pSet" class="white" data-i18n="menu.settings"></button>
+      <button id="pHelp" class="white" data-i18n="menu.help"></button>
+      <button id="pQuit" class="white" data-i18n="menu.quit"></button>
     </div>
   </section>
 
-  <section id="results" class="screen" aria-label="比賽結果">
+  <section id="results" class="screen" data-i18n="aria.results" data-i18n-attr="aria-label" aria-label="比賽結果">
     <div class="board resbox">
       <header><div id="rShield"></div><div><h2 id="rTitle"></h2><p id="rSub"></p></div></header>
       <ul id="rNews"></ul>
       <ol id="rRows"></ol>
       <dl id="rFacts"></dl>
-      <footer><button id="rNext" class="yellow">下一站</button><button id="rAgain" class="white">再跑一次</button><button id="rQuit" class="white">回主選單</button></footer>
+      <footer><button id="rNext" class="yellow" data-i18n="result.next"></button><button id="rAgain" class="white" data-i18n="result.again"></button><button id="rQuit" class="white" data-i18n="menu.quit"></button></footer>
     </div>
   </section>
 
   <dialog id="dlgSet" class="board blue" aria-labelledby="sH">
-    <h2 id="sH">設定</h2>
-    <fieldset id="sHelp"><legend>駕駛輔助</legend></fieldset>
+    <h2 id="sH" data-i18n="menu.settings"></h2>
+    <fieldset id="sHelp"><legend data-i18n="settings.help"></legend></fieldset>
     <p id="helpNote"></p>
-    <fieldset id="sSteer" class="fing"><legend>觸控轉向</legend></fieldset>
-    <fieldset id="sQ"><legend>畫質</legend></fieldset>
-    <label class="rng" for="sMaster"><span>總音量</span><input id="sMaster" type="range" min="0" max="100"><output></output></label>
-    <label class="rng" for="sMusic"><span>音樂</span><input id="sMusic" type="range" min="0" max="100"><output></output></label>
-    <label class="rng" for="sSfx"><span>音效</span><input id="sSfx" type="range" min="0" max="100"><output></output></label>
-    <fieldset id="sCam"><legend>視角</legend></fieldset>
-    <button class="yellow close">完成</button>
+    <fieldset id="sSteer" class="fing"><legend data-i18n="settings.steer"></legend></fieldset>
+    <fieldset id="sQ"><legend data-i18n="settings.quality"></legend></fieldset>
+    <label class="rng" for="sMaster"><span data-i18n="settings.volume"></span><input id="sMaster" type="range" min="0" max="100"><output></output></label>
+    <label class="rng" for="sMusic"><span data-i18n="settings.music"></span><input id="sMusic" type="range" min="0" max="100"><output></output></label>
+    <label class="rng" for="sSfx"><span data-i18n="settings.effects"></span><input id="sSfx" type="range" min="0" max="100"><output></output></label>
+    <fieldset id="sCam"><legend data-i18n="settings.camera"></legend></fieldset>
+    <button class="yellow close" data-i18n="settings.done"></button>
   </dialog>
 
   <dialog id="dlgHelp" class="board blue" aria-labelledby="hH">
-    <h2 id="hH">操作說明</h2>
+    <h2 id="hH" data-i18n="menu.help"></h2>
     <div class="helpcols">
       <dl class="keys finger">
-        <dt><b>左半邊</b></dt><dd>按左右鍵換線。也可以在設定改成單指滑動</dd>
-        <dt><b>甩尾</b></dt><dd>彎道按住，放開就拉正，會幫珍奶集氣</dd>
-        <dt><b>氮氣</b></dt><dd>點一下衝一段，按住就一直噴</dd>
-        <dt><b>油門</b></dt><dd>全自動，進彎前也會自動減速</dd>
+        <dt><b data-i18n="help.left"></b></dt><dd data-i18n="help.lanes"></dd>
+        <dt><b data-i18n="touch.drift"></b></dt><dd data-i18n="help.drift"></dd>
+        <dt><b data-i18n="touch.nitro"></b></dt><dd data-i18n="help.boost"></dd>
+        <dt><b data-i18n="help.gas"></b></dt><dd data-i18n="help.auto"></dd>
       </dl>
       <dl class="keys mouse">
-        <dt><kbd>W</kbd><kbd>↑</kbd></dt><dd>油門</dd>
-        <dt><kbd>S</kbd><kbd>↓</kbd></dt><dd>煞車、倒車</dd>
-        <dt><kbd>A</kbd><kbd>D</kbd><kbd>←</kbd><kbd>→</kbd></dt><dd>轉向</dd>
-        <dt><kbd>空白鍵</kbd></dt><dd>手煞車甩尾</dd>
-        <dt><kbd>Shift</kbd><kbd>N</kbd></dt><dd>氮氣</dd>
-        <dt><kbd>C</kbd></dt><dd>切換視角</dd>
-        <dt><kbd>R</kbd></dt><dd>回到賽道</dd>
-        <dt><kbd>Esc</kbd><kbd>P</kbd></dt><dd>暫停</dd>
+        <dt><kbd data-i18n="key.w"></kbd><kbd data-i18n="key.up"></kbd></dt><dd data-i18n="help.gas"></dd>
+        <dt><kbd data-i18n="key.s"></kbd><kbd data-i18n="key.down"></kbd></dt><dd data-i18n="help.brake"></dd>
+        <dt><kbd data-i18n="key.a"></kbd><kbd data-i18n="key.d"></kbd><kbd data-i18n="key.left"></kbd><kbd data-i18n="key.right"></kbd></dt><dd data-i18n="help.steer"></dd>
+        <dt><kbd data-i18n="key.space"></kbd></dt><dd data-i18n="help.slide"></dd>
+        <dt><kbd data-i18n="key.shift"></kbd><kbd data-i18n="key.n"></kbd></dt><dd data-i18n="touch.nitro"></dd>
+        <dt><kbd data-i18n="key.c"></kbd></dt><dd data-i18n="help.camera"></dd>
+        <dt><kbd data-i18n="key.r"></kbd></dt><dd data-i18n="help.reset"></dd>
+        <dt><kbd data-i18n="key.esc"></kbd><kbd data-i18n="key.p"></kbd></dt><dd data-i18n="aria.pause"></dd>
       </dl>
       <div class="tips">
-        <h3>覺得難開</h3>
-        <p>到設定的「駕駛輔助」選「輕鬆」，車會自己跟著路走、進彎減速，你只要換線、甩尾、噴氮氣。</p>
-        <h3>獎牌和解鎖</h3>
-        <p>每條賽道分新手、職業、車神三級，跑進前三名就有獎牌。贏一場就開放下一級，對手會更快。</p>
-        <p>藍鵲：跑進前三名。花布：甩尾分數累積十萬。黑熊：拿下環島總冠軍。</p>
-        <h3>怎麼跑得快</h3>
-        <p>高速入彎時邊轉向邊拉手煞車，就會開始甩尾。角度越大、撐得越久，分數倍率越高。</p>
-        <p>甩尾、貼近超車、撿路上的珍奶，都會把杯子裝滿。按下氮氣就一口氣喝掉。</p>
-        <p>手把可以直接插上：右扳機油門，左扳機煞車，A 手煞車，X 氮氣，Y 視角，Start 暫停。</p>
-        <p class="finger">手機橫著拿，視野比較寬。</p>
+        <h3 data-i18n="help.easy"></h3>
+        <p data-i18n="help.easyText"></p>
+        <h3 data-i18n="help.medals"></h3>
+        <p data-i18n="help.tiers"></p>
+        <p data-i18n="help.unlock"></p>
+        <h3 data-i18n="help.speed"></h3>
+        <p data-i18n="help.combo"></p>
+        <p data-i18n="help.tea"></p>
+        <p data-i18n="help.pad"></p>
+        <p class="finger" data-i18n="help.phone"></p>
       </div>
     </div>
-    <button class="yellow close">知道了</button>
+    <button class="yellow close" data-i18n="help.ok"></button>
   </dialog>
 
   <dialog id="dlgCred" class="board blue" aria-labelledby="cH">
-    <h2 id="cH">製作資訊</h2>
-    <p>跑車車體改作自 Eric Chadwick 製作的 <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener">Car Concept</a>（© 2024 Darmstadt Graphics Group GmbH，Khronos glTF Sample Assets），依 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 授權使用，已簡化網格、移除標誌與貼圖並重新塗裝。<a href="https://sketchfab.com/3d-models/free-concept-car-004-public-domain-cc0-4cba124633eb494eadc3bb0c4660ad7e" target="_blank" rel="noopener">原始模型</a>由 Unity Fan 以公眾領域釋出。</p>
-    <p>3D 繪圖使用 <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>（<a href="vendor/THREE-LICENSE.txt" target="_blank" rel="noopener">MIT 授權</a>）。字型為 Overpass、Barlow Condensed、思源黑體、思源宋體、霞鶩文楷與 WDXL Lubrifont，皆為開放授權，由 Google Fonts 提供。</p>
-    <p>場景、塗裝、音效與配樂都由程式即時產生。招牌店名與選手皆為虛構，賽道以真實地點為靈感，並非實際路線。上路請遵守交通規則。</p>
-    <button class="yellow close">關閉</button>
+    <h2 id="cH" data-i18n="menu.credits"></h2>
+    <p id="creditmodel"><a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener" data-i18n="credits.model.model"></a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" data-i18n="credits.model.license"></a><a href="https://sketchfab.com/3d-models/free-concept-car-004-public-domain-cc0-4cba124633eb494eadc3bb0c4660ad7e" target="_blank" rel="noopener" data-i18n="credits.model.original"></a></p>
+    <p id="creditgraphics"><a href="https://threejs.org" target="_blank" rel="noopener" data-i18n="credits.graphics.engine"></a><a href="vendor/THREE-LICENSE.txt" target="_blank" rel="noopener" data-i18n="credits.graphics.license"></a></p>
+    <p data-i18n="credits.about"></p>
+    <button class="yellow close" data-i18n="credits.close"></button>
   </dialog>
 </div>
 
+<script>
+MGI18N.apply();
+// Keep links and styled numbers as nodes so translations can reorder them.
+function slots(parent, template, names) {
+  const nodes = Object.fromEntries(names.map((name, i) => [name, parent.children[i]]));
+  // A styled slot splits a sentence into separate DOM text nodes.
+  if (MGI18N.lang === 'qps') template = template.replace(/(\{\w+\})/g, '］$1［').replaceAll('［］', '');
+  parent.replaceChildren(...template.split(/(\{\w+\})/).map(part => part.startsWith('{') ? nodes[part.slice(1, -1)] ?? part : part));
+}
+document.querySelector('.exit b').textContent = MGI18N.t('title.number');
+slots(document.querySelector('.exit'), MGI18N.t('title.exit'), ['number']);
+slots(document.getElementById('creditmodel'), MGI18N.t('credits.model'), ['model', 'license', 'original']);
+slots(document.getElementById('creditgraphics'), MGI18N.t('credits.graphics'), ['engine', 'license']);
+</script>
 <link id="gf" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,600;1,700&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@900&family=Overpass:wght@600;700;900&family=WDXL+Lubrifont+TC&display=swap">
+<script>
+function showLoadError() {
+  const box = document.createElement('dialog');
+  box.id = 'loadError';
+  document.body.append(box);
+  box.textContent = MGI18N.t('loadError');
+  box.oncancel = event => event.preventDefault();
+  box.showModal();
+  window.addEventListener('online', () => location.reload(), {once:true});
+}
+</script>
 <script type="module">
 // Download the two big files first so the bar shows real bytes, then start the game.
-const $ = i => document.getElementById(i), show = (p, t) => { $('bootLine').style.setProperty('--p', p); $('bootLine').ariaValueNow = Math.round(p * 100); $('bootPct').textContent = Math.round(p * 100) + '%'; if (t) $('bootText').textContent = t; };
+const $ = i => document.getElementById(i), show = (p, t) => { $('bootLine').style.setProperty('--p', p); $('bootLine').ariaValueNow = Math.round(p * 100); $('bootPct').textContent = MGI18N.t('boot.percent', { value: Math.round(p * 100) }); if (t) $('bootText').textContent = t; };
 const big = [['vendor/three.module.min.js', 691648], ['js/carmesh.js', 1015624]], total = big.reduce((a, b) => a + b[1], 0); let got = 0;
-await Promise.all(big.map(async ([u]) => { try { const r = (await fetch(u)).body.getReader(); for (; ;) { const { done, value } = await r.read(); if (done) break; got += value.length; show(Math.min(1, got / total) * .5, `下載遊戲檔案 ${(got / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB`); } } catch { } }));
-show(.5, '發動引擎');
-try { await import('./js/main.js'); } catch (e) { console.error(e); $('boot').classList.add('on'); $('bootText').textContent = '載入失敗，請重新整理頁面再試一次'; }
+await Promise.all(big.map(async ([u]) => { try { const r = (await fetch(u)).body.getReader(); for (; ;) { const { done, value } = await r.read(); if (done) break; got += value.length; show(Math.min(1, got / total) * .5, MGI18N.t('boot.download', { received: (got / 1e6).toFixed(1), total: (total / 1e6).toFixed(1) })); } } catch { } }));
+show(.5, MGI18N.t('boot.engine'));
+try { await import('./js/main.js'); } catch (e) {
+  if (e instanceof TypeError && /fetch dynamically imported module|importing a module script failed|loading dynamically imported module|load failed/i.test(e.message)) showLoadError();
+  else { $('bootText').textContent = MGI18N.t('boot.failed'); throw e; }
+}
 </script>
 </body>
 </html>

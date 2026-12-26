@@ -1,3 +1,5 @@
+import './locale.js';
+const { t: tr } = MGI18N;
 // Instrument cluster: brushed-metal rev counter with a lit sweep, digital speed and a gear window.
 // The face is painted once per size; only the light, needle and digits are redrawn.
 const T = Math.PI * 2, A0 = Math.PI * .64, SW = Math.PI * 1.28, MAX = 9, RED = 7.8, C = 100;
@@ -45,10 +47,10 @@ export class Gauge {
     // speed: fixed digit cells, unlit zeros in front
     const z = lite ? 74 : 60, w = z * .455, d = String(k).padStart(3, '0'), lead = 3 - String(k).length, by = lite ? 121 : 114; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.font = `italic 600 ${z}px ${F}`;
     for (let i = 0; i < 3; i++) { x.fillStyle = i < lead ? 'rgba(220,236,242,.13)' : '#fff'; x.fillText(d[i], C - 1.5 + (i - 1) * w, by); }
-    if (!lite) { x.font = `600 12.5px ${F}`; x.fillStyle = n ? '#a9f0ff' : '#aeb9bd'; x.fillText('公里 / 時', C, 132); }
+    if (!lite) { x.font = `600 12.5px ${F}`; x.fillStyle = n ? '#a9f0ff' : '#aeb9bd'; x.fillText(tr('gauge.speed'), C, 132); }
     // gear
     if (hot || n) { x.lineWidth = 3; x.strokeStyle = tint; x.globalAlpha = blink || n ? 1 : .55; x.beginPath(); x.arc(GX, GY, GR + .4, 0, T); x.stroke(); x.globalAlpha = 1; }
-    x.font = `italic 700 ${lite ? 46 : 42}px ${F}`; x.fillStyle = hot ? '#ff6a5c' : gear === 'R' ? '#ffc800' : '#fff'; x.fillText(gear, GX - 1.5, GY + (lite ? 16 : 14.5));
+    x.font = `italic 700 ${lite ? 46 : 42}px ${F}`; x.fillStyle = hot ? '#ff6a5c' : gear === 'R' ? '#ffc800' : '#fff'; x.fillText(gear === 'R' ? tr('gauge.reverse') : gear === 'N' ? tr('gauge.neutral') : gear, GX - 1.5, GY + (lite ? 16 : 14.5));
     x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(this.f.h, 0, 0);
   }
 }

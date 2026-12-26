@@ -1,3 +1,5 @@
+import { labelWidth } from './locale.js';
+const { t: tr } = MGI18N;
 // Track centreline, queries, racing line, road surface shader, barriers.
 import { THREE, clamp, lerp, mod, sstep, U, noiseTexture, cv, canvasTex, TC, LAT, FOG_FN } from './core.js';
 
@@ -68,11 +70,11 @@ const DEC = [['慢', 1], ['禁行機車', 1], ['待轉', 2], ['arrow', 3], ['台
 let _dec; function decalTexture() {
   if (_dec) return _dec; const c = cv(1024, 1024), x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 1024); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
   const cell = (i, f) => { x.save(); x.translate((i % 4) * 256, Math.floor(i / 4) * 512); f(); x.restore(); }; const col = (s, h) => { const n = s.length, q = h / n; [...s].forEach((ch, k) => { x.save(); x.translate(128, 20 + q * (k + .5)); x.scale(220 / 200, q / 215); x.font = `900 200px ${TC}`; x.fillText(ch, 0, 0); x.restore(); }); };
-  cell(0, () => col('慢', 470)); cell(1, () => col('禁行機車', 480));
-  cell(2, () => { x.lineWidth = 16; x.strokeStyle = '#fff'; x.strokeRect(14, 14, 228, 484); x.save(); x.translate(128, 250); x.scale(1, 1.5); x.font = `900 120px ${TC}`; x.fillText('機車', 0, -70); x.fillText('待轉', 0, 70); x.restore(); });
+  cell(0, () => col(tr('road.slow'), 470)); cell(1, () => col(tr('road.forbidden'), 480));
+  cell(2, () => { x.lineWidth = 16; x.strokeStyle = '#fff'; x.strokeRect(14, 14, 228, 484); x.save(); x.translate(128, 250); x.scale(1, 1.5); x.font = `900 120px ${TC}`; x.fillText(tr('road.scooter'), 0, -70, labelWidth(230)); x.fillText(tr('road.turn'), 0, 70, labelWidth(230)); x.restore(); });
   cell(3, () => { x.fillRect(108, 190, 40, 310); x.beginPath(); x.moveTo(128, 10); x.lineTo(210, 220); x.lineTo(46, 220); x.fill(); });
-  cell(4, () => { x.save(); x.translate(128, 256); x.scale(1, 2); x.font = `900 100px ${LAT}`; x.fillText('台 9', 0, 0); x.restore(); }); cell(5, () => { x.save(); x.translate(128, 256); x.scale(1, 2); x.font = `900 110px ${LAT}`; x.fillText('102', 0, 0); x.restore(); });
-  cell(6, () => { x.fillRect(0, 0, 256, 512); }); cell(7, () => col('停', 470)); return _dec = canvasTex(c, false);
+  cell(4, () => { x.save(); x.translate(128, 256); x.scale(1, 2); x.font = `900 100px ${LAT}`; x.fillText(tr('road.nine'), 0, 0, labelWidth(230)); x.restore(); }); cell(5, () => { x.save(); x.translate(128, 256); x.scale(1, 2); x.font = `900 110px ${LAT}`; x.fillText(tr('road.county'), 0, 0, labelWidth(230)); x.restore(); });
+  cell(6, () => { x.fillRect(0, 0, 256, 512); }); cell(7, () => col(tr('road.stop'), 470)); return _dec = canvasTex(c, false);
 }
 
 export function roadMaterial(trk, reflect) {

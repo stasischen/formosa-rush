@@ -1,3 +1,4 @@
+import './test-language.mjs';
 // Node 22.15+ maps the same bundled three.js as index.html, without a DOM.
 import { registerHooks } from 'node:module';
 import assert from 'node:assert/strict';

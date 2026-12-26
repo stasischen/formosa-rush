@@ -3,6 +3,9 @@ import * as THREE from 'three';
 import { detailArray, DET, DET_SIZE } from './textures.js';
 export { THREE };
 
+// Older localized renderers still import this name here.
+export { labelWidth } from './locale.js';
+
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const sstep = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
