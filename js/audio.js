@@ -123,6 +123,23 @@ const SONGS = {
       if (main) v.bass(t, R[b % 8] + (s % 4 === 2 ? 12 : 0), .85, s % 4 ? .3 : .16, 1050); if (s === 0) v.pad(t, c, 16, main ? .05 : .062, B ? 2600 : 1700); if (b > 1) v.pluck(t, c[P[s]] + 12, main ? .085 : .12, .45 * Math.sin(s * .9 + b)); if (B && (s === 0 || s === 6 || s === 12)) c.forEach(n => v.stab(t, n, 2.2, .04));
       if (b >= 4 && !brk) { const q = (B ? L2 : L1).get((b % 8) * 16 + s); if (q) v.flute(t, q[0], q[1], .24); } else if (brk) { const q = L1.get((b % 8) * 16 + s); if (q) v.flute(t, q[0], q[1], .15); } } };
   },
+  penghu: () => { // syncopated island groove, alternating flute and plucked answers
+    const C=chord('G3 B3 D4 A4|A3 C4 E4 G4|F#3 A3 D4 E4|G3 B3 E4 D5');
+    const L=line('-:2 B4:3 D5:1 A5:4 G5:3 E5:3 | -:3 C5:2 E5:3 G5:2 E5:2 A4:4 | F#5:3 E5:3 A4:2 D5:5 -:3 | B4:2 D5:2 E5:3 G5:2 B5:3 -:4');
+    return { bpm:124, bars:32, from:0, rev:.24, step(v,s,b,t) {
+      const i=b%4,c=C[i],breakdown=b>=20&&b<24;
+      if(!breakdown && [0,6,8,11].includes(s)) v.hit('kick',t,.76,1,0,1);
+      if(s%8===4) v.hit('clap',t,.29);
+      if(s%2) v.hit('shaker',t,s%4===3?.14:.07,1,.32);
+      if([3,10,14].includes(s)) v.hit('block',t,.12,s===10?.84:1.18,-.32);
+      if([0,6,11].includes(s)) v.bass(t,[31,33,38,40][i]+(s===6?12:0),3,.29,960);
+      if(s%4===2) c.forEach(n=>v.ep(t,n,1.5,.072));
+      if([0,3,7,10,12].includes(s)) v.pluck(t,c[(s+b)%4]+12,.14,.34*Math.cos(s));
+      if(!s && b>=8) v.pad(t,c,16,.042,1900);
+      const note=L.get(i*16+s);
+      if(note && b%8>=4) v.flute(t,note[0],note[1],.18);
+    }};
+  },
   win: () => { // podium fanfare, then a light groove under the results
     const F = { 0: ['C5 E5 G5', 3], 3: ['C5 E5 G5', 1], 4: ['D5 G5 B5', 4], 8: ['E5 G5 C6', 4], 12: ['F5 A5 D6', 4], 16: ['G5 C6 E6', 12], 32: ['F5 A5 C6', 3], 35: ['F5 A5 C6', 1], 36: ['G5 B5 D6', 4], 40: ['A5 C6 E6', 4], 44: ['B5 D6 G6', 4], 48: ['C6 E6 G6', 16] }; const C = chord('C4 E4 G4 D5|A3 C4 E4 G4|F3 A3 C4 E4|G3 B3 D4 A4'), R = [36, 45, 41, 43];
     const L = line('E5:3 G5:3 A5:6 G5:4 | E5:3 D5:3 C5:6 D5:4 | A4:2 C5:2 D5:4 E5:4 G5:4 | D5:12 -:4 | E5:3 G5:3 C6:6 A5:4 | G5:3 E5:3 D5:2 E5:8 | F5:4 E5:4 D5:4 C5:4 | D5:6 E5:2 D5:8'); const E = pat('x..x..x...x..x..');

@@ -3,7 +3,7 @@ export const TIERS = ['新手', '職業', '車神'];
 export const MEDALS = ['', '金牌', '銀牌', '銅牌'];
 export const DRIFT_GOAL = 100000;
 // Best-lap targets in seconds for the time trial: gold, silver, bronze.
-export const GOALS = { taipei: [62.5, 65.5, 70], jiufen: [69, 72, 76], taroko: [62, 65, 69] };
+export const GOALS = { taipei: [62.5, 65.5, 70], jiufen: [69, 72, 76], taroko: [62, 65, 69], penghu: [81.5, 84, 89] };
 // Cars that are not free from the start.
 export const UNLOCK = {
   magpie: { text: '任何一場比賽跑進前三名' },

@@ -8,7 +8,7 @@ const F = '"Overpass","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-ser
 export const fmt = t => { if (t == null || !isFinite(t) || t < 0) return '--'; const c = Math.round(t * 100), m = Math.floor(c / 6000); return m + ':' + String(Math.floor(c / 100) % 60).padStart(2, '0') + '.' + String(c % 100).padStart(2, '0'); };
 
 const MODES = [
-  { id: 'tour', name: '環島巡迴賽', sub: '三站積分，總分定冠軍' },
+  { id: 'tour', name: '環島巡迴賽', sub: '四站積分，總分定冠軍' },
   { id: 'race', name: '單場競速', sub: '選一條路，跟五個對手跑' },
   { id: 'time', name: '計時挑戰', sub: '沒有對手，只追自己的紀錄' },
 ];
@@ -21,7 +21,7 @@ export const DEFAULT_SETTINGS = { quality: 'auto', master: .8, music: .6, sfx: .
 export function shieldSVG(st) {
   const s = `${st?.shield || ''} ${st?.route || ''} ${st?.id || ''}`, svg = b => `<svg class="shield" viewBox="0 0 100 88" aria-hidden="true">${b}</svg>`, tx = (x, y, z, f, t) => `<text x="${x}" y="${y}" font-size="${z}" font-weight="900" fill="${f}" text-anchor="middle" font-family='${F}'>${t}</text>`;
   if (/t9|台\s*9|taroko/.test(s)) return svg(`<path d="M8 12Q50-6 92 12 104 58 50 86-4 58 8 12Z" fill="#1b4fa8" stroke="#fff" stroke-width="5"/>${tx(50, 31, 20, '#fff', '台')}${tx(50, 66, 40, '#fff', '9')}`);
-  if (/c102|102|jiufen/.test(s)) return svg(`<rect x="6" y="8" width="88" height="72" rx="6" fill="#fff"/><rect x="11" y="13" width="78" height="62" rx="3" fill="none" stroke="#14181b" stroke-width="4"/>${tx(50, 59, 40, '#14181b', '102')}`);
+  if (/c102|102|jiufen|203|penghu/.test(s)) return svg(`<rect x="6" y="8" width="88" height="72" rx="6" fill="#fff"/><rect x="11" y="13" width="78" height="62" rx="3" fill="none" stroke="#14181b" stroke-width="4"/>${tx(50, 59, 40, '#14181b', /penghu|203/.test(s) ? '203' : '102')}`);
   return svg(`<rect x="2" y="16" width="96" height="56" rx="7" fill="#1b4fa8"/><rect x="6" y="20" width="88" height="48" rx="4" fill="none" stroke="#fff" stroke-width="3"/>${tx(50, 46, 25, '#fff', '信義路')}${tx(50, 62, 13, '#fff', 'Xinyi Rd.')}`);
 }
 const medal = (m, size = '') => `<svg class="md m${m} ${size}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/>${m ? `<path d="M10 4.6l1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8L4.5 8.6l3.8-.5z"/>` : ''}</svg>`;
@@ -141,7 +141,7 @@ export class UI {
   }
   hudHide() { $('hud').classList.remove('on'); $('touch').classList.remove('on'); this.countdown(null); $('toasts').replaceChildren(); }
   intro(st) { const b = $('intro'); if (!st) { b.classList.remove('on'); return; } $('introShield').innerHTML = shieldSVG(st); $('introName').textContent = st.name; $('introEn').textContent = st.en || ''; $('introMeta').textContent = [st.route, st.meta || `${st.laps || 3} 圈`].filter(Boolean).join('，'); $('introDesc').textContent = st.desc || ''; $('introDesc').hidden = !st.desc; b.classList.add('on'); this.screen = 'race'; for (const s of ['boot', 'title', 'menu', 'pause', 'results']) $(s).classList.remove('on'); }
-  ceremony(d) { this.hudHide(); const me = d.rows.find(r => r.me); this.intro({ ...d.stage, name: d.final ? (me.pos === 1 ? '環島總冠軍' : `總排名第 ${me.pos} 名`) : me.pos === 1 ? '冠軍' : `第 ${me.pos} 名`, en: d.final ? '三站總積分' : d.stage.name, route: TIERS[d.tier] + '組', meta: `${me.car}`, desc: d.news.filter(n => n.type === 'tier' || n.type === 'car').map(n => this.newsText(n)).join('，') }); }
+  ceremony(d) { this.hudHide(); const me = d.rows.find(r => r.me); this.intro({ ...d.stage, name: d.final ? (me.pos === 1 ? '環島總冠軍' : `總排名第 ${me.pos} 名`) : me.pos === 1 ? '冠軍' : `第 ${me.pos} 名`, en: d.final ? '四站總積分' : d.stage.name, route: TIERS[d.tier] + '組', meta: `${me.car}`, desc: d.news.filter(n => n.type === 'tier' || n.type === 'car').map(n => this.newsText(n)).join('，') }); }
   newsText(n) { return n.type === 'car' ? `解鎖 ${this.cars.find(c => c.id === n.id)?.name}` : n.type === 'tier' ? `解鎖${TIERS[n.tier]}組` : n.type === 'medal' || n.type === 'time' ? MEDALS[n.medal] : '甩尾新紀錄'; }
   pause(on) { if (on) { this.go('pause'); $('touch').classList.remove('on'); if (!document.body.classList.contains('touch')) $('pGo').focus(); } else { this.go('race'); document.activeElement?.blur?.(); $('hud').classList.add('on'); $('touch').classList.add('on'); this._t = { steer: 0, brake: false, drift: false, nitro: false }; this._burst = 0; this._clr?.(); } }
   results(d, pod) {
@@ -162,6 +162,12 @@ export class UI {
   hud(s) {
     this.set('hRank', s.pos ?? 1); this.set('hTotal', '/' + (s.total ?? 6)); this.set('hLap', `${clamp(s.lap ?? 1, 1, s.laps ?? 9)}/${s.laps ?? 3}`); const n = performance.now(); if (n - (this._ht || 0) > 45) { this._ht = n; this.set('hTime', fmt(s.lapTime != null && $('hud').classList.contains('trial') ? s.lapTime : s.time)); } this.set('hBest', fmt(s.best || null));
     this.flag('hDelta', 'on', s.delta != null); if (s.delta != null) { this.set('hDelta', (s.delta > 0 ? '+' : '−') + Math.abs(s.delta).toFixed(2)); this.flag('hDelta', 'good', s.delta <= 0); }
+    this.flag('hWind','on',s.wind && !s.wrong);
+    if (s.wind) {
+      const active = Math.abs(s.wind) === 2, msg = active ? '側風' : '前方側風';
+      this.flag('hWind','active',active);
+      this.set('hWind', s.wind > 0 ? msg+' →' : '← '+msg);
+    }
     this.flag('hWrong', 'on', s.wrong); const dr = s.drift > 0; this.flag('hDrift', 'on', dr); if (dr) { this.set('hDriftN', Math.round(s.drift / 10) * 10 >= 1000 ? (Math.round(s.drift / 10) * 10).toLocaleString('en-US') : String(Math.round(s.drift / 10) * 10)); this.set('hDriftM', '×' + (Math.round((s.driftMult || 1) * 10) / 10)); }
     this.cup(s.nitro ?? 0, s.nitroOn); this.dial(s);
   }
