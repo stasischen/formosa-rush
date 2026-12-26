@@ -226,6 +226,7 @@ kbd{font:900 15px/1 var(--tc);background:#fff;color:var(--ink);border-radius:5px
   #boot{gap:12px}#bootTip{min-height:0}
 }
 @media (max-height:520px) and (min-aspect-ratio:1/1){
+  #results.ranked{padding-top:calc(var(--t) + 88px)}
   #hStand{display:none}
   #hPos{gap:12px;padding:10px 16px 6px 15px}.rank b{font-size:44px}.rank span{font-size:18px}#hPos dl{font-size:14px;line-height:1.3}
   #hMap,.touch #hMap{width:108px;height:108px}#hDial{width:144px;height:144px}#hCup{width:50px;height:78px}#hDrift{bottom:auto;top:40%}.toast{font-size:21px;padding:5px 16px 3px}#toasts{top:26%}

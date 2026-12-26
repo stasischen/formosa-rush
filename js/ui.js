@@ -156,6 +156,8 @@ export class UI {
   results(d, pod) {
     $('results').classList.toggle('pod', !!pod); $('rNews').replaceChildren(...(d.news || []).map(n => { const s = el('li', n.type); s.innerHTML = n.type === 'medal' || n.type === 'time' ? medal(n.medal) : ''; s.append(n.type === 'medal' ? tr('result.medal', { medal: this.newsText(n), tier: TIERS[d.tier] }) : this.newsText(n)); return s; }));
     this.hudHide(); const st = typeof d.stage === 'object' && d.stage ? d.stage : this.stages[d.stage] || this.stages.find(s => s.id === d.stage) || this.stages[0], rows = d.rows || [], me = rows.find(r => r.me) || {}, tour = d.mode === 'tour', trial = d.mode === 'time', fin = tour && (d.final || d.hasNext === false);
+    // Keep the buttons stationary when a tap outside dismisses the nickname form.
+    $('results').classList.toggle('ranked', d.score != null && !!window.GameCabinet);
     $('rShield').innerHTML = shieldSVG(st); let my = me.pos; if (fin) { const o = [...rows].sort((a, b) => (b.total || 0) - (a.total || 0) || (a.sum || 0) - (b.sum || 0)); my = o.indexOf(me) + 1; rows.splice(0, rows.length, ...o); }
     $('rTitle').textContent = trial ? (d.record ? tr('ui.newRecord') : tr('ui.timed')) : fin ? (my === 1 ? tr('ui.tourWin') : tr('result.overall', { rank: my })) : my === 1 ? tr('ui.first') : tr('race.rank', { rank: my });
     $('rSub').textContent = fin ? tr('result.total', { tier: TIERS[d.tier] || '' }) : trial || d.tier == null ? st.name : tr(tour ? 'result.leg' : 'result.race', { stage: st.name, tier: TIERS[d.tier] });

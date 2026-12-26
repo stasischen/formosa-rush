@@ -53,16 +53,35 @@ async function begin(o) {
   race.onFinish = r => finished(r, o);
   { const s = stage.shots[0]; if (s) { cam.position.set(...arr(s.from)); cam.lookAt(...arr(s.look)); } } await warm(); ui.hideLoading(); state = 'intro'; introT = 0; introI = 0; ui.intro?.(stage.def); audio.music(stage.def.id); audio.ambience(stage.def.ambience ?? { rain: 'rain', mist: 'forest' }[stage.def.weather] ?? null); post.first = true; if (!stage.shots.length || settings.still || o.quick) startRace(); busy = false;
 }
+
+function cabinetScore(r, seconds) {
+  if (r.mode !== 'time' || r.stage.def.id !== 'taipei' || r.laps !== 3 || !r.p.done) return null;
+  // Round the hundredths shown by ui.fmt to tenths.
+  const score = Math.round(Math.round(seconds * 100) / 10);
+  return Number.isSafeInteger(score) && score >= 600 && score <= 18000 ? score : null;
+}
+
+async function submitTime(score) {
+  try {
+    await window.GameCabinet?.submit('formosa-rush', score, { board: 'main' });
+  } catch { /* The results screen also works offline. */ }
+}
+
 // Points, medals and unlocks, then the ceremony (top three, or the end of a tour) and the results board.
 function finished(r, o) {
   const rows = r.results(), me = rows.find(x => x.me), pos = me.pos, isTour = o.mode === 'tour', final = isTour && tour.i === STAGES.length - 1; let tourPos = 0;
   if (isTour) { tour.legs[tour.i] = Object.fromEntries(rows.map(x => [x.carId, [x.points, x.time]])); for (const x of rows) { x.total = tour.legs.reduce((a, l) => a + (l[x.carId]?.[0] || 0), 0); x.sum = tour.legs.reduce((a, l) => a + (l[x.carId]?.[1] || 0), 0); } if (final) { rows.sort((a, b) => b.total - a.total || a.sum - b.sum).forEach((x, i) => x.pos = i + 1); tourPos = me.pos; } }
   const news = career.award({ mode: o.mode, stage: stage.def.id, tier: sel.tier, pos, tourPos, drift: r.score, lap: r.best < 1e9 ? r.best : 0, prevLap: r.prevBest });
   board = { mode: o.mode, stage: stage.def, tier: sel.tier, rows, final, hasNext: isTour && !final, driftScore: r.score, topSpeed: Math.round(r.topV), record: !!r.newRec, best: r.best < 1e9 ? r.best : null, news };
+  board.score = cabinetScore(r, me.time);
   if (o.mode === 'time' || (!final && pos > 3)) { showBoard(); return; }
   const model = new Map([[r.p.def.id, r.model], ...r.rivals.map(x => [x.def.id, x.model])]); stageShow = () => { r.group.visible = false; if (r.spot) r.spot.intensity = 0; audio.garbage(null); podium = new Podium({ stage, cam, fx, audio, top: rows.slice(0, 3).map(x => model.get(x.carId)), mine: me.pos <= 3 ? me.pos : 0, still: settings.still }); podT = 0; post.first = true; state = 'podium'; ui.ceremony(board); }; // built once this frame's race update is over
 }
-function showBoard() { if (!board) return; const b = board; board = null; state = 'results'; ui.intro(null); ui.career(career); ui.results(b, !!podium); }
+function showBoard() {
+  if (!board) return;
+  const b = board; board = null; state = 'results'; ui.intro(null); ui.career(career); ui.results(b, !!podium);
+  if (b.score != null) submitTime(b.score);
+}
 let introT = 0, introI = 0; function startRace() { if (state !== 'intro') return; state = 'race'; ui.intro?.(null); race.start(); post.first = true; }
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(); const arr = a => Array.isArray(a) ? a : [a.x, a.y, a.z];
 
