@@ -2,7 +2,9 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<title>狂飆福爾摩沙</title>
+<script src="i18n.js"></script>
+<script src="lang/zh-Hant.js"></script>
+<title data-i18n="title">狂飆福爾摩沙</title>
 <meta name="claude:search" content="A 3D arcade racing game set in Taiwan, played in the browser: rainy neon Taipei streets under the 101 tower, the lantern-lit hill roads of Jiufen at dusk, the sea cliffs of Taroko, and the windswept Penghu bridge. Pick a car such as the clouded leopard GT, a yellow cab or a little blue truck, then race a four-stop tour, a single race or a time trial with drifting and bubble-tea nitro. Menus and HUD look like Taiwanese road signs. Also called Formosa Rush, a Need for Speed or Ridge Racer style driving game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#00593a">
@@ -16,69 +18,69 @@
   <!-- loading: visible before any script runs -->
   <section id="boot" class="screen on" aria-live="polite">
     <div class="bootsign">
-      <p class="logo">狂飆福爾摩沙</p>
-      <p class="logoen">Formosa Rush</p>
+      <p class="logo" data-i18n="title"></p>
+      <p class="logoen" data-i18n="brand"></p>
     </div>
     <div class="bootroad">
-      <div id="bootLine" role="progressbar" aria-label="載入進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div id="bootLine" role="progressbar" data-i18n="aria.progress" data-i18n-attr="aria-label" aria-label="載入進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <svg id="bootTruck" viewBox="0 0 92 46" aria-hidden="true"><path fill="#2f6fdc" d="M2 14h54v16H2z"/><path fill="#1d4fae" d="M2 24h54v6H2z"/><path fill="#8fc25a" d="M6 14a6 6 0 0 1 11-3 6 6 0 0 1 11 0 6 6 0 0 1 11 0 6 6 0 0 1 11 3z"/><path fill="#2f6fdc" d="M58 4h18c4 0 6 2 8 6l5 11v9H58z"/><path fill="#0d1a2c" d="M64 8h12c2 0 3 1 4 3l3 8H64z"/><path fill="#fff3c0" d="M84 22h5v5h-5z"/><g fill="#15181c"><circle cx="17" cy="35" r="9"/><circle cx="73" cy="35" r="9"/></g><g fill="#dfe3e8"><circle cx="17" cy="35" r="4"/><circle cx="73" cy="35" r="4"/></g></svg>
       </div>
-      <p><span id="bootText">準備上路</span><b id="bootPct">0%</b></p>
+      <p><span id="bootText" data-i18n="boot.ready"></span><b id="bootPct" data-i18n="boot.zero"></b></p>
     </div>
-    <p id="bootTip">車過彎道先收油，再輕點手煞車，甩尾才漂亮。</p>
+    <p id="bootTip" data-i18n="boot.tip"></p>
   </section>
 
   <!-- title -->
-  <section id="title" class="screen" aria-label="標題畫面">
+  <section id="title" class="screen" data-i18n="aria.title" data-i18n-attr="aria-label" aria-label="標題畫面">
     <div class="gantry" aria-hidden="true"></div>
     <div class="titlesign board">
-      <span class="exit">出口 <b>101</b></span>
-      <h1 class="logo">狂飆福爾摩沙</h1>
-      <p class="logoen">Formosa Rush</p>
+      <span class="exit"><b></b></span>
+      <h1 class="logo" data-i18n="title"></h1>
+      <p class="logoen" data-i18n="brand"></p>
     </div>
-    <button id="titleGo" class="yellow"><i class="chev"></i><span class="mouse">按任意鍵上路</span><span class="finger">點一下上路</span><i class="chev"></i></button>
+    <button id="titleGo" class="yellow"><i class="chev"></i><span class="mouse" data-i18n="title.key"></span><span class="finger" data-i18n="title.tap"></span><i class="chev"></i></button>
   </section>
 
   <!-- main menu -->
-  <section id="menu" class="screen" aria-label="主選單">
+  <section id="menu" class="screen" data-i18n="aria.menu" data-i18n-attr="aria-label" aria-label="主選單">
     <header>
-      <p class="logo">狂飆福爾摩沙</p>
+      <p class="logo" data-i18n="title"></p>
       <nav>
-        <button id="mHelp" class="plain">操作說明</button>
-        <button id="mSet" class="plain">設定</button>
-        <button id="mCred" class="plain">製作資訊</button>
+        <button id="mHelp" class="plain" data-i18n="menu.help"></button>
+        <button id="mSet" class="plain" data-i18n="menu.settings"></button>
+        <button id="mCred" class="plain" data-i18n="menu.credits"></button>
       </nav>
     </header>
     <div id="mSide">
-      <div id="mModes" role="radiogroup" aria-label="比賽模式"></div>
-      <div id="mTierBox"><div id="mTier" role="radiogroup" aria-label="對手強度"></div><p id="mTierNote"></p></div>
+      <div id="mModes" role="radiogroup" data-i18n="aria.mode" data-i18n-attr="aria-label" aria-label="比賽模式"></div>
+      <div id="mTierBox"><div id="mTier" role="radiogroup" data-i18n="aria.tier" data-i18n-attr="aria-label" aria-label="對手強度"></div><p id="mTierNote"></p></div>
     </div>
-    <div id="mStages" class="board" role="radiogroup" aria-label="賽道"></div>
-    <div id="mStats" class="board blue" aria-label="車輛性能"></div>
+    <div id="mStages" class="board" role="radiogroup" data-i18n="aria.stage" data-i18n-attr="aria-label" aria-label="賽道"></div>
+    <div id="mStats" class="board blue" data-i18n="aria.stats" data-i18n-attr="aria-label" aria-label="車輛性能"></div>
     <div id="mCar">
-      <button id="carPrev" class="chevsign" aria-label="上一台車"><i class="chev l"></i></button>
+      <button id="carPrev" class="chevsign" data-i18n="aria.previous" data-i18n-attr="aria-label" aria-label="上一台車"><i class="chev l"></i></button>
       <div id="plate" aria-live="polite"><span id="plateNo"></span><b id="plateName"></b><i id="plateDots"></i></div>
-      <button id="carNext" class="chevsign" aria-label="下一台車"><i class="chev"></i></button>
+      <button id="carNext" class="chevsign" data-i18n="aria.next" data-i18n-attr="aria-label" aria-label="下一台車"><i class="chev"></i></button>
       <p id="carDesc"></p>
     </div>
-    <button id="mGo" class="yellow"><span>出發</span><small id="mGoSub"></small></button>
+    <button id="mGo" class="yellow"><span data-i18n="menu.start"></span><small id="mGoSub"></small></button>
   </section>
 
   <!-- stage title card during the fly-over -->
-  <section id="intro" class="overlay" aria-live="polite"><div class="board"><div id="introShield"></div><div><h2 id="introName"></h2><p id="introEn"></p><p id="introMeta"></p></div></div><p id="introDesc"></p><p id="introSkip"><span class="mouse">按任意鍵略過</span><span class="finger">點一下略過</span></p></section>
+  <section id="intro" class="overlay" aria-live="polite"><div class="board"><div id="introShield"></div><div><h2 id="introName"></h2><p id="introEn"></p><p id="introMeta"></p></div></div><p id="introDesc"></p><p id="introSkip"><span class="mouse" data-i18n="intro.key"></span><span class="finger" data-i18n="intro.tap"></span></p></section>
 
   <!-- in-race display -->
-  <section id="hud" class="overlay" aria-label="賽況">
-    <div id="hPos" class="board"><div class="rank"><b id="hRank">1</b><span id="hTotal">/6</span></div><dl><dt>圈數</dt><dd id="hLap">1/3</dd><dt>時間</dt><dd id="hTime">0:00.00</dd><dt id="hBestL">最佳</dt><dd id="hBest">--</dd></dl></div>
+  <section id="hud" class="overlay" data-i18n="aria.hud" data-i18n-attr="aria-label" aria-label="賽況">
+    <div id="hPos" class="board"><div class="rank"><b id="hRank" data-i18n="hud.first"></b><span id="hTotal" data-i18n="hud.total"></span></div><dl><dt data-i18n="hud.laps"></dt><dd id="hLap" data-i18n="hud.lapStart"></dd><dt data-i18n="hud.time"></dt><dd id="hTime" data-i18n="hud.zero"></dd><dt id="hBestL" data-i18n="hud.best"></dt><dd id="hBest" data-i18n="hud.none"></dd></dl></div>
     <ol id="hStand"></ol>
     <canvas id="hMap" width="10" height="10" aria-hidden="true"></canvas>
     <div id="hDelta"></div>
-    <div id="hDrift"><i class="chev"></i><i class="chev"></i><i class="chev"></i><b id="hDriftN">0</b><span id="hDriftM">×1</span></div>
-    <div id="hWind"></div><div id="hWrong"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fff"/><circle cx="50" cy="50" r="44" fill="#d3121f"/><path fill="#fff" d="M18 41h64v18H18z"/></svg><div><b>逆向行駛</b><span class="mouse">按 R 回到賽道</span><span class="finger">請掉頭</span></div></div>
+    <div id="hDrift"><i class="chev"></i><i class="chev"></i><i class="chev"></i><b id="hDriftN" data-i18n="hud.driftZero"></b><span id="hDriftM" data-i18n="hud.multStart"></span></div>
+    <div id="hWind"></div><div id="hWrong"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fff"/><circle cx="50" cy="50" r="44" fill="#d3121f"/><path fill="#fff" d="M18 41h64v18H18z"/></svg><div><b data-i18n="hud.wrong"></b><span class="mouse" data-i18n="hud.reset"></span><span class="finger" data-i18n="hud.turn"></span></div></div>
     <div id="hDash">
-      <svg id="hCup" viewBox="0 0 84 132" role="img" aria-label="珍奶氮氣"><defs><clipPath id="cupIn"><path d="M11 33h62l-8 91q-1 5-6 5H25q-5 0-6-5z"/></clipPath><linearGradient id="cgT" y2="1" x2="0"><stop stop-color="#e9bd8b"/><stop offset=".45" stop-color="#c98a52"/><stop offset="1" stop-color="#8a4f28"/></linearGradient><linearGradient id="cgS"><stop stop-color="#000" stop-opacity=".42"/><stop offset=".2" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".82" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient><linearGradient id="cgG" y2="1" x2="0"><stop stop-color="#1d262a" stop-opacity=".62"/><stop offset="1" stop-color="#0a0e10" stop-opacity=".82"/></linearGradient><linearGradient id="cgW"><stop stop-color="#b3134e"/><stop offset=".4" stop-color="#ff7fb0"/><stop offset="1" stop-color="#a60f46"/></linearGradient><linearGradient id="cgR"><stop stop-color="#8b9599"/><stop offset=".22" stop-color="#fff"/><stop offset=".6" stop-color="#9aa5a9"/><stop offset="1" stop-color="#e9eef0"/></linearGradient><radialGradient id="cgP" cx=".35" cy=".3" r=".8"><stop stop-color="#a8795a"/><stop offset=".22" stop-color="#4a2814"/><stop offset="1" stop-color="#140702"/></radialGradient></defs>
+      <svg id="hCup" viewBox="0 0 84 132" role="img" data-i18n="aria.nitro" data-i18n-attr="aria-label" aria-label="珍奶氮氣"><defs><clipPath id="cupIn"><path d="M11 33h62l-8 91q-1 5-6 5H25q-5 0-6-5z"/></clipPath><linearGradient id="cgT" y2="1" x2="0"><stop stop-color="#e9bd8b"/><stop offset=".45" stop-color="#c98a52"/><stop offset="1" stop-color="#8a4f28"/></linearGradient><linearGradient id="cgS"><stop stop-color="#000" stop-opacity=".42"/><stop offset=".2" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".82" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient><linearGradient id="cgG" y2="1" x2="0"><stop stop-color="#1d262a" stop-opacity=".62"/><stop offset="1" stop-color="#0a0e10" stop-opacity=".82"/></linearGradient><linearGradient id="cgW"><stop stop-color="#b3134e"/><stop offset=".4" stop-color="#ff7fb0"/><stop offset="1" stop-color="#a60f46"/></linearGradient><linearGradient id="cgR"><stop stop-color="#8b9599"/><stop offset=".22" stop-color="#fff"/><stop offset=".6" stop-color="#9aa5a9"/><stop offset="1" stop-color="#e9eef0"/></linearGradient><radialGradient id="cgP" cx=".35" cy=".3" r=".8"><stop stop-color="#a8795a"/><stop offset=".22" stop-color="#4a2814"/><stop offset="1" stop-color="#140702"/></radialGradient></defs>
         <path d="M11 33h62l-8 91q-1 5-6 5H25q-5 0-6-5z" fill="url(#cgG)"/><g clip-path="url(#cupIn)"><path d="M41 128 54 20h8L49 128z" fill="url(#cgW)" opacity=".55"/><g id="cupTea"><path d="M-4 34q22-6 44 0t48 0v112H-4z" fill="url(#cgT)"/><path d="M-4 34q22-6 44 0t48 0v6q-24 6-48 0t-44 0z" fill="#ffe6c4"/></g><g id="cupPearl" fill="url(#cgP)"></g><path d="M8 30h68v102H8z" fill="url(#cgS)"/><path d="M20 40l6 78" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/><path d="M27.500 40l1 14" stroke="#fff" stroke-width="1.600" stroke-linecap="round" opacity=".6"/></g><path d="M11 33h62l-8 91q-1 5-6 5H25q-5 0-6-5z" fill="none" stroke="#e8f0f2" stroke-opacity=".6" stroke-width="1.300"/><path d="M53.600 29 57 1h9l-4 28z" fill="url(#cgW)"/><rect x="6" y="27" width="72" height="7" rx="3.200" fill="url(#cgR)"/></svg>
-      <canvas id="hDial" width="10" height="10" role="img" aria-label="時速表"></canvas>
+      <canvas id="hDial" width="10" height="10" role="img" data-i18n="aria.speed" data-i18n-attr="aria-label" aria-label="時速表"></canvas>
     </div>
   </section>
 
@@ -86,102 +88,116 @@
   <div id="toasts" aria-live="polite"></div>
 
   <!-- touch controls -->
-  <section id="touch" aria-label="觸控操作">
+  <section id="touch" data-i18n="aria.controls" data-i18n-attr="aria-label" aria-label="觸控操作">
     <div id="tZone"><span id="tL" class="pad"><i class="chev l"></i></span><span id="tR" class="pad"><i class="chev"></i></span><span id="tOrg"><i class="chev l"></i><i class="chev"></i><span id="tKnob"></span></span><p class="hint" id="tHintL"></p></div>
-    <button id="tPause" aria-label="暫停"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
-    <button id="tNitro" data-t="nitro"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M25 4c3 8 12 13 12 25a13 13 0 0 1-26 0c0-6 3-9 6-13 0 4 1 6 3 7 0-8 2-13 5-19z" fill="currentColor"/><path d="M24 24c2 4 6 6 6 11a6 6 0 0 1-12 0c0-4 4-6 6-11z" fill="#0b1012" opacity=".55"/></svg><b>氮氣</b></button>
-    <button id="tDrift" data-t="drift"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"><path d="M8 42C8 24 17 14 34 13"/><path d="M20 42c0-9 5-15 15-16" stroke-dasharray="7 6"/></g><path d="M31 3l13 10-13 9z" fill="currentColor"/></svg><b>甩尾</b></button>
-    <button id="tBrake" data-t="brake"><b>煞車</b></button>
-    <p class="hint" id="tHintR">過彎按住甩尾，珍奶就會變滿</p>
+    <button id="tPause" data-i18n="aria.pause" data-i18n-attr="aria-label" aria-label="暫停"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+    <button id="tNitro" data-t="nitro"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M25 4c3 8 12 13 12 25a13 13 0 0 1-26 0c0-6 3-9 6-13 0 4 1 6 3 7 0-8 2-13 5-19z" fill="currentColor"/><path d="M24 24c2 4 6 6 6 11a6 6 0 0 1-12 0c0-4 4-6 6-11z" fill="#0b1012" opacity=".55"/></svg><b data-i18n="touch.nitro"></b></button>
+    <button id="tDrift" data-t="drift"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"><path d="M8 42C8 24 17 14 34 13"/><path d="M20 42c0-9 5-15 15-16" stroke-dasharray="7 6"/></g><path d="M31 3l13 10-13 9z" fill="currentColor"/></svg><b data-i18n="touch.drift"></b></button>
+    <button id="tBrake" data-t="brake"><b data-i18n="touch.brake"></b></button>
+    <p class="hint" id="tHintR" data-i18n="touch.hint"></p>
   </section>
 
-  <section id="pause" class="screen" aria-label="暫停">
+  <section id="pause" class="screen" data-i18n="aria.pause" data-i18n-attr="aria-label" aria-label="暫停">
     <div class="pausebox">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M30 1h40l29 29v40L70 99H30L1 70V30z"/><path fill="#d3121f" d="M31.500 5h37L95 31.500v37L68.500 95h-37L5 68.500v-37z"/><text x="50" y="69" text-anchor="middle" font-size="54" font-weight="900" fill="#fff">停</text></svg>
-      <h2>比賽暫停</h2>
-      <button id="pGo" class="yellow">繼續比賽</button>
-      <button id="pRe" class="white">重新開始</button>
-      <button id="pSet" class="white">設定</button>
-      <button id="pHelp" class="white">操作說明</button>
-      <button id="pQuit" class="white">回主選單</button>
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M30 1h40l29 29v40L70 99H30L1 70V30z"/><path fill="#d3121f" d="M31.500 5h37L95 31.500v37L68.500 95h-37L5 68.500v-37z"/><text x="50" y="69" text-anchor="middle" font-size="54" font-weight="900" fill="#fff" data-i18n="pause.sign"></text></svg>
+      <h2 data-i18n="pause.heading"></h2>
+      <button id="pGo" class="yellow" data-i18n="pause.resume"></button>
+      <button id="pRe" class="white" data-i18n="pause.restart"></button>
+      <button id="pSet" class="white" data-i18n="menu.settings"></button>
+      <button id="pHelp" class="white" data-i18n="menu.help"></button>
+      <button id="pQuit" class="white" data-i18n="menu.quit"></button>
     </div>
   </section>
 
-  <section id="results" class="screen" aria-label="比賽結果">
+  <section id="results" class="screen" data-i18n="aria.results" data-i18n-attr="aria-label" aria-label="比賽結果">
     <div class="board resbox">
       <header><div id="rShield"></div><div><h2 id="rTitle"></h2><p id="rSub"></p></div></header>
       <ul id="rNews"></ul>
       <ol id="rRows"></ol>
       <dl id="rFacts"></dl>
-      <footer><button id="rNext" class="yellow">下一站</button><button id="rAgain" class="white">再跑一次</button><button id="rQuit" class="white">回主選單</button></footer>
+      <footer><button id="rNext" class="yellow" data-i18n="result.next"></button><button id="rAgain" class="white" data-i18n="result.again"></button><button id="rQuit" class="white" data-i18n="menu.quit"></button></footer>
     </div>
   </section>
 
   <dialog id="dlgSet" class="board blue" aria-labelledby="sH">
-    <h2 id="sH">設定</h2>
-    <fieldset id="sHelp"><legend>駕駛輔助</legend></fieldset>
+    <h2 id="sH" data-i18n="menu.settings"></h2>
+    <fieldset id="sHelp"><legend data-i18n="settings.help"></legend></fieldset>
     <p id="helpNote"></p>
-    <fieldset id="sSteer" class="fing"><legend>觸控轉向</legend></fieldset>
-    <fieldset id="sQ"><legend>畫質</legend></fieldset>
-    <label class="rng" for="sMaster"><span>總音量</span><input id="sMaster" type="range" min="0" max="100"><output></output></label>
-    <label class="rng" for="sMusic"><span>音樂</span><input id="sMusic" type="range" min="0" max="100"><output></output></label>
-    <label class="rng" for="sSfx"><span>音效</span><input id="sSfx" type="range" min="0" max="100"><output></output></label>
-    <fieldset id="sCam"><legend>視角</legend></fieldset>
-    <button class="yellow close">完成</button>
+    <fieldset id="sSteer" class="fing"><legend data-i18n="settings.steer"></legend></fieldset>
+    <fieldset id="sQ"><legend data-i18n="settings.quality"></legend></fieldset>
+    <label class="rng" for="sMaster"><span data-i18n="settings.volume"></span><input id="sMaster" type="range" min="0" max="100"><output></output></label>
+    <label class="rng" for="sMusic"><span data-i18n="settings.music"></span><input id="sMusic" type="range" min="0" max="100"><output></output></label>
+    <label class="rng" for="sSfx"><span data-i18n="settings.effects"></span><input id="sSfx" type="range" min="0" max="100"><output></output></label>
+    <fieldset id="sCam"><legend data-i18n="settings.camera"></legend></fieldset>
+    <button class="yellow close" data-i18n="settings.done"></button>
   </dialog>
 
   <dialog id="dlgHelp" class="board blue" aria-labelledby="hH">
-    <h2 id="hH">操作說明</h2>
+    <h2 id="hH" data-i18n="menu.help"></h2>
     <div class="helpcols">
       <dl class="keys finger">
-        <dt><b>左半邊</b></dt><dd>按左右鍵換線。也可以在設定改成單指滑動</dd>
-        <dt><b>甩尾</b></dt><dd>彎道按住，放開就拉正，會幫珍奶集氣</dd>
-        <dt><b>氮氣</b></dt><dd>點一下衝一段，按住就一直噴</dd>
-        <dt><b>油門</b></dt><dd>全自動，進彎前也會自動減速</dd>
+        <dt><b data-i18n="help.left"></b></dt><dd data-i18n="help.lanes"></dd>
+        <dt><b data-i18n="touch.drift"></b></dt><dd data-i18n="help.drift"></dd>
+        <dt><b data-i18n="touch.nitro"></b></dt><dd data-i18n="help.boost"></dd>
+        <dt><b data-i18n="help.gas"></b></dt><dd data-i18n="help.auto"></dd>
       </dl>
       <dl class="keys mouse">
-        <dt><kbd>W</kbd><kbd>↑</kbd></dt><dd>油門</dd>
-        <dt><kbd>S</kbd><kbd>↓</kbd></dt><dd>煞車、倒車</dd>
-        <dt><kbd>A</kbd><kbd>D</kbd><kbd>←</kbd><kbd>→</kbd></dt><dd>轉向</dd>
-        <dt><kbd>空白鍵</kbd></dt><dd>手煞車甩尾</dd>
-        <dt><kbd>Shift</kbd><kbd>N</kbd></dt><dd>氮氣</dd>
-        <dt><kbd>C</kbd></dt><dd>切換視角</dd>
-        <dt><kbd>R</kbd></dt><dd>回到賽道</dd>
-        <dt><kbd>Esc</kbd><kbd>P</kbd></dt><dd>暫停</dd>
+        <dt><kbd data-i18n="key.w"></kbd><kbd data-i18n="key.up"></kbd></dt><dd data-i18n="help.gas"></dd>
+        <dt><kbd data-i18n="key.s"></kbd><kbd data-i18n="key.down"></kbd></dt><dd data-i18n="help.brake"></dd>
+        <dt><kbd data-i18n="key.a"></kbd><kbd data-i18n="key.d"></kbd><kbd data-i18n="key.left"></kbd><kbd data-i18n="key.right"></kbd></dt><dd data-i18n="help.steer"></dd>
+        <dt><kbd data-i18n="key.space"></kbd></dt><dd data-i18n="help.slide"></dd>
+        <dt><kbd data-i18n="key.shift"></kbd><kbd data-i18n="key.n"></kbd></dt><dd data-i18n="touch.nitro"></dd>
+        <dt><kbd data-i18n="key.c"></kbd></dt><dd data-i18n="help.camera"></dd>
+        <dt><kbd data-i18n="key.r"></kbd></dt><dd data-i18n="help.reset"></dd>
+        <dt><kbd data-i18n="key.esc"></kbd><kbd data-i18n="key.p"></kbd></dt><dd data-i18n="aria.pause"></dd>
       </dl>
       <div class="tips">
-        <h3>覺得難開</h3>
-        <p>到設定的「駕駛輔助」選「輕鬆」，車會自己跟著路走、進彎減速，你只要換線、甩尾、噴氮氣。</p>
-        <h3>獎牌和解鎖</h3>
-        <p>每條賽道分新手、職業、車神三級，跑進前三名就有獎牌。贏一場就開放下一級，對手會更快。</p>
-        <p>藍鵲：跑進前三名。花布：甩尾分數累積十萬。黑熊：拿下環島總冠軍。</p>
-        <h3>怎麼跑得快</h3>
-        <p>高速入彎時邊轉向邊拉手煞車，就會開始甩尾。角度越大、撐得越久，分數倍率越高。</p>
-        <p>甩尾、貼近超車、撿路上的珍奶，都會把杯子裝滿。按下氮氣就一口氣喝掉。</p>
-        <p>手把可以直接插上：右扳機油門，左扳機煞車，A 手煞車，X 氮氣，Y 視角，Start 暫停。</p>
-        <p class="finger">手機橫著拿，視野比較寬。</p>
+        <h3 data-i18n="help.easy"></h3>
+        <p data-i18n="help.easyText"></p>
+        <h3 data-i18n="help.medals"></h3>
+        <p data-i18n="help.tiers"></p>
+        <p data-i18n="help.unlock"></p>
+        <h3 data-i18n="help.speed"></h3>
+        <p data-i18n="help.combo"></p>
+        <p data-i18n="help.tea"></p>
+        <p data-i18n="help.pad"></p>
+        <p class="finger" data-i18n="help.phone"></p>
       </div>
     </div>
-    <button class="yellow close">知道了</button>
+    <button class="yellow close" data-i18n="help.ok"></button>
   </dialog>
 
   <dialog id="dlgCred" class="board blue" aria-labelledby="cH">
-    <h2 id="cH">製作資訊</h2>
-    <p>跑車車體改作自 Eric Chadwick 製作的 <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener">Car Concept</a>（© 2024 Darmstadt Graphics Group GmbH，Khronos glTF Sample Assets），依 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 授權使用，已簡化網格、移除標誌與貼圖並重新塗裝。<a href="https://sketchfab.com/3d-models/free-concept-car-004-public-domain-cc0-4cba124633eb494eadc3bb0c4660ad7e" target="_blank" rel="noopener">原始模型</a>由 Unity Fan 以公眾領域釋出。</p>
-    <p>3D 繪圖使用 <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>（<a href="vendor/THREE-LICENSE.txt" target="_blank" rel="noopener">MIT 授權</a>）。字型為 Overpass、Barlow Condensed、思源黑體、思源宋體、霞鶩文楷與 WDXL Lubrifont，皆為開放授權，由 Google Fonts 提供。</p>
-    <p>場景、塗裝、音效與配樂都由程式即時產生。招牌店名與選手皆為虛構，賽道以真實地點為靈感，並非實際路線。上路請遵守交通規則。</p>
-    <button class="yellow close">關閉</button>
+    <h2 id="cH" data-i18n="menu.credits"></h2>
+    <p id="creditmodel"><a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener" data-i18n="credits.model.model"></a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" data-i18n="credits.model.license"></a><a href="https://sketchfab.com/3d-models/free-concept-car-004-public-domain-cc0-4cba124633eb494eadc3bb0c4660ad7e" target="_blank" rel="noopener" data-i18n="credits.model.original"></a></p>
+    <p id="creditgraphics"><a href="https://threejs.org" target="_blank" rel="noopener" data-i18n="credits.graphics.engine"></a><a href="vendor/THREE-LICENSE.txt" target="_blank" rel="noopener" data-i18n="credits.graphics.license"></a></p>
+    <p data-i18n="credits.about"></p>
+    <button class="yellow close" data-i18n="credits.close"></button>
   </dialog>
 </div>
 
+<script>
+MGI18N.apply();
+// Keep links and styled numbers as nodes so translations can reorder them.
+function slots(parent, template, names) {
+  const nodes = Object.fromEntries(names.map((name, i) => [name, parent.children[i]]));
+  // A styled slot splits a sentence into separate DOM text nodes.
+  if (MGI18N.lang === 'qps') template = template.replace(/(\{\w+\})/g, '］$1［').replaceAll('［］', '');
+  parent.replaceChildren(...template.split(/(\{\w+\})/).map(part => part.startsWith('{') ? nodes[part.slice(1, -1)] ?? part : part));
+}
+document.querySelector('.exit b').textContent = MGI18N.t('title.number');
+slots(document.querySelector('.exit'), MGI18N.t('title.exit'), ['number']);
+slots(document.getElementById('creditmodel'), MGI18N.t('credits.model'), ['model', 'license', 'original']);
+slots(document.getElementById('creditgraphics'), MGI18N.t('credits.graphics'), ['engine', 'license']);
+</script>
 <link id="gf" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,600;1,700&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@900&family=Overpass:wght@600;700;900&family=WDXL+Lubrifont+TC&display=swap">
 <script type="module">
 // Download the two big files first so the bar shows real bytes, then start the game.
-const $ = i => document.getElementById(i), show = (p, t) => { $('bootLine').style.setProperty('--p', p); $('bootLine').ariaValueNow = Math.round(p * 100); $('bootPct').textContent = Math.round(p * 100) + '%'; if (t) $('bootText').textContent = t; };
+const $ = i => document.getElementById(i), show = (p, t) => { $('bootLine').style.setProperty('--p', p); $('bootLine').ariaValueNow = Math.round(p * 100); $('bootPct').textContent = MGI18N.t('boot.percent', { value: Math.round(p * 100) }); if (t) $('bootText').textContent = t; };
 const big = [['vendor/three.module.min.js', 691648], ['js/carmesh.js', 1015624]], total = big.reduce((a, b) => a + b[1], 0); let got = 0;
-await Promise.all(big.map(async ([u]) => { try { const r = (await fetch(u)).body.getReader(); for (; ;) { const { done, value } = await r.read(); if (done) break; got += value.length; show(Math.min(1, got / total) * .5, `下載遊戲檔案 ${(got / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB`); } } catch { } }));
-show(.5, '發動引擎');
-try { await import('./js/main.js'); } catch (e) { console.error(e); $('boot').classList.add('on'); $('bootText').textContent = '載入失敗，請重新整理頁面再試一次'; }
+await Promise.all(big.map(async ([u]) => { try { const r = (await fetch(u)).body.getReader(); for (; ;) { const { done, value } = await r.read(); if (done) break; got += value.length; show(Math.min(1, got / total) * .5, MGI18N.t('boot.download', { received: (got / 1e6).toFixed(1), total: (total / 1e6).toFixed(1) })); } } catch { } }));
+show(.5, MGI18N.t('boot.engine'));
+try { await import('./js/main.js'); } catch (e) { console.error(e); $('boot').classList.add('on'); $('bootText').textContent = MGI18N.t('boot.failed'); }
 </script>
 </body>
 </html>

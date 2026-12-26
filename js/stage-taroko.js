@@ -1,5 +1,6 @@
+const { t: tr } = MGI18N;
 // Qingshui Cliff: provincial highway 9 above the Pacific, then the marble gorge of Taroko and back.
-import { THREE, U, Geo, propMaterial, RNG, clamp, lerp, mod, sstep, damp, noise2, fbm2, ridge2, noiseTexture, glowTexture, FOG_FN, cv, canvasTex, TC, KAI, LAT } from './core.js';
+import { labelWidth, THREE, U, Geo, propMaterial, RNG, clamp, lerp, mod, sstep, damp, noise2, fbm2, ridge2, noiseTexture, glowTexture, FOG_FN, cv, canvasTex, TC, KAI, LAT } from './core.js';
 import { Batch, plant, buildTerrain, buildSea, ridges, signAtlas, signMaterial, instances } from './world.js';
 import * as P from './props.js';
 import { groundArray } from './textures.js';
@@ -16,13 +17,13 @@ const FOGC = '#b9d2e2';
 let _bd; function boards() {
   if (_bd) return _bd; const S = 1024, c = cv(S, S), x = c.getContext('2d'), B = {}; x.textAlign = 'center'; x.textBaseline = 'middle';
   const bd = (k, px, py, w, h, f) => { x.save(); x.beginPath(); x.rect(px, py, w, h); x.clip(); x.translate(px, py); f(w, h); x.restore(); B[k] = [px / S, 1 - (py + h) / S, (px + w) / S, 1 - py / S]; };
-  const road = (k, px, py, bg, a, b, shield) => bd(k, px, py, 512, 224, (w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.strokeStyle = '#fff'; x.lineWidth = 7; x.beginPath(); x.roundRect(10, 10, w - 20, h - 20, 18); x.stroke(); x.fillStyle = '#fff'; const X = shield ? w / 2 + 50 : w / 2; x.font = `900 ${shield ? 74 : 84}px ${TC}`; x.fillText(a, X, 88); x.font = `700 40px ${LAT}`; x.fillText(b, X, 166); if (shield) { x.save(); x.translate(76, 112); x.fillStyle = '#1b4fa8'; x.beginPath(); x.moveTo(-46, -44); x.quadraticCurveTo(0, -60, 46, -44); x.quadraticCurveTo(54, 14, 0, 54); x.quadraticCurveTo(-54, 14, -46, -44); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 5; x.stroke(); x.fillStyle = '#fff'; x.font = `900 54px ${LAT}`; x.fillText('9', 0, 4); x.restore(); } });
-  road('gorge', 0, 0, '#00643c', '太魯閣 →', 'Taroko Gorge'); road('cliff', 512, 0, '#00643c', '清水斷崖', 'Qingshui Cliff', 1); road('shrine', 0, 224, '#6b3a1c', '長春祠 ↖', 'Eternal Spring Shrine'); road('bridge', 512, 224, '#6b3a1c', '紅橋 200 公尺', 'Arch Bridge ahead');
-  const plaque = (k, px, py, t) => bd(k, px, py, 512, 112, (w, h) => { x.fillStyle = '#cfccc2'; x.fillRect(0, 0, w, h); x.strokeStyle = '#8f8b80'; x.lineWidth = 6; x.strokeRect(6, 6, w - 12, h - 12); x.fillStyle = '#9c1f18'; x.font = `700 78px ${KAI}`; x.fillText(t, w / 2, h / 2 + 3); }); plaque('t0', 0, 448, '大清水隧道'); plaque('t1', 512, 448, '九曲隧道');
-  bd('ban', 0, 560, 1024, 128, (w, h) => { const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#0a6fae'); g.addColorStop(1, '#12b0a6'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = `900 82px ${TC}`; x.fillText('福爾摩沙大獎賽  清水斷崖', w / 2, h / 2 + 4); });
+  const road = (k, px, py, bg, a, b, shield) => bd(k, px, py, 512, 224, (w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.strokeStyle = '#fff'; x.lineWidth = 7; x.beginPath(); x.roundRect(10, 10, w - 20, h - 20, 18); x.stroke(); x.fillStyle = '#fff'; const X = shield ? w / 2 + 50 : w / 2; x.font = `900 ${shield ? 74 : 84}px ${TC}`; x.fillText(a, X, 88, labelWidth(shield ? 382 : 478)); x.font = `700 40px ${LAT}`; x.fillText(b, X, 166, labelWidth(shield ? 382 : 478)); if (shield) { x.save(); x.translate(76, 112); x.fillStyle = '#1b4fa8'; x.beginPath(); x.moveTo(-46, -44); x.quadraticCurveTo(0, -60, 46, -44); x.quadraticCurveTo(54, 14, 0, 54); x.quadraticCurveTo(-54, 14, -46, -44); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 5; x.stroke(); x.fillStyle = '#fff'; x.font = `900 54px ${LAT}`; x.fillText(tr('taroko.nine'), 0, 4); x.restore(); } });
+  road('gorge', 0, 0, '#00643c', tr('taroko.gorge'), tr('taroko.gorgeEn')); road('cliff', 512, 0, '#00643c', tr('taroko.cliff'), tr('taroko.cliffEn'), 1); road('shrine', 0, 224, '#6b3a1c', tr('taroko.shrine'), tr('taroko.shrineEn')); road('bridge', 512, 224, '#6b3a1c', tr('taroko.bridge'), tr('taroko.bridgeEn'));
+  const plaque = (k, px, py, t) => bd(k, px, py, 512, 112, (w, h) => { x.fillStyle = '#cfccc2'; x.fillRect(0, 0, w, h); x.strokeStyle = '#8f8b80'; x.lineWidth = 6; x.strokeRect(6, 6, w - 12, h - 12); x.fillStyle = '#9c1f18'; x.font = `700 78px ${KAI}`; x.fillText(t, w / 2, h / 2 + 3, labelWidth(480)); }); plaque('t0', 0, 448, tr('taroko.tunnel')); plaque('t1', 512, 448, tr('taroko.bend'));
+  bd('ban', 0, 560, 1024, 128, (w, h) => { const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#0a6fae'); g.addColorStop(1, '#12b0a6'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = `900 82px ${TC}`; x.fillText(tr('taroko.banner'), w / 2, h / 2 + 4, labelWidth(1000)); });
   // woven diamonds after Truku textiles
   bd('weave', 0, 704, 1024, 128, (w, h) => { x.fillStyle = '#9c1c18'; x.fillRect(0, 0, w, h); for (let i = -1; i < 17; i++) { const X = i * 64 + 32; for (const [k, col] of [[1, '#f1ece0'], [.74, '#1b1b1c'], [.5, '#c4281c'], [.24, '#f1ece0']]) { x.fillStyle = col; x.beginPath(); x.moveTo(X, 64 - 54 * k); x.lineTo(X + 30 * k, 64); x.lineTo(X, 64 + 54 * k); x.lineTo(X - 30 * k, 64); x.fill(); } } x.fillStyle = '#f1ece0'; x.fillRect(0, 2, w, 5); x.fillRect(0, h - 7, w, 5); });
-  for (const [i, t, bg] of [[0, '清水斷崖', '#0a6fae'], [1, '台灣衝', '#c4281c'], [2, '福爾摩沙', '#0c8a6a']]) bd('fl' + i, 64 + i * 80, 840, 72, 184, (w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; const q = [...t], s = Math.min(42, (h - 14) / q.length); x.font = `900 ${s}px ${TC}`; q.forEach((ch, k) => x.fillText(ch, w / 2, 10 + (h - 20) * (k + .5) / q.length)); });
+  for (const [i, t, bg] of [[0, tr('taroko.flag'), '#0a6fae'], [1, tr('taroko.cheer'), '#c4281c'], [2, tr('taroko.formosa'), '#0c8a6a']]) bd('fl' + i, 64 + i * 80, 840, 72, 184, (w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; const q = [...t], s = Math.min(42, (h - 14) / q.length); x.font = `900 ${s}px ${TC}`; q.forEach((ch, k) => x.fillText(ch, w / 2, 10 + (h - 20) * (k + .5) / q.length)); });
   const tex = canvasTex(c, true, false, 16); return _bd = { tex, B };
 }
 
@@ -56,8 +57,8 @@ function cliffMaterial() {
 
 let _tube, _mist; // built once, reused when the stage is loaded again
 export default {
-  id: 'taroko', name: '清水斷崖', en: 'Qingshui Cliff', route: '台9線', shield: 't9', laps: 2,
-  desc: '左邊是六十公尺下的太平洋，右邊是大理石山壁。穿過隧道、紅橋與峽谷，再衝回海邊。',
+  id: 'taroko', name: tr('taroko.name'), en: tr('taroko.en'), route: tr('taroko.route'), shield: 't9', laps: 2,
+  desc: tr('taroko.desc'),
   track: { points: PTS, hw: 6.8, widths: [[.30, .54, 6.2], [.61, .77, 6.2]], tunnels: TUN, bank: 3, lanes: 2, lampK: 0, asphalt: 2.2 },
   sky: { sun: new THREE.Vector3(.616, .559, .555), sunCol: '#ffe0b0', zenith: '#1457a8', mid: '#4f95d2', horizon: '#c4dfe9', ground: '#73817f', cloudLit: '#fffaf0', cloudShade: '#a9bbcf', cloudAmb: '#d6e2ee', cover: .54, dens: 3.4, base: 900, thick: 1200, cirrus: .35, disc: 90, sunGlow: .55, seed: 2.3, k: 1.0 },
   light: { sun: '#ffe0b8', sunK: 4.6, shadow: true, hemiSky: '#e8e7e2', hemiGround: '#b3a894', hemiK: 2.3, env: .78 },
@@ -66,7 +67,7 @@ export default {
   weather: 'clear', ambience: 'sea',
   async build(ctx) {
     const { scene, trk, q, glows, props, decals, tick } = ctx; const N = trk.n, L = trk.length, dens = [.35, .65, 1][q]; const r = RNG(2024);
-    await tick('開鑿山壁'); await Promise.race([Promise.allSettled([['900 40px "Noto Sans TC"', '紅橋公尺福爾摩沙大獎賽清水斷崖台灣衝太魯閣長春祠'], ['700 40px "LXGW WenKai TC"', '大清水隧道九曲']].map(a => document.fonts.load(...a))), new Promise(z => setTimeout(z, 5000))]);
+    await tick(tr('taroko.rock')); await Promise.race([Promise.allSettled([['900 40px "Noto Sans TC"', '紅橋公尺福爾摩沙大獎賽清水斷崖台灣衝太魯閣長春祠'], ['700 40px "LXGW WenKai TC"', '大清水隧道九曲']].map(a => document.fonts.load(...a))), new Promise(z => setTimeout(z, 5000))]);
     const flag = new Uint8Array(N); // 1 tunnel 2 gallery 4 bridge 8 coast
     for (let i = 0; i < N; i++) { const f = i / N; flag[i] = (inR(f, TUN[0]) || inR(f, TUN[1]) ? 1 : 0) | (inR(f, GAL) ? 2 : 0) | (inR(f, BRIDGE) ? 4 : 0) | (inR(f, COAST) ? 8 : 0); }
 
@@ -113,9 +114,9 @@ export default {
     // Keep the wider cut inside the tunnel flag so the approach banks stay intact.
     const tubeCut = (x, z, lo, hi) => { const nr = trk.near(x, z, 30); if (!nr) return false; const hw = trk.hw[nr.i]; if (!(flag[nr.i] & 1) && !(flag[(nr.i + 4) % N] & 1) && !(flag[(nr.i - 4 + N) % N] & 1)) return false; if (Math.abs(nr.lat) > hw + (flag[nr.i] & 1 ? 3.8 : 2.6) || nr.d > hw + 6) return false; const y = trk.y[nr.i]; return hi > y + .05 && lo < y + 9.5; };
     const tm = cliffMaterial();
-    await tick('堆起中央山脈'); const T = buildTerrain(scene, trk, hf, tm, { x0: -480, x1: 480, z0: -880, z1: 880, chunk: 160, fine: 4, coarse: 16, nearR: 105, skipTri: tubeCut });
+    await tick(tr('taroko.mountains')); const T = buildTerrain(scene, trk, hf, tm, { x0: -480, x1: 480, z0: -880, z1: 880, chunk: 160, fine: 4, coarse: 16, nearR: 105, skipTri: tubeCut });
     buildTerrain(scene, trk, hf, tm, { x0: -480, x1: 800, z0: 880, z1: 2800, chunk: 640, coarse: 20, nearR: 1 }); buildTerrain(scene, trk, hf, tm, { x0: -480, x1: 800, z0: -2800, z1: -880, chunk: 640, coarse: 20, nearR: 1 });
-    const hAt = T.h; await tick('注入太平洋');
+    const hAt = T.h; await tick(tr('taroko.sea'));
     buildSea(scene, (x, z) => nat(x, z).h, { x0: 250, x1: 1150, z0: -2300, z1: 2300, step: q ? 25 : 40, shallow: '#1fb3a8', deep: '#07406f', dd: 30, rough: .14, env: 1 });
     ridges(scene, [{ r: 760, h: 460, base: 170, a0: Math.PI * .62, a1: Math.PI * 1.38, f: 7, seed: 7, color: '#2c4426' }, { r: 1250, h: 620, base: 250, a0: Math.PI * .60, a1: Math.PI * 1.40, f: 5, seed: 4, color: '#31492f' }, { r: 2300, h: 1150, base: 380, a0: Math.PI * .53, a1: Math.PI * 1.47, f: 4.2, seed: 11, color: '#40596a' }, { r: 4200, h: 2100, base: 500, a0: Math.PI * .52, a1: Math.PI * 1.48, f: 3.4, seed: 23, color: '#5b7a92' }]);
 
@@ -128,7 +129,7 @@ export default {
       fragmentShader: `varying vec2 v;varying vec3 w;uniform sampler2D uN;uniform vec3 fc;${FOG_FN}void main(){float t=uSunT.w;float a=texture2D(uN,vec2(v.x*.55,v.y*.10+t*.16)).g,b=texture2D(uN,vec2(v.x*1.9+.3,v.y*.2+t*.27)).g,c=texture2D(uN,vec2(v.x*5.,v.y*.5+t*.6)).r;float s=smoothstep(.30,.62,a*.55+b*.45+c*.12);float ed=smoothstep(0.,.22,v.x)*smoothstep(1.,.78,v.x);float al=ed*(.42+.58*s)*smoothstep(0.,.03,1.-fract(v.y*.0001));vec3 col=mix(vec3(.50,.60,.64),vec3(1.05),s);vec3 rd=w-cameraPosition;float d=length(rd);rd/=d;float f=fogAmount(rd,d);gl_FragColor=vec4(mix(col,fogTint(fc,rd),f),al);}` });
     const fall = (x, z, yT, yB, dx, dz, w0, w1, hug = false) => { const g = new THREE.BufferGeometry(), Pn = [], Uv = [], I = []; const n = 12, H = yT - yB; let run = 0; for (let i = 0; i <= n; i++) { const t = i / n; let o = Math.sqrt(t) * H * .16 + .6; if (hug) { o = Math.max(o, run); while (o < 45 && hAt(x + dx * o, z + dz * o) > yT - H * t - .5) o += .5; run = o; } /* stay in front of the rock all the way down */ const w = lerp(w0, w1, Math.pow(t, .8)); for (const k of [0, .5, 1]) { const e = (k - .5) * w, bow = (k === .5 ? .7 : 0); Pn.push(x + dx * (o + bow) - dz * e, yT - H * t, z + dz * (o + bow) + dx * e); Uv.push(k, -H * t + 500); } if (i) for (let k = 0; k < 2; k++) { const a = (i - 1) * 3 + k; I.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); } } g.setAttribute('position', new THREE.Float32BufferAttribute(Pn, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(Uv, 2)); g.setIndex(I); const m = new THREE.Mesh(g, fallMat); m.renderOrder = 3; m.layers.enable(2); scene.add(m); };
 
-    await tick('架起紅橋與隧道');
+    await tick(tr('taroko.construction'));
     const pm = propMaterial(), F = new Batch(200), S = new Batch(400), BS = new Batch(4000); const uv = P.facadeAtlas().uv, bd = boards(); const A = signAtlas().B;
     const quadUp = (g, a, b, c, d) => g.quad(a, b, c, d);
     // shoulders: gravel strip and gutter
@@ -202,7 +203,7 @@ export default {
     // other falls: gorge walls and the headwall where the river begins
     { const e = rp[rp.length - 1], g = rp[rp.length - 5], l = Math.hypot(g.x - e.x, g.z - e.z), dx = (g.x - e.x) / l, dz = (g.z - e.z) / l; for (const [o, w, h] of [[0, 7, 58], [11, 3, 44]]) fall(e.x - dx * (14 - 0) - dz * o, e.z - dz * 14 + dx * o, e.y + h, e.y - .5, dx, dz, w, w * 1.7); for (const f0 of [.372, .53, .632]) { const sd = f0 > .59 ? 1 : -1; const a = trk.at(f0 * L, sd * 64), dx2 = (trk.x[a.i] - a.x), dz2 = (trk.z[a.i] - a.z), l2 = Math.hypot(dx2, dz2); const rv = nearRiver(a.x + dx2 / l2 * 14, a.z + dz2 / l2 * 14); if (!rv) continue; const u = { x: a.x + dx2 / l2 * 4, z: a.z + dz2 / l2 * 4 }; fall(u.x, u.z, Math.min(hAt(u.x, u.z) + 3, rv.y + 62), rv.y - .5, dx2 / l2, dz2 / l2, 2.2, 5, true); } }
 
-    await tick('種下整座山林');
+    await tick(tr('taroko.forest'));
     // ---- roadside: barriers, chevrons, signs, decals, start gate
     P.barriers(props, trk, (i, sd) => { const f = i / N, fl = flag[i] | flag[(i + 2) % N]; if (fl & 1) return null; if (fl & 4) return 'red'; if (fl & 2) return sd < 0 ? 'parapet' : null; for (const [a, b] of TUN) if (f > a - .0045 && f < b + .0045) return 'block'; if (Math.abs(f - ARCH) < .004) return 'block'; const inland = (fl & 8) ? sd > 0 : (f < .565 ? sd > 0 : f < .68 ? sd < 0 : false); const seen = view[i] > .5 && rivLat[i] * sd > 0; if (Math.abs(trk.k[i]) > 1 / (seen ? 95 : 130)) return 'block'; if (seen) return 'rail'; return inland ? ((i >> 6) % 2 ? 'beam' : 'block') : 'parapet'; });
     P.chevrons(props, S, trk); const board = (g, u, k = .1) => { g.col = [1, 1, 1]; g.mat = [0, 0, k]; };

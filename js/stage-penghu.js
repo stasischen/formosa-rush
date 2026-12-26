@@ -1,3 +1,4 @@
+const { t: tr } = MGI18N;
 // County Road 203 – distances along the road are in metres.
 import { THREE, Geo, propMaterial, RNG, cv, canvasTex, SER } from './core.js';
 import { buildSea, Batch, signMaterial } from './world.js';
@@ -27,7 +28,8 @@ function gateway(ctx,s) {
     const c=cv(1024,160),x=c.getContext('2d');
     x.fillStyle='#fff9e5';x.fillRect(0,0,1024,160);x.fillStyle='#b72316';
     x.font='900 132px '+SER;x.textAlign='center';
-    [...'澎湖跨海大橋'].forEach((t,i)=>x.fillText(t,92+i*168,129));
+    const letters=[...tr('penghu.bridge')], step=Math.min(168,1008/letters.length);
+    letters.forEach((t,i)=>x.fillText(t,8+(i+.5)*step,129,step));
     plaque=new THREE.MeshBasicMaterial({map:canvasTex(c,true,false,8)});
   }
   const m=new THREE.Mesh(new THREE.PlaneGeometry(10.6,1.66),plaque);
@@ -170,9 +172,12 @@ function village({props,trk,scene},stonework){
   const walls=new Finish('lime'),roofs=new Finish('tile'),couplets=new Batch(400);
   const c=cv(128,512),ink=c.getContext('2d');
   ink.fillStyle='#ce200e';ink.fillRect(0,0,128,512);
-  ink.fillStyle='#ffdd79';ink.font='bold 56px '+SER;ink.textAlign='center';
-  ['一帆風順年年好','萬事如意步步高'].forEach((line,k)=>
-    [...line].forEach((ch,j)=>ink.fillText(ch,k*64+32,58+j*72)));
+  ink.fillStyle='#ffdd79';ink.textAlign='center';
+  [tr('penghu.coupletLeft'),tr('penghu.coupletRight')].forEach((line,k)=>{
+    const letters=[...line],step=Math.min(72,504/letters.length);
+    ink.font='bold '+Math.min(56,step*.8)+'px '+SER;
+    letters.forEach((ch,j)=>ink.fillText(ch,k*64+32,step*(j+58/72)));
+  });
 
   const r=RNG(203);
   for(const side of [-1,1]){
@@ -302,8 +307,8 @@ function bridge({trk,props},stonework){
   }
 }
 export default {
-  id:'penghu', name:'澎湖', en:'Penghu', route:'縣道 203', shield:'c203', laps:2,
-  desc:'穿過澎湖跨海大橋白拱，留意側風。收油切入漁村連彎，再沿沙岸甩尾。',
+  id:'penghu', name:tr('penghu.name'), en:tr('penghu.en'), route:tr('penghu.route'), shield:'c203', laps:2,
+  desc:tr('penghu.desc'),
   track:{fillet:route, hw:8.5, widths:[[.35,.615,5.9],[.62,.958,7]], lanes:4, easyMargin:1.25, fourLaneEnd:1430, gusts, sand:[[2640,2740],[2920,3030],[3260,3350],[3460,3540],[3830,3935]], lampK:0, lampGap:40, bank:0, asphalt:1.6},
   sky:{sun:new THREE.Vector3(.48,.58,-.85),sunCol:'#ffde94',zenith:'#0358b4',mid:'#279ee6',horizon:'#ffe8bd',ground:'#82959a',
     cloudLit:'#fff6de',cloudShade:'#98badb',cloudAmb:'#deecff',cover:.43,dens:3.7,base:920,thick:1240,cirrus:.22,disc:75,sunGlow:.47,seed:5.8},
@@ -313,7 +318,7 @@ export default {
   weather:'clear',ambience:'sea',headlights:0,traffic:[],
   async build(ctx){
     const {scene,trk,props,tick}=ctx,pm=propMaterial(),signs=new Batch(480);
-    await tick('架設跨海大橋');
+    await tick(tr('penghu.build'));
     buildSea(scene,(x,z)=>-10-4*Math.sin(x*.016+z*.03),{x0:-2400,x1:2400,z0:-2000,z1:2000,y:-4,step:50,shallow:'#00cdbf',deep:'#02549c',dd:14,env:.48});
     const stonework=new Finish('stone');
     bridge(ctx,stonework);windsocks(ctx);gateway(ctx,53);gateway(ctx,1390);

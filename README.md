@@ -113,3 +113,7 @@ npm run test:assist  # 比較各級駕駛輔助的撞牆次數與名次
 - [three.js](https://threejs.org) r170，MIT 授權，全文在 `vendor/THREE-LICENSE.txt`。
 - 字型 Overpass、Barlow Condensed、思源黑體、思源宋體、霞鶩文楷、WDXL Lubrifont，皆為開放授權，由 Google Fonts 提供。
 - 場景、塗裝、音效與配樂都由程式產生。招牌店名與選手皆為虛構，賽道以真實地點為靈感，並非實際路線。
+
+### 遊戲文字
+
+玩家看得到的文字（含招牌、車牌、儀表）放在 `lang/zh-Hant.js`，整句用具名參數。獨立開發的 `i18n.js` 必須與 mini-games 根目錄逐位元相同。用 `npm test` 跑四條賽道，開 `/?lang=qps` 查漏字。提交來源後，在 mini-games 根目錄執行 `tools/sync-formosa-rush.sh <來源資料夾>` 和 `node tools/i18n-check.mjs formosa-rush`，比對直橫畫面。

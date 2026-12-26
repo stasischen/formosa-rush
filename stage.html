@@ -1,5 +1,7 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;900&family=Noto+Serif+TC:wght@900&family=WDXL+Lubrifont+TC&family=LXGW+WenKai+TC:wght@700&family=Overpass:wght@700;900&display=swap"><style>body{margin:0;background:#000;overflow:hidden}</style>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body><script type="module">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body><script src="i18n.js"></script>
+<script src="lang/zh-Hant.js"></script>
+<script type="module">
 // dev viewer: stage.html?stage=taipei&s=0.1&lat=0&h=2.2&back=7&q=1  or &pos=x,y,z&look=x,y,z  or &top=900 ; several views: &views=s:0.1|s:0.3|top:900
 import {THREE,U} from './js/core.js';import {Post} from './js/post.js';import {loadStage} from './js/stage.js';import {CARS,CarModel} from './js/cars.js';import {loadFonts} from './js/fonts.js';
 const P=new URLSearchParams(location.search);const q=+(P.get('q')??1);await loadFonts();

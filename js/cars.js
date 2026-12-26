@@ -1,3 +1,4 @@
+const { t: tr } = MGI18N;
 // Vehicles: the GT body (two detail levels), the little blue truck, and Taiwanese traffic.
 import { THREE, Geo, propMaterial, clamp, lerp, damp, RNG, NOISE_GLSL, cv, canvasTex, TC, LUB, LAT } from './core.js';
 import { META, DATA } from './carmesh.js';
@@ -7,12 +8,12 @@ import { liveryTexture, plateTexture, LIVERY } from './livery.js';
 import { BODIES } from './car-body.js';
 
 export const CARS = [
-  { id: 'leopard', name: '雲豹 GT', en: 'Clouded Leopard', body: 'gt', livery: 'leopard', plate: 'TWN-0007', top: 286, acc: 1.0, grip: 1.0, drift: 1.0, nitro: 1.0, stat: [8, 8, 8, 7], desc: '台灣特有的雲豹斑紋。各項均衡，第一次上路選它。' },
-  { id: 'magpie', name: '藍鵲 RS', en: 'Blue Magpie', body: 'gt', livery: 'magpie', plate: 'SKY-0009', top: 302, acc: 0.95, grip: 0.96, drift: 0.95, nitro: 1.0, stat: [10, 7, 7, 6], desc: '長尾山娘配色。極速最高，適合清水斷崖的長直線。' },
-  { id: 'bear', name: '黑熊 V8', en: 'Black Bear', body: 'gt', livery: 'bear', plate: 'BER-0888', top: 280, acc: 1.1, grip: 0.95, drift: 1.06, nitro: 1.05, stat: [7, 10, 6, 8], desc: '引擎蓋上的白色 V 字就是牠的胸口。出彎加速最猛。' },
-  { id: 'taxi', name: '小黃 TAXI', en: 'City Cab', body: 'sedan', livery: 'taxi', plate: 'TAX-0055', top: 274, acc: 1.05, grip: 1.1, drift: 0.9, nitro: 0.95, stat: [6, 9, 10, 5], desc: '運將開了三十年的抓地力。過彎最穩，跳表照跳。' },
-  { id: 'floral', name: '花布 甩尾號', en: 'Floral Drift', body: 'hatch', livery: 'floral', plate: 'HUA-0088', top: 278, acc: 1.02, grip: 0.94, drift: 1.2, nitro: 1.2, stat: [7, 8, 5, 10], desc: '阿嬤棉被的大紅花布。甩尾好維持，集氣最快。' },
-  { id: 'truck', name: '藍色小發財', en: 'Little Blue Truck', body: 'truck', livery: null, plate: 'FA-8888', top: 262, acc: 1.12, grip: 1.02, drift: 1.08, nitro: 1.3, stat: [5, 10, 7, 9], desc: '載高麗菜也能跑第一。極速較低，氮氣又大又持久。' },
+  { id: 'leopard', name: tr('car.leopard.name'), en: tr('car.leopard.en'), body: 'gt', livery: 'leopard', plate: tr('car.leopard.plate'), top: 286, acc: 1.0, grip: 1.0, drift: 1.0, nitro: 1.0, stat: [8, 8, 8, 7], desc: tr('car.leopard.desc') },
+  { id: 'magpie', name: tr('car.magpie.name'), en: tr('car.magpie.en'), body: 'gt', livery: 'magpie', plate: tr('car.magpie.plate'), top: 302, acc: 0.95, grip: 0.96, drift: 0.95, nitro: 1.0, stat: [10, 7, 7, 6], desc: tr('car.magpie.desc') },
+  { id: 'bear', name: tr('car.bear.name'), en: tr('car.bear.en'), body: 'gt', livery: 'bear', plate: tr('car.bear.plate'), top: 280, acc: 1.1, grip: 0.95, drift: 1.06, nitro: 1.05, stat: [7, 10, 6, 8], desc: tr('car.bear.desc') },
+  { id: 'taxi', name: tr('car.taxi.name'), en: tr('car.taxi.en'), body: 'sedan', livery: 'taxi', plate: tr('car.taxi.plate'), top: 274, acc: 1.05, grip: 1.1, drift: 0.9, nitro: 0.95, stat: [6, 9, 10, 5], desc: tr('car.taxi.desc') },
+  { id: 'floral', name: tr('car.floral.name'), en: tr('car.floral.en'), body: 'hatch', livery: 'floral', plate: tr('car.floral.plate'), top: 278, acc: 1.02, grip: 0.94, drift: 1.2, nitro: 1.2, stat: [7, 8, 5, 10], desc: tr('car.floral.desc') },
+  { id: 'truck', name: tr('car.truck.name'), en: tr('car.truck.en'), body: 'truck', livery: null, plate: tr('car.truck.plate'), top: 262, acc: 1.12, grip: 1.02, drift: 1.08, nitro: 1.3, stat: [5, 10, 7, 9], desc: tr('car.truck.desc') },
 ];
 export const TINTS = { leopard: '#d9a441', magpie: '#2a63ff', bear: '#e9e4d6', taxi: '#ffc21a', floral: '#ff4d6d', truck: '#3f7fe0' };
 
@@ -124,7 +125,7 @@ export class CarModel {
       const [pr, pf] = B.plate; const out = (y, f) => [-.08, 0, .08].map(d => A.L.end(.12, y + d, f)[2]).reduce((a, b) => f ? Math.max(a, b) : Math.min(a, b)); this.addPlate(def.plate, pr, out(pr, false) - .008); const f = this.plate.clone(); f.rotation.y = Math.PI; f.position.set(0, pf, out(pf, true) + .012); this.body.add(f);
     } else {
       const T = G('truck', () => truckGeo()); add(T.body, propM()); add(T.glass, glassM(), false).renderOrder = 2; add(T.brake, this.brakeMat, false); this.wr = .31; for (const [x, z, st] of [[.7, 1.42, 1], [-.7, 1.42, 1], [.7, -1.25, 0], [-.7, -1.25, 0]]) this.addWheel(T.wheel, x, .31, z, st);
-      const mt = G('tsignm', () => { const c = cv(1024, 128), k = c.getContext('2d'); k.fillStyle = '#fff'; k.font = `400 92px ${LUB}`; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText('高麗菜 一顆五十', 512, 68); return new THREE.MeshStandardMaterial({ map: canvasTex(c), transparent: true, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2 }); });
+      const mt = G('tsignm', () => { const c = cv(1024, 128), k = c.getContext('2d'); k.fillStyle = '#fff'; k.font = `400 92px ${LUB}`; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(tr('truck.cabbage'), 512, 68); return new THREE.MeshStandardMaterial({ map: canvasTex(c), transparent: true, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2 }); });
       for (const s of [1, -1]) { const q = new THREE.Mesh(G('tsign', () => new THREE.PlaneGeometry(2.3, .29)), mt); q.position.set(s * .884, .98, -.75); q.rotation.y = s * Math.PI / 2; body.add(q); }
       this.exh = [[.45, .36, -2.22], [.62, .36, -2.22]]; this.lights = [[.62, .9, 2.2], [-.62, .9, 2.2]]; this.tails = [[.68, .62, -2.2], [-.68, .62, -2.2]]; this.size = [1.8, 4.5]; this.addPlate(def.plate, .6, -2.165, 0);
     }

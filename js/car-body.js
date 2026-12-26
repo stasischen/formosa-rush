@@ -1,6 +1,7 @@
+const { t: tr } = MGI18N;
 // Procedural road cars. A body is two implicit shells (lower body and cabin) described by a few curves; panels, glass
 // and lamps are patches laid on those shells, so every highlight comes from the exact surface normal and not from the mesh.
-import { THREE, Geo, clamp, lerp, cv, canvasTex, TC, LUB, LAT } from './core.js';
+import { labelWidth, THREE, Geo, clamp, lerp, cv, canvasTex, TC, LUB, LAT } from './core.js';
 
 const curve = pts => { // natural cubic spline through [x, y], straight beyond the ends
   const n = pts.length, X = pts.map(p => p[0]), Y = pts.map(p => p[1]), m = new Array(n).fill(0), u = new Array(n).fill(0);
@@ -177,16 +178,16 @@ function taxiArt(size) {
     seam(() => { M(.86, .98); C(.90, .7, .87, .5); C(.85, .3, .8, .235); L(-.04, .235); C(-.09, .235, -.085, .3); L(-.09, 1.0); }); seam(() => { M(-.04, .235); L(-.74, .235); C(-.84, .25, -.875, .42); C(-.92, .62, -1.02, .7); C(-1.1, .78, -1.1, 1.0); });
     seam(() => { M(1.76, .545); C(1.86, .56, 1.9, .66); }); seam(() => { M(-1.69, .56); C(-1.8, .57, -1.85, .72); }); if (!right) seam(() => { x.roundRect(...P(-1.5, .79).map((q, i) => q - [32, 30][i]), 64, 58, 12); });
     // front door: fleet badge and name; rear door: owner-driver mark and plate number, as the rules ask
-    const fd = X(.39), rd = X(-.45); x.fillStyle = '#111'; x.beginPath(); x.arc(fd, V(.70), 40, 0, 7); x.fill(); T('福', fd, V(.70) + 2, 54, Y, LUB, 400); T('福爾摩沙車隊', fd, V(.555), 47, '#111', TC, 900, 3); T('TAXI 0055', fd, V(.435), 38, '#111', LAT, 900, 4);
-    x.strokeStyle = '#111'; x.lineWidth = 5; x.strokeRect(rd - 66, V(.685) - 36, 132, 72); T('個人', rd, V(.685) + 3, 54, '#111'); T('TAX-0055', rd, V(.535) + 2, 48, '#111', LAT, 900, 3); T('起跳 85', X(.06) + (X(.4) - X(.06)) * 1.0, V(.31), 34, '#c4122b'); T('珍奶超人', X(-.4), V(.33), 30, '#5a2e14');
+    const fd = X(.39), rd = X(-.45); x.fillStyle = '#111'; x.beginPath(); x.arc(fd, V(.70), 40, 0, 7); x.fill(); T(tr('taxi.luck'), fd, V(.70) + 2, 54, Y, LUB, 400); T(tr('taxi.team'), fd, V(.555), 47, '#111', TC, 900, 3); T(tr('taxi.cab'), fd, V(.435), 38, '#111', LAT, 900, 4);
+    x.strokeStyle = '#111'; x.lineWidth = 5; x.strokeRect(rd - 66, V(.685) - 36, 132, 72); T(tr('taxi.private'), rd, V(.685) + 3, 54, '#111'); T(tr('taxi.plate'), rd, V(.535) + 2, 48, '#111', LAT, 900, 3); T(tr('taxi.fare'), X(.06) + (X(.4) - X(.06)) * 1.0, V(.31), 34, '#c4122b'); T(tr('taxi.hero'), X(-.4), V(.33), 30, '#5a2e14');
     x.fillStyle = '#111'; x.fillRect(0, V(.262), 2048, 5); x.restore();
   }
   { const X = z => 1024 + z * PX, V = u => 1504 - u * PX; const g = (z, u) => [X(z), V(u)]; for (const s of [1, -1]) { seam(() => { x.moveTo(...g(.8, s * .71)); x.quadraticCurveTo(...g(1.5, s * .70), ...g(1.98, s * .56)); }); seam(() => { x.moveTo(...g(-1.5, s * .66)); x.lineTo(...g(-2.13, s * .64)); }); x.strokeStyle = 'rgba(90,50,0,.22)'; x.lineWidth = 9; x.beginPath(); x.moveTo(...g(.9, s * .36)); x.quadraticCurveTo(...g(1.5, s * .34), ...g(2.0, s * .25)); x.stroke(); }
-    x.save(); x.translate(X(1.36), V(0)); x.rotate(-Math.PI / 2); x.fillStyle = '#fff'; x.beginPath(); x.arc(0, 0, 92, 0, 7); x.fill(); x.lineWidth = 7; x.strokeStyle = '#111'; x.stroke(); T('55', 0, 9, 124, '#111', LAT); x.restore(); }
+    x.save(); x.translate(X(1.36), V(0)); x.rotate(-Math.PI / 2); x.fillStyle = '#fff'; x.beginPath(); x.arc(0, 0, 92, 0, 7); x.fill(); x.lineWidth = 7; x.strokeStyle = '#111'; x.stroke(); T(tr('taxi.number'), 0, 9, 124, '#111', LAT); x.restore(); }
   const t = canvasTex(c); t.flipY = false; return t;
 }
 // Lit things: roof lamp, the red 空車 board behind the windscreen, and the plate number on the rear glass.
-function taxiLit() { const c = cv(256, 256), x = c.getContext('2d'); x.fillStyle = '#fff3c4'; x.fillRect(0, 0, 256, 104); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#c4122b'; x.font = `900 78px ${LAT}`; x.fillText('TAXI', 128, 58); x.fillStyle = '#080303'; x.fillRect(0, 104, 256, 88); x.fillStyle = '#ff3a22'; x.font = `900 74px ${TC}`; x.fillText('空車', 128, 150); x.fillStyle = '#050607'; x.fillRect(0, 192, 256, 64); x.fillStyle = '#b9bcb8'; x.font = `700 46px ${LAT}`; x.fillText('TAX-0055', 128, 226); const t = canvasTex(c); return new THREE.MeshStandardMaterial({ map: t, emissive: '#fff', emissiveMap: t, emissiveIntensity: .9, roughness: .35 }); }
+function taxiLit() { const c = cv(256, 256), x = c.getContext('2d'); x.fillStyle = '#fff3c4'; x.fillRect(0, 0, 256, 104); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#c4122b'; x.font = `900 78px ${LAT}`; x.fillText(tr('taxi.roof'), 128, 58, labelWidth(246)); x.fillStyle = '#080303'; x.fillRect(0, 104, 256, 88); x.fillStyle = '#ff3a22'; x.font = `900 74px ${TC}`; x.fillText(tr('taxi.empty'), 128, 150, labelWidth(246)); x.fillStyle = '#050607'; x.fillRect(0, 192, 256, 64); x.fillStyle = '#b9bcb8'; x.font = `700 46px ${LAT}`; x.fillText(tr('taxi.plate'), 128, 226, labelWidth(246)); const t = canvasTex(c); return new THREE.MeshStandardMaterial({ map: t, emissive: '#fff', emissiveMap: t, emissiveIntensity: .9, roughness: .35 }); }
 function taxiLitGeo({ H, roof }) {
   const g = new Geo(), z = -.18, y = roof(0, z) + .02, A = [0, .62, 1, .98], W = [.02, .9, .04, .96]; const f = (w, h, d) => [[-w, h, d], [w, h, d]], b0 = f(.27, y, .085), b1 = f(.235, y + .135, .05); const q = (p, s) => [p[0], p[1], z + p[2] * s];
   g.quad(q(b0[0], 1), q(b0[1], 1), q(b1[1], 1), q(b1[0], 1), A).quad(q(b0[1], -1), q(b0[0], -1), q(b1[0], -1), q(b1[1], -1), A).quad(q(b1[0], 1), q(b1[1], 1), q(b1[1], -1), q(b1[0], -1), W).quad(q(b0[1], 1), q(b0[1], -1), q(b1[1], -1), q(b1[1], 1), W).quad(q(b0[0], -1), q(b0[0], 1), q(b1[0], 1), q(b1[0], -1), W);

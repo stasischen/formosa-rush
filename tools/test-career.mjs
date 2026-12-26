@@ -1,3 +1,4 @@
+import './test-language.mjs';
 // Rules for medals, unlocks and saved data: node tools/test-career.mjs
 import fs from 'fs'; const { Career, DRIFT_GOAL, GOALS } = await import('data:text/javascript;base64,' + fs.readFileSync(new URL('../js/career.js', import.meta.url)).toString('base64'));
 const mem = (init) => { const m = init === undefined ? {} : { career: JSON.stringify(init) }; return { get: (k, d) => k in m ? JSON.parse(m[k]) : d, set: (k, v) => { m[k] = JSON.stringify(v); }, m }; };

@@ -1,0 +1,132 @@
+[
+  {
+    "file": "index.html",
+    "text": "載入進度",
+    "reason": "保留 aria-label 繁中預設值，apply 依字表覆蓋"
+  },
+  {
+    "file": "index.html",
+    "text": "標題畫面",
+    "reason": "保留 aria-label 繁中預設值，apply 依字表覆蓋"
+  },
+  {
+    "file": "index.html",
+    "text": "主選單",
+    "reason": "保留 aria-label 繁中預設值，apply 依字表覆蓋"
+  },
+  {
+    "file": "index.html",
+    "text": "比賽模式",
+    "reason": "保留 aria-label 繁中預設值，apply 依字表覆蓋"
+  },
+  {
+    "file": "index.html",
+    "text": "對手強度",
+    "reason": "保留 aria-label 繁中預設值，apply 依字表覆蓋"
+  },
+  {
+    "file": "index.html",
+    "text": "賽道",
+    "reason": "保留 aria-label 繁中預設值，apply 依字表覆蓋"
+  },
+  {
+    "file": "index.html",
+    "text": "車輛性能",
+    "reason": "保留 aria-label 繁中預設值，apply 依字表覆蓋"
+  },
+  {
+    "file": "index.html",
+    "text": "上一台車",
+    "reason": "保留 aria-label 繁中預設值，apply 依字表覆蓋"
+  },
+  {
+    "file": "index.html",
+    "text": "下一台車",
+    "reason": "保留 aria-label 繁中預設值，apply 依字表覆蓋"
+  },
+  {
+    "file": "index.html",
+    "text": "賽況",
+    "reason": "保留 aria-label 繁中預設值，apply 依字表覆蓋"
+  },
+  {
+    "file": "index.html",
+    "text": "珍奶氮氣",
+    "reason": "保留 aria-label 繁中預設值，apply 依字表覆蓋"
+  },
+  {
+    "file": "index.html",
+    "text": "觸控操作",
+    "reason": "保留 aria-label 繁中預設值，apply 依字表覆蓋"
+  },
+  {
+    "file": "index.html",
+    "text": "暫停",
+    "reason": "保留 aria-label 繁中預設值，apply 依字表覆蓋"
+  },
+  {
+    "file": "index.html",
+    "text": "暫停",
+    "reason": "保留 aria-label 繁中預設值，apply 依字表覆蓋"
+  },
+  {
+    "file": "index.html",
+    "text": "比賽結果",
+    "reason": "保留 aria-label 繁中預設值，apply 依字表覆蓋"
+  },
+  {
+    "file": "js/stage-taipei.js",
+    "text": "信義觀光夜市台北大獎賽衝一波跨年煙火",
+    "reason": "字型預載探測"
+  },
+  {
+    "file": "js/stage-taipei.js",
+    "text": "信義站福爾摩沙大獎賽台北站珍奶運將加油",
+    "reason": "字型預載探測"
+  },
+  {
+    "file": "js/stage-taipei.js",
+    "text": "福德宮",
+    "reason": "字型預載探測"
+  },
+  {
+    "file": "js/stage-taroko.js",
+    "text": "紅橋公尺福爾摩沙大獎賽清水斷崖台灣衝太魯閣長春祠",
+    "reason": "字型預載探測"
+  },
+  {
+    "file": "js/stage-taroko.js",
+    "text": "大清水隧道九曲",
+    "reason": "字型預載探測"
+  },
+  {
+    "file": "js/fonts.js",
+    "text": "雲豹藍鵲台灣黑熊太魯閣高麗菜一顆五十阿嬤滷肉飯珍奶超人熱炒起跳福爾摩沙慢禁行機車待轉停九份老街夜市加速半糖少冰全油門東西橫貫公路北信義不斷崖清水暮色山城小心落石衝恭賀新禧國泰民安風調雨順長春祠茶樓芋圓個人車隊空",
+    "reason": "字型預載探測"
+  },
+  {
+    "file": "js/track.js",
+    "text": "慢",
+    "reason": "DEC 內部標記，繪圖另取字表"
+  },
+  {
+    "file": "js/track.js",
+    "text": "禁行機車",
+    "reason": "DEC 內部標記，繪圖另取字表"
+  },
+  {
+    "file": "js/track.js",
+    "text": "待轉",
+    "reason": "DEC 內部標記，繪圖另取字表"
+  },
+  {
+    "file": "js/track.js",
+    "text": "台9",
+    "reason": "DEC 內部標記，繪圖另取字表"
+  },
+  {
+    "file": "js/track.js",
+    "text": "停",
+    "reason": "DEC 內部標記，繪圖另取字表"
+  }
+]
