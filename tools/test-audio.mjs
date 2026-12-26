@@ -21,7 +21,7 @@ try {
       window.A = new Audio();
       A.music('taipei');
       document.onclick = () => A.unlock();
-      if (location.search) { A.unlock(); window.first = A.ctx; }
+      if (location.search === '?blocked') { A.unlock(); window.first = A.ctx; }
     </script>` }));
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -158,6 +158,104 @@ try {
     check(!A.errors, 'audio errors');
     A.dispose();
   });
+  const stress = async retry => {
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const check = (ok, message) => { if (!ok) throw Error(message); };
+    const speed = async (c, ms) => {
+      const t = performance.now(), start = c.currentTime;
+      await wait(ms);
+      return 1000 * (c.currentTime - start) / (performance.now() - t);
+    };
+    const sr = A.ctx.sampleRate;
+    const fill = a => { for (let i = 0; i < a.length; i++) a[i] = Math.random() * .01; };
+    const ir = A.ctx.createBuffer(2, sr * 2.5, sr);
+    for (let i = 0; i < 2; i++) fill(ir.getChannelData(i));
+    // Keep 1/4 of the work on the dry path and reapply both loads on every new context.
+    let count = 0, frames = 0, wet, add;
+    function attach() {
+      const c = A.ctx, noise = c.createBufferSource(), fixed = c.createGain();
+      noise.buffer = c.createBuffer(1, sr, sr); fill(noise.buffer.getChannelData(0));
+      noise.loop = true; noise.start();
+      wet = c.createGain(); wet.gain.value = fixed.gain.value = 1e-7;
+      wet.connect(A.hall); fixed.connect(A.master);
+      let n = 0;
+      add = target => {
+        while (n < target) {
+          const v = c.createConvolver(); v.buffer = ir;
+          noise.connect(v).connect(++n % 4 ? wet : fixed);
+        }
+      };
+      add(count);
+    }
+    const unlock = A.unlock.bind(A);
+    A.unlock = () => { unlock(); attach(); };
+    attach();
+    A.engineStart('gt');
+    const drive = setInterval(() => {
+      const nitro = ++frames % 2 === 0;
+      A.engine({ rpm: .75, speed: 55, throttle: 1, gear: 3, nitro });
+      A.rivals([{ dist: 9 }, { dist: 20 }, { dist: 30 }]);
+      if (nitro) A.sfx('nitro');
+    }, 16);
+    await wait(1200);
+    await A.ctx.suspend();
+    const blockedUntil = performance.now() + 900;
+    while (performance.now() < blockedUntil) { /* delayed main thread */ }
+    await A.ctx.resume();
+    const baseline = await speed(A.ctx, 1200);
+    check(baseline >= .95, 'calibration: busy before load');
+    check(!A.reduced && !A.rebuilds, 'false alarm after main-thread delay');
+    let slow, start;
+    for (count = retry ? 4 : 8; count <= 128; count = Math.ceil(count * (retry ? 1.4 : 2))) {
+      add(count);
+      start = performance.now();
+      await wait(450);
+      slow = await speed(A.ctx, 750);
+      if (slow < .75) break;
+    }
+    console.log('calibration', count, baseline.toFixed(3), slow.toFixed(3));
+    check(slow > 0 && slow < .75 && A.ready, 'calibration: no measurable slow clock');
+    const pcm = new Float32Array(512);
+    const audible = () => { A.meter.getFloatTimeDomainData(pcm); return pcm.some(x => Number.isFinite(x) && Math.abs(x) > .00001); };
+    const logged = reason => JSON.parse(localStorage.getItem('rush.audiolog')).findLast(e => e.reason === reason);
+    let rate;
+    do {
+      const current = A.ctx;
+      rate = await speed(current, 1000);
+      if (current !== A.ctx) rate = 0;
+    } while ((!A.reduced || rate < .95) && performance.now() - start < 8500);
+    clearInterval(drive);
+    check(rate >= .95 && !A.want.paused && audible(), 'slow clock recovery without pause');
+    const entry = logged('clock slow: reduce effects');
+    check(entry?.rate > 0 && entry.rate < .8 && !A.band.hallTap && !A.rv.some(Boolean), 'load reduction');
+    console.log('PASS racing', frames, 'frames', entry.rate.toFixed(3), '->', rate.toFixed(3), A.rebuilds || 0, 'rebuilds', Math.round(performance.now() - start), 'ms');
+    const c = A.ctx;
+    A.pause(true);
+    await wait(150);
+    wet.connect(A.master); // now the same load persists independently of effects
+    const paused = performance.now(), builds = A.rebuilds || 0;
+    while (A.ctx === c && performance.now() - paused < 6000) {
+      await wait(100);
+      check(!audible(), 'paused output');
+    }
+    check(A.ctx !== c && A.rebuilds === builds + 1 && logged('clock slow after reduction')?.rate < .9, 'slow rebuild');
+    await wait(600);
+    check(A.ready && A.reduced && A.want.paused && !A.band.hallTap && !audible(), 'paused recovery');
+    A.pause(false);
+    check(await speed(A.ctx, 1100) >= .95 && audible() && !A.errors, 'resume reduced');
+    console.log('PASS paused slow clock, rebuild, reduced playback');
+    A.dispose();
+  };
+  for (const retry of [false, true]) {
+    await page.goto('http://localhost/?race');
+    await page.click('button');
+    try { await page.evaluate(stress, retry); break; }
+    catch (e) {
+      if (!e.message.includes('calibration:')) throw e;
+      console.warn(retry ? 'INCONCLUSIVE' : 'Recalibrating', e.message);
+      if (retry) process.exitCode = 2;
+    }
+  }
   await page.goto('http://127.0.0.1/?blocked');
   await page.waitForTimeout(4500);
   assert.equal(await page.evaluate(() => first === A.ctx && !A.rebuilds && A.failures === 1 && first.state === 'suspended'), true, 'autoplay spin');

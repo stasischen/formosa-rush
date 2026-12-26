@@ -160,10 +160,16 @@ class Band {
     const c = this.c = A.ctx; this.A = A; this.S = song; this.spb = 60 / song.bpm / 4; this.t = t0; this.i = 0; this.live = true;
     this.out = c.createGain(); this.out.gain.value = 1; this.out.connect(A.musicIn); this.dry = c.createGain(); this.dry.connect(this.out); this.pump = c.createGain(); this.pump.connect(this.out);
     this.rev = c.createGain(); this.rev.gain.value = song.rev; this.rev.connect(A.hall); this.wet = c.createGain(); this.wet.connect(this.out); this.hallTap = A.hall; A.hall.connect(this.wet); // hall is shared; taps close with the song
-    const d1 = c.createDelay(1.5), d2 = c.createDelay(1.5), fb = c.createGain(), dl = c.createGain(), p1 = c.createStereoPanner(), p2 = c.createStereoPanner(), lp = c.createBiquadFilter(); lp.frequency.value = 3200; d1.delayTime.value = d2.delayTime.value = this.spb * 3; fb.gain.value = .34; dl.gain.value = .5; p1.pan.value = -.6; p2.pan.value = .6; this.echo = c.createGain(); this.echo.gain.value = .3; this.echo.connect(lp).connect(d1); d1.connect(p1).connect(dl); d1.connect(d2); d2.connect(p2).connect(dl); d2.connect(fb).connect(d1); this.feedback = fb; dl.connect(this.out);
+    const d1 = c.createDelay(1.5), d2 = c.createDelay(1.5), fb = c.createGain(), dl = c.createGain(), p1 = c.createStereoPanner(), p2 = c.createStereoPanner(), lp = c.createBiquadFilter(); lp.frequency.value = 3200; d1.delayTime.value = d2.delayTime.value = this.spb * 3; fb.gain.value = .34; dl.gain.value = .5; p1.pan.value = -.6; p2.pan.value = .6; this.echo = c.createGain(); this.echo.gain.value = .3; this.echo.connect(lp).connect(d1); d1.connect(p1).connect(dl); d1.connect(d2); d2.connect(p2).connect(dl); d2.connect(fb).connect(d1); this.feedback = fb; this.delayOut = dl; dl.connect(this.out);
+    if (A.reduced) this.dropEffects();
     this.voice = {}; this.last = {};
   }
-  dispose() { this.live = false; this.feedback.disconnect(); this.out.disconnect(); this.echo.disconnect(); this.rev.disconnect(); this.hallTap.disconnect(this.wet); }
+  dropEffects() {
+    if (!this.hallTap) return;
+    this.hallTap.disconnect(this.wet); this.hallTap = null;
+    this.rev.disconnect(); this.echo.disconnect(); this.feedback.disconnect(); this.delayOut.disconnect();
+  }
+  dispose() { this.live = false; this.dropEffects(); this.out.disconnect(); }
   // schedule every sixteenth that starts before `until`
   run(until) {
     const S = this.S, n = this.c.currentTime; if (this.t < n - .02) { const k = Math.ceil((n + .03 - this.t) / this.spb); this.t += k * this.spb; for (let q = 0; q < k; q++) this.adv(); } // tab slept: rejoin in tempo
@@ -174,7 +180,7 @@ class Band {
     const g = this.c.createGain(), p = g.gain; p.setValueAtTime(0, t); p.linearRampToValueAtTime(v, t + a); p.setTargetAtTime(v * s, t + a, Math.max(.02, d * .3)); p.setTargetAtTime(0, t + d, r / 3); if (dest) g.connect(dest); return g;
   }
   o(type, f, t, end, dest, det = 0) { const o = source(this.c, true); o.type = type; o.frequency.value = f; o.detune.value = det; o.connect(dest); o.start(t); o.stop(end); return o; }
-  send(n, e = 0, r = 1) { if (e) { const g = this.c.createGain(); g.gain.value = e; n.connect(g).connect(this.echo); } if (r) { const g = this.c.createGain(); g.gain.value = r; n.connect(g).connect(this.rev); } }
+  send(n, e = 0, r = 1) { if (!this.hallTap) return; if (e) { const g = this.c.createGain(); g.gain.value = e; n.connect(g).connect(this.echo); } if (r) { const g = this.c.createGain(); g.gain.value = r; n.connect(g).connect(this.rev); } }
   hit(name, t, v, rate = 1, pan = 0, pump = 0) {
     if (v <= 0) return; const b = this.A.buf(name), s = source(this.c); s.buffer = b; s.playbackRate.value = rate; const g = this.c.createGain(); g.gain.value = v; s.connect(g); if (pan) { const p = this.c.createStereoPanner(); p.pan.value = pan; g.connect(p).connect(this.dry); } else g.connect(this.dry); if (name === 'luo' || name === 'daluo' || name === 'drum' || name === 'snare' || name === 'clap' || name === 'gated') this.send(g, 0, name === 'gated' ? 1.2 : .7); s.start(t);
     if (pump) { const p = this.pump.gain; p.setValueAtTime(.42, t); p.linearRampToValueAtTime(1, t + this.spb * 3.4); }
@@ -237,8 +243,13 @@ export class Audio {
     this.mobile = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
     const AC = globalThis.AudioContext || globalThis.webkitAudioContext; let c = given?.createGain ? given : null;
     if (!c && AC) {
-      try { c = new AC({ latencyHint: this.mobile ? 'balanced' : 'interactive' }); }
-      catch (e) { if (!(e instanceof TypeError)) throw e; c = new AC(); }
+      const latencyHint = this.mobile ? 'balanced' : 'interactive';
+      try { c = new AC({ latencyHint, sampleRate: 44100 }); }
+      catch (e) {
+        if (e.name === 'NotSupportedError') c = new AC({ latencyHint });
+        else if (e instanceof TypeError) c = new AC();
+        else throw e;
+      }
     }
     if (!c) return;
     this.ctx = c; this.offline = !!c.startRendering;
@@ -265,7 +276,8 @@ export class Audio {
       this.onError = () => { this.fault = 'error'; };
       c.addEventListener('error', this.onError);
       this.visibility = () => {
-        this.output.gain.value = document.hidden ? 0 : 1;
+        this.syncOutput();
+        this.rateWindow = null;
         this.stall = this.silent = this.clock = null;
         if (document.hidden) c.suspend?.()?.catch?.(e => console.warn('audio.suspend', e));
         else if (!this.ready) this.resume();
@@ -284,8 +296,11 @@ export class Audio {
   }
   buf(name) { return this.B[name] ??= (() => { const sr = this.ctx.sampleRate, d = SHOT[name](sr), b = this.ctx.createBuffer(1, d.length, sr); b.copyToChannel(d, 0); return b; })(); }
   engBuf(kind, i, load) { const k = kind + i + load; return this.EB[k] ??= (() => { const sr = this.ctx.sampleRate, E = ENG[kind], q = engineLoop(E, E.refs[i], load, sr, 40 + i * 2 + load); const b = this.ctx.createBuffer(1, q.data.length, sr); b.copyToChannel(q.data, 0); return { buffer: b, rpm: q.rpm }; })(); }
-  log(reason, attempt) {
-    const { state, currentTime } = this.ctx, entry = { time: Date.now(), reason, state, currentTime, attempt };
+  syncOutput() {
+    this.output.gain.value = document.hidden || (this.reduced && this.want.paused) ? 0 : 1;
+  }
+  log(reason, attempt, rate) {
+    const { state, currentTime } = this.ctx, entry = { time: Date.now(), reason, state, currentTime, attempt, rate };
     console.info('rush.audiolog', entry);
     try {
       const key = 'rush.audiolog', entries = JSON.parse(localStorage.getItem(key) || '[]');
@@ -311,29 +326,55 @@ export class Audio {
       }, failed);
     } catch (e) { failed(e); }
   }
-  rebuild(reason) {
+  rebuild(reason, rate) {
     const now = performance.now();
     if (document.hidden || now < (this.nextBuild || 0) || this.rebuilds >= 6) return;
     this.nextBuild = now + 4000;
     this.rebuilds = (this.rebuilds || 0) + 1;
-    this.log(reason, this.rebuilds);
+    this.log(reason, this.rebuilds, rate);
     this.dispose();
     this.unlock();
+  }
+  checkRate(now, time) {
+    const w = this.rateWindow;
+    // Discard startup, resume and delayed main-thread samples. Only compare continuous playback.
+    if (!w || now - w.last > 650) {
+      this.rateWindow = { last: now, from: now + 750 };
+      return;
+    }
+    w.last = now;
+    if (now < w.from) return;
+    if (w.audio == null) { w.from = now; w.audio = time; return; }
+    if (now - w.from < (this.reduced ? 1500 : 2000)) return;
+    const rate = (time - w.audio) * 1000 / (now - w.from);
+    w.from = now; w.audio = time;
+    if (rate >= (this.reduced ? .9 : .8) || rate <= 0) return;
+    if (this.reduced) return this.rebuild('clock slow after reduction', rate);
+    this.log('clock slow: reduce effects', 1, rate);
+    this.reduced = true;
+    this.syncOutput();
+    this.band?.dropEffects(); this.fading?.forEach(b => b.dropEffects());
+    this.endTail(Infinity);
+    this.rivals(this.lastRivals);
+    this.rateWindow = { last: now, from: now + 250 };
   }
   watch(now) {
     const c = this.ctx;
     this.watchAt = now + 250;
     if (this.fault || c.state === 'closed') return this.rebuild(this.fault || 'closed');
     if (!this.ready) {
-      this.silent = this.stall = null;
+      this.rateWindow = this.silent = this.stall = null;
       if (!this.waitGesture && this.failures >= 3 && now >= this.retryAt) return this.rebuild('resume failed');
       return this.resume();
     }
     this.started = true; this.waitGesture = false; this.failures = 0;
+    if (this.rateWindow && now - this.rateWindow.last > 650) this.stall = this.clock = null;
     if (this.clock === c.currentTime) {
       this.stall ??= now;
       if (now - this.stall >= 1500) return this.rebuild('clock stalled');
     } else { this.clock = c.currentTime; this.stall = null; }
+    this.checkRate(now, c.currentTime);
+    if (c !== this.ctx) return;
     const a = this.samples;
     if (this.band && !this.want.paused && this.vol.master && this.vol.music) {
       if (a instanceof Float32Array) this.meter.getFloatTimeDomainData(a);
@@ -371,7 +412,7 @@ export class Audio {
   }
   engine(s = {}) {
     if (!this.motor) return; const c = this.ctx, n = c.currentTime; if (this.lastEngine?.nitro && !s.nitro) this.nitroOff = n;
-    this.lastEngine = s; this.motor.set(s); const v = clamp((s.speed || 0) / 80, 0, 1.2), sl = clamp(s.slip), w = clamp(s.wet ? +s.wet : 0), tn = clamp(s.tunnel ? +s.tunnel : 0), S = (p, q, k = .04) => p.setTargetAtTime(q, n, k), R = this.road, mv = clamp(v * 6), e = Math.pow(clamp((sl - .12) / .88), 1.25) * mv;
+    this.lastEngine = s; this.motor.set(s); const v = clamp((s.speed || 0) / 80, 0, 1.2), sl = clamp(s.slip), w = clamp(s.wet ? +s.wet : 0), tn = this.reduced ? 0 : clamp(s.tunnel ? +s.tunnel : 0), S = (p, q, k = .04) => p.setTargetAtTime(q, n, k), R = this.road, mv = clamp(v * 6), e = Math.pow(clamp((sl - .12) / .88), 1.25) * mv;
     S(R.sq.g.gain, e * (.5 - .36 * w), .05); S(R.sq.s.playbackRate, .82 + .22 * v + .16 * sl, .06); S(R.scrub.g.gain, e * (.22 + .2 * w)); S(R.hiss.g.gain, w * (.035 * v + .1 * e) + e * .02); S(R.roll.g.gain, .17 * clamp(v * 1.5) * (.6 + .4 * v)); S(R.roll.b.frequency, 150 + 330 * v); S(R.wind.g.gain, .17 * v * v * (1 - tn * .5), .1); S(R.wind.b.frequency, 380 + 760 * v + 60 * Math.sin(n * 1.7), .2);
     if (tn && !this.tail) {
       for (const b of [this.engBus, this.hits, this.tyre]) b.connect(this.tunSend);
@@ -390,7 +431,7 @@ export class Audio {
   engineStop() { this.want.eng = this.lastEngine = null; this.nitroOff = null; if (!this.ctx) return; this.motor?.stop(); this.motor = null; const n = this.ctx.currentTime; if (this.road) for (const k in this.road) { this.road[k].g.gain.cancelScheduledValues(n); this.road[k].g.gain.setTargetAtTime(0, n, .1); this.road[k].s.stop(n + .8); } this.road = null; this.tunSend.gain.setTargetAtTime(0, n, .1); this.rivals([]); this.garbage(null); }
 
   rivals(list = []) { // nearest three; index is the voice
-    this.lastRivals = list; if (!this.ctx) return; const c = this.ctx, n = c.currentTime; this.rv ??= []; list = [...(list || [])].slice(0, 3); for (let i = 0; i < 3; i++) {
+    this.lastRivals = list; if (!this.ctx) return; const c = this.ctx, n = c.currentTime; this.rv ??= []; list = this.reduced ? [] : [...(list || [])].slice(0, 3); for (let i = 0; i < 3; i++) {
       const q = list[i]; let v = this.rv[i]; if (!q || Math.abs(q.dist ?? 99) > 90) { if (v) { v.g.gain.setTargetAtTime(0, n, .08); v.s.stop(n + .6); this.rv[i] = null; } continue; } if (!v) { const b = this.engBuf(i === 1 ? 'v8' : 'gt', 2, 1), s = source(c), f = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner(); s.buffer = b.buffer; s.loop = true; f.type = 'lowpass'; g.gain.value = 0; s.connect(f).connect(g).connect(p).connect(this.engBus); s.start(n + .01, i * .21); v = this.rv[i] = { s, f, g, p, d: null, t: n, dop: 1, ref: b.rpm }; }
       const d = Math.max(1.5, Math.abs(q.dist ?? 99)), dt = n - v.t; if (v.d !== null && dt > .004) { const u = clamp((v.d - d) / dt, -45, 45); v.dop += (1 / (1 - u / 343) - v.dop) * .25; } v.d = d; v.t = n; const r = clamp(q.rpm ?? .6); S(v.s.playbackRate, clamp((1500 + 6200 * r) / v.ref * v.dop * [1, 1.0, .96][i], .3, 2.6)); S(v.g.gain, d > 90 ? 0 : .72 / (1 + d * .16) * (.6 + .4 * r)); S(v.f.frequency, clamp(9000 / (1 + d * .07), 500, 9000)); S(v.p.pan, clamp(q.pan ?? 0, -1, 1)); function S(p, x) { p.setTargetAtTime(x, n, .05); }
     }
@@ -402,7 +443,7 @@ export class Audio {
     name = ['rain', 'sea', 'forest'].includes(name) ? name : null; this.want.amb = name; if (!this.ctx || this.ambId === name) return; const c = this.ctx, n = c.currentTime; if (this.ambN) { const o = this.ambN; o.g.gain.setTargetAtTime(0, n, .3); o.src.forEach(s => s.stop(n + 1.6)); } this.ambN = null; this.ambId = name; this.amb.gain.value = 1; if (!name) return; const g = c.createGain(); g.gain.value = 0; g.connect(this.amb); const src = []; const loop = (b, v, off, type, f, pan = 0, rate = 1) => { const s = source(c), q = c.createBiquadFilter(), k = c.createGain(), p = c.createStereoPanner(); s.buffer = this.buf(b); s.loop = true; s.playbackRate.value = rate; q.type = type; q.frequency.value = f; k.gain.value = v; p.pan.value = pan; s.connect(q).connect(k).connect(p).connect(g); s.start(n + .02, off); src.push(s); return k; }; const lfo = (p, hz, d) => { const o = source(c, true), k = c.createGain(); o.frequency.value = hz; k.gain.value = d; o.connect(k).connect(p); o.start(n); src.push(o); };
     if (name === 'rain') { loop('rain', .42, 0, 'highpass', 500, -.7); loop('rain', .42, 1.9, 'highpass', 500, .7, .94); loop('pink', .16, 0, 'lowpass', 420); } if (name === 'sea') { lfo(loop('pink', .32, 0, 'lowpass', 620, -.35).gain, .083, .2); lfo(loop('pink', .13, 1.5, 'bandpass', 2300, .4).gain, .121, .1); loop('pink', .1, 2.2, 'lowpass', 180); } if (name === 'forest') { loop('forest', .55, 0, 'highpass', 900, -.4); loop('forest', .4, 4.3, 'highpass', 900, .5, .93); loop('pink', .07, 0, 'lowpass', 500); } g.gain.setTargetAtTime(name === 'rain' ? .5 : .55, n, .5); this.ambN = { g, src };
   }
-  pause(on) { this.want.paused = !!on; if (!this.ctx) return; const n = this.ctx.currentTime; this.world.gain.setTargetAtTime(on ? 0 : 1, n, .06); this.musicLP.frequency.setTargetAtTime(on ? 620 : this.openHz, n, .09); this.musicIn.gain.setTargetAtTime(on ? .36 : .62, n, .09); }
+  pause(on) { this.want.paused = !!on; if (!this.ctx) return; if (this.reduced) this.syncOutput(); const n = this.ctx.currentTime; this.world.gain.setTargetAtTime(on ? 0 : 1, n, .06); this.musicLP.frequency.setTargetAtTime(on ? 620 : this.openHz, n, .09); this.musicIn.gain.setTargetAtTime(on ? .36 : .62, n, .09); }
 
   // ---- one-shots
   shot(name, dest, { t = this.ctx.currentTime, gain = 1, rate = 1, pan = 0, off = 0, dur, filter } = {}) { const c = this.ctx, s = source(c), g = c.createGain(); s.buffer = this.buf(name); s.playbackRate.value = rate; g.gain.value = gain; let n = s; if (filter) { const f = c.createBiquadFilter(); f.type = filter[0]; f.frequency.value = filter[1]; f.Q.value = filter[2] ?? .7; n = n.connect(f); } n = n.connect(g); if (pan) { const p = c.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); n = n.connect(p); } n.connect(dest); s.start(t, off); if (dur) { g.gain.setValueAtTime(gain, t + dur * .6); g.gain.linearRampToValueAtTime(0, t + dur); s.stop(t + dur + .02); } return s; }
