@@ -1,7 +1,7 @@
 // County Road 203 – distances along the road are in metres.
 import { THREE, Geo, propMaterial, RNG, cv, canvasTex, SER } from './core.js';
 import { buildSea, Batch, signMaterial } from './world.js';
-import { Finish, yard } from './penghu-kit.js';
+import { Finish, yard, basalt, inlet, shoreEdge } from './penghu-kit.js';
 import { chevrons } from './props.js';
 
 const route = [[-700,-200,140],[760,-200,106],[900,-52,73],[776,94,64],
@@ -215,18 +215,6 @@ function column(g,x,z,h,radius,r){
   }
   g.color('#b2a590',tone).quad(top[0],top[1],top[2],top[3]).quad(top[3],top[4],top[5],top[0]);
 }
-function basalt({trk,props}){
-  const r=RNG(719);
-  for(const [s,e,n,height] of [[2412,1,8,6],[2440,-1,14,10],[2498,-1,16,12],[2518,1,9,5]]){
-    const a=trk.at(s,e*10.6);
-    const g=props.g(a.x,a.z).at(a.x,0,a.z,a.yaw).pbr(.94).tex('concrete');
-    for(let k=0;k<4;k++)for(let j=-n;j<=n;j++){
-      const taper=Math.max(.08,1-(j/n)**2),h=height*taper*(.13+.26*k)*r.r(.63,1.18);
-      column(g,-e*k*1.35,(j+(k%2)*.5)*1.56,.38+h,.88,r);
-    }
-    g.at();
-  }
-}
 function shore({props,trk}){
   const r=RNG(203);
   // Exposed tips in a low fan at the beach, with sand between the rows.
@@ -241,11 +229,12 @@ function shore({props,trk}){
     const a=trk.at(s),g=props.g(a.x,a.z),town=s<2600;
     for(const e of [-1,1]){
       const pt=(t,l,y)=>{const q=trk.at(t,l*e);return [q.x,y,q.z]};
-      const width=t=>(t<2600?30:16)+4*Math.sin(t*.046+e);
+      const edge=t=>shoreEdge(t,e);
       const strip=(l,h,m,k)=>g.quad2(pt(s,l(s),h),pt(s+8,l(s+8),h),pt(s+8,m(s+8),k),pt(s,m(s),k));
       g.color(town?'#afae72':'#f2ce83').pbr(.95).tex('concrete');
-      strip(()=>5,-.11,width,-.11);
-      strip(width,-.11,t=>width(t)+16,-5);
+      strip(()=>5,-.11,edge,-.11);
+      if(inlet(s))g.color('#756e58');
+      strip(edge,-.11,t=>edge(t)+16-10*inlet(t),-5);
       if(!town&&r()<.09){
         // Small outcrops get lower towards the road, leaving a sandy verge.
         const q=trk.at(s,(a.hw+5.6)*e);
