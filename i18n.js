@@ -78,6 +78,8 @@
       return true;
     },
     apply() {
+      // A cached page may call apply before a failed dictionary can be reported by the entry.
+      if (!page) return;
       for (const el of document.querySelectorAll('[data-i18n]')) {
         const text = t(el.dataset.i18n);
         if (el.dataset.i18nAttr) el.setAttribute(el.dataset.i18nAttr, text);

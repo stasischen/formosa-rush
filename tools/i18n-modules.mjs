@@ -44,7 +44,7 @@ async function run(mode, target) {
     });
     await page.goto(url);
     if (broken) {
-      const prompt=page.locator('#loadError');
+      const prompt=page.locator(target===dir+'js/main.js' ? '#loadError' : '#mgLoadError');
       await prompt.waitFor();
       assert.equal(builds.get(target),'503');
       assert.equal(await prompt.innerText(),await page.evaluate(()=>MGI18N.t('loadError')));
@@ -75,6 +75,6 @@ try {
     await run('only-new',file);
     await run('only-old',file);
   }
-  for (const file of [...modules,dir+'js/locale.js',dir+'vendor/three.module.min.js',dir+'js/carmesh.js'])
+  for (const file of [...modules,dir+'js/app.js',dir+'js/locale.js',dir+'vendor/three.module.min.js',dir+'js/carmesh.js'])
     await run('503',file);
 } finally { await browser.close(); }

@@ -25,6 +25,7 @@ try {
   writeFileSync(join(dir, 'lang/allow.json'), JSON.stringify(allow));
   for (const flag of ['--write-fallback', '--static'])
     execFileSync(process.execPath, [join(portal, 'tools/i18n-check.mjs'), 'formosa-rush', flag], {cwd:root, stdio:'inherit'});
+  cpSync(join(dir, 'js/main.js'), 'js/main.js');
   for (const page of pages) writeFileSync(page, convert(read(join(dir, page)), '../../', ''));
 } finally {
   rmSync(root, {recursive:true, force:true});
