@@ -63,15 +63,70 @@ function windsocks({trk,props}){
     g.at();
   }
 }
+function house(g,r){
+  const h=r.r(3.3,4.6),trim=r()<.5?'#009597':'#ab2e20';
+  g.color(r()<.6?'#e6d5b7':'#c59475').pbr(.96).tex('stone').box(0,-.2,0,10,h+.2,7);
+  g.color(trim).pbr(.72).tex('wood').box(0,0,3.55,2,2.9,.2);
+  for(const e of [-1,1]){
+    for(const x of [1.24,4.8])g.color('#a9452e').box(x*e,0,3.57,.32,h,.23);
+    g.color('#273638').box(3*e,1.24,3.55,1.68,1.5,.12);
+    for(const y of [1.16,2.73])g.color(white).box(3*e,y,3.63,1.98,.12,.2);
+    for(let j=-2;j<=2;j++)g.color(trim).box(3*e+.33*j,1.24,3.66,.075,1.54,.1);
+    g.color('#9a3b29').quad2([5*e,h,-3.5],[5*e,h,3.5],[5*e,h+1.7,0],[5*e,h+1.7,0]);
+    g.color('#b03219').pbr(.78).tex('ceramic').quad2([-5.6,h+1.8,0],[5.6,h+1.8,0],[5.6,h,4.4*e],[-5.6,h,4.4*e]);
+    for(let j=-12;j<=12;j++)g.color('#ec6232',r.r(.72,1.1)).rod([j*.46,h+1.8,0],[j*.46,h,4.4*e],.11,4);
+    g.color('#e55e28').rod([4*e,h+1.9,0],[5.8*e,h+2.52,0],.18);
+    g.color('#65261b').box(0,h-.22,e*4.25,11.3,.26,.24);
+  }
+  g.color('#df5825').box(0,h+1.72,0,10,.38,.38);
+  g.color('#fa3420').pbr(.72,0,.3);
+  for(const x of [-1.3,1.3])g.cyl(x,h-1.04,4,.33,.38,.74,8);
+}
+function shore({props,trk}){
+  const r=RNG(203);
+  for(let s=1400;s<4320;s+=8){
+    const a=trk.at(s),g=props.g(a.x,a.z),town=s<2600;
+    for(const e of [-1,1]){
+      const pt=(t,l,y)=>{const q=trk.at(t,l*e);return [q.x,y,q.z]};
+      const width=t=>(town?30:16)+4*Math.sin(t*.046+e);
+      const strip=(l,h,m,k)=>g.quad2(pt(s,l(s),h),pt(s+8,l(s+8),h),pt(s+8,m(s+8),k),pt(s,m(s),k));
+      g.color(town?'#afae72':'#f2ce83').pbr(.95).tex('stone');
+      strip(()=>5,-.11,width,-.11);
+      strip(width,-.11,t=>width(t)+16,-5);
+      if(town&&s%24==0&&r()<.8){
+        const q=trk.at(s,(a.hw+r.r(6.8,10))*e);
+        house(g.at(q.x,0,q.z,a.yaw+e*Math.PI/2),r);g.at();
+      }else if(r()<(town?.26:.09)){
+        const q=trk.at(s,(a.hw+r.r(5,10))*e);
+        g.at(q.x,0,q.z,a.yaw).pbr(.95).tex('concrete');
+        for(let j=-3;j<=3;j++)for(let k=0;k<2;k++){
+          const h=(4-Math.abs(j))*r.r(.65,1.75)+k*.65;
+          g.color('#514e4e',r.r(.6,1.4)).cyl(k*1.42,-2,j*1.58+k*.79,.98,.92,h+2,6,true,Math.PI/6);
+        }
+        g.at();
+      }
+    }
+  }
+}
 function bridge({trk,props}){
   for(let i=0;i<trk.n;i+=2){
-    const s=i*trk.ds,a=trk.at(s),b=trk.at(s+2*trk.ds),g=props.g(a.x,a.z);
+    const s=i*trk.ds,a=trk.at(s),b=trk.at(Math.min(s+2*trk.ds,trk.length)),g=props.g(a.x,a.z);
     const d=Math.hypot(a.x-b.x,a.z-b.z),w=(a.hw+b.hw)/2;
     g.at((a.x+b.x)/2,0,(a.z+b.z)/2,Math.atan2(b.x-a.x,b.z-a.z));
     g.color('#a89e8c').box(0,-1.1,0,w*2+2,1.07,d+.25);
     if(i%18===0)g.box(0,-6,0,5,5,2.6);
     for(const e of [-1,1]){
       const x=e*(w+.73);
+      if(s>=1440&&s<2590){
+        g.color('#746e5c').pbr(.98).tex('stone').box(x,-.2,0,.55,1.22,d+.19);
+        for(let j=0;j<3;j++)for(let k=0;k<4;k++){
+          const col=['#d0b893','#a39d88','#b8ad94','#868278'][(i+j*5+k*3)%4];
+          const z=k-1.7+(j%2)*.4,y=j*.355,l=x-e*.34;
+          g.color(col).quad2([l,y,z],[l,y,z+.96],[l,y+.33,z+.91],[l,y+.33,z+.04]);
+          if(j===2)g.box(x,1,z,.68,.09,.98,'b');
+        }
+        continue;
+      }
       g.color(white).box(x,-.08,0,.5,.36,d+.14);
       g.box(x,.23,0,.29,.84,.4);
       g.color(blue).box(x,.52,0,.14,.095,d+.11).box(x,.94,0,.24,.145,d+.11);
@@ -83,7 +138,7 @@ function bridge({trk,props}){
 export default {
   id:'penghu', name:'澎湖', en:'Penghu', route:'縣道 203', shield:'c203', laps:2,
   desc:'穿過澎湖跨海大橋白拱，留意側風。收油切入漁村連彎，再沿沙岸甩尾。',
-  track:{fillet:route, hw:8.5, widths:[[.35,.615,5.9],[.62,.958,7]], lanes:4, lampK:0, lampGap:40, bank:0, asphalt:1.6},
+  track:{fillet:route, hw:8.5, widths:[[.35,.615,5.9],[.62,.958,7]], lanes:4, fourLaneEnd:1430, lampK:0, lampGap:40, bank:0, asphalt:1.6},
   sky:{sun:new THREE.Vector3(.48,.58,-.85),sunCol:'#ffde94',zenith:'#0358b4',mid:'#279ee6',horizon:'#ffe8bd',ground:'#82959a',
     cloudLit:'#fff6de',cloudShade:'#98badb',cloudAmb:'#deecff',cover:.43,dens:3.7,base:920,thick:1240,cirrus:.22,disc:75,sunGlow:.47,seed:5.8},
   light:{sun:'#ffdf9e',sunK:4.3,shadow:true,hemiSky:'#e2f2ff',hemiGround:'#c8ab89',hemiK:.65,env:.8},
@@ -95,13 +150,15 @@ export default {
     await tick('架設跨海大橋');
     buildSea(scene,(x,z)=>-10-4*Math.sin(x*.016+z*.03),{x0:-2400,x1:2400,z0:-2000,z1:2000,y:-4,step:50,shallow:'#00cdbf',deep:'#02549c',dd:14,env:.48});
     bridge(ctx);windsocks(ctx);gateway(ctx,53);gateway(ctx,1390);
+    shore(ctx);
     const update=turbines(ctx,pm);
     chevrons(props,signs,trk,1.18);
     props.build(scene,pm);signs.build(scene,signMaterial(1));
     const v=(s,l,y)=>{const a=trk.at(s,l);return [a.x,y,a.z]};
     return {update,shots:[
       {from:v(0,-38,21),to:v(21,-13,9),look:v(65,0,5),look2:v(75,0,4),dur:3},
-      {from:v(225,-76,38),to:v(362,-59,19),look:v(365,0,2),look2:v(466,0,3),dur:3}
+      {from:v(225,-76,38),to:v(362,-59,19),look:v(365,0,2),look2:v(466,0,3),dur:3},
+      {from:v(2080,-24,19),to:v(2140,-15,8),look:v(2160,0,2),look2:v(2190,0,2),dur:2.6}
     ]};
   }
 };

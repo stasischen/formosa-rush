@@ -85,7 +85,7 @@ export function roadMaterial(trk, reflect) {
       else if(vD.z<.5){
         float dash=step(fract(sL/10.),.42);
         float cy=max(ln(x,.14,.055),ln(x,-.14,.055)); float ed=ln(abs(x),hw-.42,.075);
-        paint=ed; if(uTone.y>2.5) paint=max(paint,ln(abs(x),hw*.5-.1,.06)*dash);
+        paint=ed; if(uTone.y>2.5${d.fourLaneEnd ? ' && sL < '+d.fourLaneEnd.toFixed(1) : ''}) paint=max(paint,ln(abs(x),hw*.5-.1,.06)*dash);
         pc=mix(vec3(.72),vec3(.80,.47,.05),step(.001,cy)*step(abs(x),.4)); paint=max(paint,cy);
         float rd=ln(abs(x),hw-.13,.06)*uRed; pc=mix(pc,vec3(.62,.02,.02),step(.01,rd)); paint=max(paint,rd);
         float st=step(sL,1.1)+step(uLen-1.1,sL); if(st>.5){ vec2 q=floor(vec2(x,sL+uLen*step(sL,uLen*.5))*1.8); paint=1.; pc=vec3(mod(q.x+q.y,2.)<.5?.75:.02); }
@@ -106,7 +106,7 @@ export function roadMaterial(trk, reflect) {
         float fr=.045+.955*pow(1.-max(dot(V,vec3(0.,1.,0.)),0.),4.2); outgoingLight=mix(outgoingLight,outgoingLight*.55+rc,clamp(fr*mix(.46,1.25,gPud)+.03,0.,1.)*(1.-paint*.35)); }` : ''}
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'road' + wet; return m;
+  m.customProgramCacheKey = () => 'road' + wet + (d.fourLaneEnd || ''); return m;
 }
 
 export function roadMesh(trk, mat) {
