@@ -189,6 +189,14 @@ function basalt({trk,props}){
 }
 function shore({props,trk}){
   const r=RNG(203);
+  // Exposed tips in a low fan at the beach, with sand between the rows.
+  const fan=trk.at(3319,-11.8),bank=props.g(fan.x,fan.z).at(fan.x,0,fan.z,fan.yaw);
+  const chips=RNG(28);
+  for(let i=-8;i<=8;i++)for(let k=0;k<3;k++){
+    const h=(.5+k*1.14)*(1-Math.abs(i)/9)*chips.r(.68,1.05);
+    column(bank,k*1.28,h*.55+i*1.53+.76*(k%2),h,.78,chips);
+  }
+  bank.at();
   for(let s=1400;s<4320;s+=8){
     const a=trk.at(s),g=props.g(a.x,a.z),town=s<2600;
     for(const e of [-1,1]){
@@ -199,15 +207,37 @@ function shore({props,trk}){
       strip(()=>5,-.11,width,-.11);
       strip(width,-.11,t=>width(t)+16,-5);
       if(!town&&r()<.09){
-        const q=trk.at(s,(a.hw+r.r(5,10))*e);
-        g.at(q.x,0,q.z,a.yaw).pbr(.95).tex('concrete');
-        for(let j=-3;j<=3;j++)for(let k=0;k<2;k++){
-          const h=(4-Math.abs(j))*r.r(.65,1.75)+k*.65;
-          g.color('#514e4e',r.r(.6,1.4)).cyl(k*1.42,-2,j*1.58+k*.79,.98,.92,h+2,6,true,Math.PI/6);
+        // Small outcrops get lower towards the road, leaving a sandy verge.
+        const q=trk.at(s,(a.hw+5.6)*e);
+        g.at(q.x,0,q.z,a.yaw);
+        for(let j=-4;j<=4;j++)for(let k=0;k<3;k++){
+          const h=.12+(1-Math.abs(j)/5)*(.4+k*.73)*r.r(.5,1.1);
+          column(g,-e*k*.88,j*1.02+(k%2)*.51,h,.56,r);
         }
         g.at();
       }
     }
+  }
+}
+function oysterBeds({trk,props}){
+  for(const [s,side] of [[2680,-1],[2970,1],[3360,1],[3520,-1],[3890,1]]){
+    const a=trk.at(s,side*51),g=props.g(a.x,a.z).at(a.x,-4,a.z,a.yaw+.46);
+    for(let row=-1;row<=1;row++){
+      const x=row*8;
+      g.pbr(.92).tex('wood').color('#735035');
+      for(const e of [-1,1])g.box(x+e*1.65,.98,0,.23,.22,27);
+      g.color('#995330').cyl(x,0,-12,.11,.11,5.7);
+      g.color(row===0?white:red).quad2([x,5.7,-12],[x+1,5.1,-8.8],[x,4.42,-12],[x,4.42,-12]);
+      for(let j=-3;j<=3;j++){
+        const z=j*4.1;
+        g.color('#9a7045').box(x,1.2,z,4.2,.16,.22);
+        for(const e of [-1,1]){
+          g.color('#544333').cyl(x+e*1.63,-.6,z,.14,.12,3.1+.54*Math.cos(j+e),5);
+          if(j%2)g.color(e===1?'#df4a17':'#1074ac').rod([x+e*1.4,.38,z-.6],[x+e*1.4,.38,z+.6],.61,7);
+        }
+      }
+    }
+    g.at();
   }
 }
 function bridge({trk,props}){
@@ -252,7 +282,7 @@ export default {
     await tick('架設跨海大橋');
     buildSea(scene,(x,z)=>-10-4*Math.sin(x*.016+z*.03),{x0:-2400,x1:2400,z0:-2000,z1:2000,y:-4,step:50,shallow:'#00cdbf',deep:'#02549c',dd:14,env:.48});
     bridge(ctx);windsocks(ctx);gateway(ctx,53);gateway(ctx,1390);
-    shore(ctx);village(ctx);basalt(ctx);
+    shore(ctx);oysterBeds(ctx);village(ctx);basalt(ctx);
     const update=turbines(ctx,pm);
     chevrons(props,signs,trk,1.18);
     props.build(scene,pm);signs.build(scene,signMaterial(1));
