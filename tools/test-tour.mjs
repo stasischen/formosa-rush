@@ -1,9 +1,11 @@
 // Drives the four-stage tour and prints the points table: node tools/test-tour.mjs 0 <car 0-5> <output prefix> 0 <quality 0-2> tour
+import { watchScores } from './check-scores.mjs';
 import {chromium} from 'playwright';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');const mt={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
 const srv=http.createServer((q,r)=>{const p=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(p.endsWith('/')?p+'index.html':p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':mt[path.extname(p)]||'text/html'});r.end(d)})});await new Promise(r=>srv.listen(0,r));
 const [,,si='0',ci='0',pre='e2e/a',times='1,8,20',q='1',mode='single']=process.argv;const W=+(process.env.W||1280),H=+(process.env.H||720);
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'],...(process.env.HTTPS_PROXY?{proxy:{server:process.env.HTTPS_PROXY,bypass:'localhost,127.0.0.1'}}:{})});const c=await b.newContext({viewport:{width:W,height:H},ignoreHTTPSErrors:true,hasTouch:!!process.env.TOUCH,isMobile:!!process.env.TOUCH});const p=await c.newPage();
+const checkScores = await watchScores(p);
 p.on('console',m=>{const t=m.text();if(!/GPU stall|unable to serialize/i.test(t))console.log('['+m.type()+']',t.slice(0,900))});p.on('pageerror',e=>console.log('PAGEERR',e.message,(e.stack||'').slice(0,500)));
 await p.addInitScript(({q})=>{globalThis.__noLoop=1;
 const ids=['taipei','jiufen','taroko'];
@@ -33,4 +35,6 @@ for(const row of b.rows){
 }
 if(last&&b.rows.some((x,i,a)=>i&&(a[i-1].total<x.total||a[i-1].total===x.total&&a[i-1].sum>x.sum)))throw Error('final ranking');
 if(!last){await p.locator('#rNext').click();await p.waitForFunction(()=>__rush.state==='intro'&&__rush.race?.state,null,{timeout:40000});await p.evaluate(()=>__rush.startRace())}}
-await p.locator('#rAgain').click();await p.waitForFunction(()=>['intro','race'].includes(__rush.state),null,{timeout:40000});if(await p.evaluate(()=>__rush.stage.def.id!=='taipei'))throw Error('tour restart');console.log('again',await p.evaluate(()=>__rush.stage.def.id+' '+__rush.race.mode+' '+__rush.state));await b.close();srv.close();
+await p.locator('#rAgain').click();await p.waitForFunction(()=>['intro','race'].includes(__rush.state),null,{timeout:40000});if(await p.evaluate(()=>__rush.stage.def.id!=='taipei'))throw Error('tour restart');console.log('again',await p.evaluate(()=>__rush.stage.def.id+' '+__rush.race.mode+' '+__rush.state));
+await checkScores();
+await b.close();srv.close();
