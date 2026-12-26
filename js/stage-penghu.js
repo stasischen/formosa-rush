@@ -63,24 +63,100 @@ function windsocks({trk,props}){
     g.at();
   }
 }
-function house(g,r){
-  const h=r.r(3.3,4.6),trim=r()<.5?'#009597':'#ab2e20';
-  g.color(r()<.6?'#e6d5b7':'#c59475').pbr(.96).tex('stone').box(0,-.2,0,10,h+.2,7);
-  g.color(trim).pbr(.72).tex('wood').box(0,0,3.55,2,2.9,.2);
-  for(const e of [-1,1]){
-    for(const x of [1.24,4.8])g.color('#a9452e').box(x*e,0,3.57,.32,h,.23);
-    g.color('#273638').box(3*e,1.24,3.55,1.68,1.5,.12);
-    for(const y of [1.16,2.73])g.color(white).box(3*e,y,3.63,1.98,.12,.2);
-    for(let j=-2;j<=2;j++)g.color(trim).box(3*e+.33*j,1.24,3.66,.075,1.54,.1);
-    g.color('#9a3b29').quad2([5*e,h,-3.5],[5*e,h,3.5],[5*e,h+1.7,0],[5*e,h+1.7,0]);
-    g.color('#b03219').pbr(.78).tex('ceramic').quad2([-5.6,h+1.8,0],[5.6,h+1.8,0],[5.6,h,4.4*e],[-5.6,h,4.4*e]);
-    for(let j=-12;j<=12;j++)g.color('#ec6232',r.r(.72,1.1)).rod([j*.46,h+1.8,0],[j*.46,h,4.4*e],.11,4);
-    g.color('#e55e28').rod([4*e,h+1.9,0],[5.8*e,h+2.52,0],.18);
-    g.color('#65261b').box(0,h-.22,e*4.25,11.3,.26,.24);
+// Local +z faces the road. The lane-facing end walls matter as much as the doors.
+function homestead(g,type,side,r){
+  const plaster=['#f4ddb4','#d68d68','#f3e8d5'][type], trim=['#126962','#315e84','#ad3022'][type];
+  const h=[3.9,3.2,4.8][type]+r.r(-.25,.25), front=type===2?0:-5.8;
+  const span=type===2?5.5:6;
+  const roof=r.pick(['#c44a26','#99351e','#ce562c']);
+  function windowAt(x,z){
+    g.color('#eed6aa').box(x,1.12,z,1.98,1.87,.22);
+    g.color('#202e32').box(x,1.26,z+.1,1.68,1.56,.1);
+    for(let i=-2;i<=2;i++)g.color(trim).box(x+i*.34,1.27,z+.19,.09,1.56,.1);
+    g.color(trim).box(x,2.98,z+.12,2.25,.15,.6);
   }
-  g.color('#df5825').box(0,h+1.72,0,10,.38,.38);
-  g.color('#fa3420').pbr(.72,0,.3);
-  for(const x of [-1.3,1.3])g.cyl(x,h-1.04,4,.33,.38,.74,8);
+  // Main hall and tiled slopes.
+  g.pbr(.92).tex('concrete').color(plaster).box(0,-.22,front-3,11,h+.22,6);
+  g.color('#594339').box(0,0,front-3,11.12,1.12,6.1);
+  for(const e of [-1,1]){
+    const z=front-3;
+    g.color(roof).pbr(.8).tex('ceramic').quad2([-span,h+1.95,z],[span,h+1.95,z],[span,h,z+3.75*e],[-span,h,z+3.75*e]);
+    for(let i=-11;i<=11;i++)g.color('#ec7238').rod([i*span/11.5,h+1.95,z],[i*span/11.5,h,z+3.75*e],.085,4);
+    g.color('#722f24').box(0,h-.23,z+3.68*e,12,.26,.22);
+    g.color(white).box(e*1.3,0,front+.08,.24,h,.33);
+    g.color(trim).box(e*1.1,0,front+.24,.19,h,.3);
+    if(type===2||type===1&&e===side)windowAt(e*3.65,front);
+    // Curved saddle crest on the tall firewalls, brick coping over limewash.
+    const x=e*5.54, profile=type===2?[.2,.6,.93,1.6,2.65,2.85,2.65,1.6,.93,.6,.2]:[.1,2.08,.1];
+    const top=i=>[x,h+profile[i],z-3.6+7.2*i/(profile.length-1)];
+    for(let i=1;i<profile.length;i++){
+      const a=top(i-1),b=top(i);
+      g.color(white).quad2([x,h-.1,a[2]],[x,h-.1,b[2]],b,a);
+      g.color('#ad321c').rod(a,b,.16,5);
+    }
+    if(type===2){
+      g.color('#762920').box(x,0,z, .16,h, .3);
+      for(const j of [-1,1])g.color(trim).box(x,1.42,z+j*1.49,.18,1.45,1.27);
+      for(const j of [-1,1])g.color(white).box(x,1.98,z+j*1.49,.22,.09,1.3);
+    }
+  }
+  g.color(trim).box(0,0,front+.1,2.25,3,.24);
+  g.color('#7f291b').box(0,3,front+.25,2.4,.34,.18);
+  g.color('#d65328').box(0,h+1.9,front-3,2*span,.24,.27);
+  // Two projecting wings form a courtyard. A single wing leaves an open work yard.
+  for(const e of type===0?[-1,1]:type===1?[-side]:[]){
+    const x=3.65*e,y=h-.35;
+    g.color(plaster).pbr(.94).tex('stone').box(x,-.18,-2.85,3.72,y+.18,5.9);
+    g.color(white).quad2([x-1.86,y,.1],[x+1.86,y,.1],[x,y+1.35,.1],[x,y+1.35,.1]);
+    for(const j of [-1,1]){
+      g.color(roof).quad2([x,y+1.42,-6],[x,y+1.42,.55],[x+j*2.24,y,.55],[x+j*2.24,y,-6]);
+      g.color('#d5562d').rod([x,y+1.42,.55],[x+j*2.24,y,.55],.15);
+      g.color('#ab4830').box(x+1.76*j,0,.12,.21,y,.19);
+    }
+    windowAt(x,.1);
+  }
+  for(const e of [-1,1]){
+    g.color('#fc3817').pbr(.7,0,.28).cyl(e*1.35,h-1.02,front+.64,.34,.39,.86,8);
+    g.color('#ffbc42').cyl(e*1.35,h-1.25,front+.64,.065,.1,.26,5);
+  }
+}
+function fishingRack(g,net){
+  g.pbr(.87).tex('wood').color('#704023');
+  for(const x of [-2.3,2.3])g.box(x,-.2,0,.14,3.42,.15);
+  g.box(0,2.86,0,5.28,.14,.14);
+  for(let i=-5;i<=5;i++){
+    const x=i*.41,y=2.85-.48*(1-(i/5)**2);
+    if(net){
+      g.color('#1e6b68').rod([x,2.9,0],[x-.55,1.05,0],.028,3).rod([x-.55,2.9,0],[x,1.05,0],.028,3);
+      g.color(i%2?white:'#ff6918').pbr(.55,0,.15).cyl(x,y,.1,.175,.14,.3,6);
+    }else{
+      const t=2.7-.09*(i%3);
+      g.color('#473331').rod([x,2.9,0],[x,t,0],.018,3);
+      g.color(i%2?'#d2d6c9':'#dba85b').quad2([x,t,0],[x+.16,t-.4,.02],[x,t-.83,0],[x-.16,t-.4,-.02]);
+      g.color('#43342b').box(x,t-.24,.027,.068,.068,.042);
+      g.color('#aa6631').quad2([x,t-.77,0],[x+.17,t-1.04,0],[x,t-.99,0],[x-.17,t-1.04,0]);
+    }
+  }
+}
+function village({props,trk}){
+  const r=RNG(203);
+  for(const side of [-1,1]){
+    let i=0;
+    for(let s=1460+(side>0?6:0);s<2580;s+=s>=1800&&s<2250?18:24){
+      const lane=s>=1800&&s<2250;
+      if(s>2380&&s<2540 || !lane&&r()<.21)continue;
+      const type=([0,2,1,0,1,2,1,0,2,0,1][i++%11]+(side>0?1:0))%3, a=trk.at(s),yaw=a.yaw+side*Math.PI/2;
+      const q=trk.at(s,side*(a.hw+(lane?2.12:r.r(2.8,5.5))));
+      const g=props.g(q.x,q.z);
+      homestead(g.at(q.x,0,q.z,yaw),type,side,r);
+      if(type!==2){
+        const along=type===1?side*3.1:0;
+        const t=trk.at(s-side*along,side*(a.hw+1.58));
+        fishingRack(g.at(t.x,0,t.z,yaw),type===1);
+      }
+      g.at();
+    }
+  }
 }
 function shore({props,trk}){
   const r=RNG(203);
@@ -93,10 +169,7 @@ function shore({props,trk}){
       g.color(town?'#afae72':'#f2ce83').pbr(.95).tex('concrete');
       strip(()=>5,-.11,width,-.11);
       strip(width,-.11,t=>width(t)+16,-5);
-      if(town&&s%24==0&&r()<.8){
-        const q=trk.at(s,(a.hw+r.r(6.8,10))*e);
-        house(g.at(q.x,0,q.z,a.yaw+e*Math.PI/2),r);g.at();
-      }else if(r()<(town?.26:.09)){
+      if(!town&&r()<.09){
         const q=trk.at(s,(a.hw+r.r(5,10))*e);
         g.at(q.x,0,q.z,a.yaw).pbr(.95).tex('concrete');
         for(let j=-3;j<=3;j++)for(let k=0;k<2;k++){
@@ -150,7 +223,7 @@ export default {
     await tick('架設跨海大橋');
     buildSea(scene,(x,z)=>-10-4*Math.sin(x*.016+z*.03),{x0:-2400,x1:2400,z0:-2000,z1:2000,y:-4,step:50,shallow:'#00cdbf',deep:'#02549c',dd:14,env:.48});
     bridge(ctx);windsocks(ctx);gateway(ctx,53);gateway(ctx,1390);
-    shore(ctx);
+    shore(ctx);village(ctx);
     const update=turbines(ctx,pm);
     chevrons(props,signs,trk,1.18);
     props.build(scene,pm);signs.build(scene,signMaterial(1));
