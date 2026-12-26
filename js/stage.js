@@ -5,8 +5,8 @@ import { Track, roadMaterial, roadMesh, decalMesh, PlanarReflection } from './tr
 import { Glows, Batch, useSigns } from './world.js';
 
 /* Stage definition (default export of each stage-*.js):
- { id, name, en, route, shield, laps, desc,
-   track: { fillet|points, hw, widths, tunnels, lampGap, lampK, lampCol, lanes, redLine, wet, bank },
+ { id, name, en, route, shield, laps, desc, ambience, headlights, traffic,
+   track: { fillet|points, hw, widths, tunnels, lampGap, lampK, lampCol, lanes, fourLaneEnd, redLine, wet, bank, gusts, sand, easyMargin },
    sky: {...bakeSky options, disc}, light: { sun, sunK, shadow, hemiSky, hemiGround, hemiK, env, capture },
    fog: { color, density, falloff, base, max, sun, sunPow }, grade: {post.g overrides}, weather: 'rain'|'mist'|'clear', signs: 'city'|'jiufen',
    build: async (ctx) => ({ update(dt, t, camera, info), shots: [{from,to,look,look2,dur}] }) }

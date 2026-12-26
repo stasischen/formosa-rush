@@ -4,9 +4,17 @@
 
 **線上遊玩：<https://stasischen.github.io/formosa-rush/>**
 
-- **三條賽道**：雨夜的台北信義區、黃昏的九份山城、太魯閣清水斷崖
+- **四條賽道**：雨夜的台北信義區、黃昏的九份山城、太魯閣清水斷崖、晴天下的澎湖跨海大橋
 - **六台車**：雲豹 GT、藍鵲 RS、黑熊 V8、小黃 TAXI、花布甩尾號、藍色小發財
-- **三種模式**：環島巡迴賽（三站積分）、單場競速、計時挑戰（跟自己的幽靈車比）
+- **三種模式**：環島巡迴賽（四站積分）、單場競速、計時挑戰（跟自己的幽靈車比）
+
+## 第四站「澎湖」｜縣道 203
+
+全長約 4.33 公里，單場與巡迴各跑兩圈，計時挑戰三圈。穿過白拱後是約 1.36 公里的直線，適合使用氮氣。比賽期間封路，只有參賽車輛。
+
+- 橋上有三段側風。紅白風向袋和綠色箭頭會提前 110 公尺提示風吹的方向，黃牌亮起時向反方向稍微修正。「輕鬆」會代為修正。
+- 下橋後從四車道縮成兩車道，沿著石牆和紅瓦屋連續轉彎。海岸有五段薄沙，壓上去會揚沙，抓地力較低，輕打方向就能配合手煞車甩尾。
+- 巡迴每站按名次得 10、8、6、5、4、3 分。跑完澎湖才排總名次，同分以四站合計用時較短者勝。舊存檔的成績與已解鎖車輛會保留。
 
 ## 在本機執行
 
@@ -57,7 +65,7 @@ npm start        # 等同 python3 -m http.server 8080
 | `js/career.js`、`podium.js` | 獎牌、解鎖、存檔；頒獎台 |
 | `js/perf.js` | 自動畫質：跑不動就降解析度，有餘裕再調回來 |
 | `js/game.js`、`js/physics.js`、`js/assist.js` | 比賽規則、鏡頭、駕駛物理、對手 AI、駕駛輔助 |
-| `js/stage-taipei.js`、`stage-jiufen.js`、`stage-taroko.js`、`taroko-kit.js` | 三條賽道（`taroko-kit.js` 是太魯閣的岩壁、燕子口與樹），格式說明在 `js/stage.js` |
+| `js/stage-taipei.js`、`stage-jiufen.js`、`stage-taroko.js`、`stage-penghu.js`、`taroko-kit.js` | 四條賽道（`taroko-kit.js` 是太魯閣的岩壁、燕子口與樹），格式說明在 `js/stage.js` |
 | `js/cars.js`、`car-body.js`、`livery.js`、`carmesh.js` | 車輛、轎車與掀背車身、塗裝、跑車網格 |
 | `js/textures.js`、`props.js`、`people.js`、`world.js`、`track.js` | 表面材質、道具、路人、地形、路面 |
 | `js/sky.js`、`post.js`、`fx.js` | 天空、後製、特效 |
@@ -71,8 +79,9 @@ npm start        # 等同 python3 -m http.server 8080
 
 ```sh
 npm install && npx playwright install chromium
-npm test             # 三條賽道各跑完一整場
-npm run test:tour    # 三站巡迴賽與積分
+npm test             # 四條賽道各跑完一整場
+npm run test:tour    # 四站巡迴賽、舊紀錄與積分
+npm run test:penghu  # 六車輕鬆輔助、側風與前三站過線時間（Node 22.15 以上）
 npm run test:time    # 計時挑戰與幽靈車
 npm run test:touch   # 模擬手機多點觸控
 npm run test:career  # 獎牌、解鎖與存檔規則
