@@ -15,10 +15,11 @@ export class PlayerCar {
     this.nitroOn = inp.nitro && this.nitro > 0 && V > 6 && !this.lock; if (this.nitroOn) this.nitro = Math.max(0, this.nitro - dt / (3.6 * d.nitro)); const T = this.top * (this.nitroOn ? 1.17 : 1);
     let a = 0; if (inp.gas > 0 && vf > -1) a = 13.4 * d.acc * inp.gas * Math.pow(clamp(1 - V / T, 0, 1), .85) * (this.shiftT > 0 ? .25 : 1); if (this.nitroOn) a += 10; if (V > T) a -= (V - T) * 1.4; a -= .22 + V * V * .00042; if (inp.gas < .05) a -= 1.6 + V * .035; if (this.draft > 0) a += 2.6 * this.draft;
     a -= 5.6 * L.gr * Math.cos(angDiff(this.yaw, Math.atan2(L.tx, L.tz))) ; if (this.lock) a = -V * 4;
-    const aLat = 23.5 * d.grip * (this.brk ? .93 : 1);
+    const sandy = this.trk.sandAt(L.s,L.lat);
+    const aLat = 23.5 * d.grip * (this.brk ? .93 : 1) * (sandy ? .86 : 1);
     // drift entry: tap the handbrake while steering
     const off = Math.abs(angDiff(V > 4 ? Math.atan2(this.vx, this.vz) : this.yaw, Math.atan2(L.tx, L.tz)));
-    if (!this.drift && off < .8 && this.hitCd <= 0 && inp.drift && Math.abs(st) > .22 && V > 15) { this.drift = Math.sign(st); this.driftT = 0; this.neutral = 0; this.beta = clamp(-vs / Math.max(V, 1), -.2, .2); this.events.push(['drift']); }
+    if (!this.drift && off < .8 && this.hitCd <= 0 && inp.drift && Math.abs(st) > (sandy ? .16 : .22) && V > 15) { this.drift = Math.sign(st); this.driftT = 0; this.neutral = 0; this.beta = clamp(-vs / Math.max(V, 1), -.2, .2); this.events.push(['drift']); }
     if (this.drift) {
       const q = this.drift, into = st * q; this.driftT += dt; this.neutral = into < .06 && !inp.drift ? this.neutral + dt : 0; const bt = clamp(.40 + .30 * into + (inp.drift ? .1 : 0), .1, .78); this.beta = damp(this.beta, q * bt, 4.2, dt);
       let th = Math.atan2(this.vx, this.vz); const wv = q * (aLat * .98 / Math.max(V, 9)) * clamp(.52 + .62 * into, -.12, 1.16); th -= wv * dt; let sp = V + (a * .86 - 2.5 * Math.abs(this.beta) / d.drift - (inp.brake > .1 ? 13 : 0)) * dt; sp = Math.max(0, sp); this.vx = Math.sin(th) * sp; this.vz = Math.cos(th) * sp; const ty = th - this.beta; this.w = -angDiff(ty, this.yaw) * 7; this.yaw -= this.w * dt; this.slip = Math.abs(this.beta); this.nitro = Math.min(1, this.nitro + dt * .115 * d.nitro * d.drift * Math.abs(this.beta) / .5);
@@ -30,6 +31,10 @@ export class PlayerCar {
       w = clamp(w, -wm * 1.1, wm * 1.1); if (off > 1.0 && V < 16 && inp.gas > .3) w -= clamp(angDiff(Math.atan2(L.tx, L.tz), this.yaw), -1, 1) * 1.7; this.w = damp(this.w, w, 11, dt); this.yaw -= this.w * dt; const th = Math.atan2(this.vx, this.vz); if (this.beta) { this.beta = damp(this.beta, 0, 4, dt); if (V > 5) this.yaw += angDiff(th, this.yaw) * (inp.align || 2.2) * Math.min(1, Math.abs(this.beta) * 5) * dt; if (Math.abs(this.beta) < .01) this.beta = 0; }
       // rotate basis, then bleed sideways speed within the tyre budget and hand most of it to forward motion
       fx = Math.sin(this.yaw); fz = Math.cos(this.yaw); const nx = Math.sin(this.yaw + this.w * dt) * vf + -Math.cos(this.yaw + this.w * dt) * vs, nz = Math.cos(this.yaw + this.w * dt) * vf + Math.sin(this.yaw + this.w * dt) * vs; vf = nx * fx + nz * fz; vs = nx * -fz + nz * fx; const dv = clamp(vs * 10, -aLat * 1.25, aLat * 1.25) * dt; const e0 = Math.hypot(vf, vs); vs = Math.abs(dv) > Math.abs(vs) ? 0 : vs - dv; if (vf > 4) vf = Math.sqrt(Math.max(0, e0 * e0 - vs * vs)) - Math.abs(dv) * .045; this.vx = fx * vf + -fz * vs; this.vz = fz * vf + fx * vs; this.slip = Math.abs(vs) / Math.max(V, 8); this.ax = -this.w * vf;
+    }
+    if (this.trk.def.gusts) {
+      const shift = this.trk.wind(L.s,V)*dt;
+      this.x -= L.tz*shift; this.z += L.tx*shift;
     }
     this.x += this.vx * dt; this.z += this.vz * dt; this.trk.locate(this.x, this.z, L.i, L); this.collideRail(dt); this.y = L.y; const v1 = Math.hypot(this.vx, this.vz); this.az = damp(this.az, (v1 - v0) / dt, 10, dt); this.v = this.vx * Math.sin(this.yaw) + this.vz * Math.cos(this.yaw);
   }
@@ -50,7 +55,7 @@ export class Rival {
     // look ahead for anything slower and choose a side
     let blocked = null, bd = 99; const scan = (o, w) => { const g = mod(o.total - this.total + T.length / 2, T.length) - T.length / 2; if (g > 0 && g < 10 + this.v * .75 && o.v < this.v + 3) { const lt = Math.abs(o.lat - lerp(this.lat, tl, .5)); if (lt < w && g < bd) { bd = g; blocked = o; } } }; for (const o of all) if (o !== this) scan(o, 2.7); for (const o of traffic) scan(o, o.w + 1.5); scan(player, 2.5);
     if (blocked) { const w = (blocked.w || 1.2) + 1.65; const R = blocked.lat + w, Lf = blocked.lat - w; const okR = R < lim, okL = Lf > -lim; tl = okR && (!okL || Math.abs(R - tl) < Math.abs(Lf - tl)) ? R : okL ? Lf : tl; if (bd < 7 && Math.abs(blocked.lat - this.lat) < 1.9) vt = Math.min(vt, blocked.v * .97); }
-    tl = clamp(tl, -lim, lim); const acc = this.v < vt ? 13 * this.def.acc * Math.pow(clamp(1 - this.v / (top * 1.07), 0, 1), .85) + (this.boost > 0 ? 7 : 0) : -21; this.brk = this.v > vt + 1.5; const nv = this.v + acc * dt; const az = acc; this.v = acc > 0 ? Math.min(nv, vt) : Math.max(nv, vt); const mlv = clamp(this.v * .16, 0, 6.5); const want = clamp((tl - this.lat) * 1.5, -mlv, mlv); this.lv = damp(this.lv, want, 4.2, dt); this.lat = this.lat + this.lv * dt; if (Math.abs(this.lat) > lim) { this.lat = Math.sign(this.lat) * lim; this.lv *= -.3; }
+    tl = clamp(tl, -lim, lim); const acc = this.v < vt ? 13 * this.def.acc * Math.pow(clamp(1 - this.v / (top * 1.07), 0, 1), .85) + (this.boost > 0 ? 7 : 0) : -21; this.brk = this.v > vt + 1.5; const nv = this.v + acc * dt; const az = acc; this.v = acc > 0 ? Math.min(nv, vt) : Math.max(nv, vt); const mlv = clamp(this.v * .16, 0, 6.5); const want = clamp((tl - this.lat) * 1.5, -mlv, mlv); this.lv = damp(this.lv, want, 4.2, dt); this.lat = this.lat + this.lv * dt; if(T.def.gusts) this.lat += T.wind(s,this.v)*dt; if (Math.abs(this.lat) > lim) { this.lat = Math.sign(this.lat) * lim; this.lv *= -.3; }
     this.total += this.v * dt / Math.max(.5, 1 - T.k[i] * this.lat); const p = T.at(this.total, this.lat, this.p); const kk = T.k[i]; const tslip = clamp(kk * this.v * this.v / 21, -1, 1) * (Math.abs(kk) > 1 / 60 ? .42 : .1); this.slip = damp(this.slip, tslip, 4, dt); this.spin = damp(this.spin, 0, 2.2, dt); p.yaw = p.yaw - Math.atan2(this.lv, Math.max(this.v, 6)) * .9 - this.slip + this.spin; this.ax = -kk * this.v * this.v; this.az = az; let g = 1; while (g < 6 && this.v > GEARS[g]) g++; this.gear = g; this.rpm = clamp(.3 + .7 * (this.v - GEARS[g - 1] * .62) / (GEARS[g] - GEARS[g - 1] * .62), .15, 1);
   }
 }

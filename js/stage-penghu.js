@@ -88,9 +88,9 @@ function shore({props,trk}){
     const a=trk.at(s),g=props.g(a.x,a.z),town=s<2600;
     for(const e of [-1,1]){
       const pt=(t,l,y)=>{const q=trk.at(t,l*e);return [q.x,y,q.z]};
-      const width=t=>(town?30:16)+4*Math.sin(t*.046+e);
+      const width=t=>(t<2600?30:16)+4*Math.sin(t*.046+e);
       const strip=(l,h,m,k)=>g.quad2(pt(s,l(s),h),pt(s+8,l(s+8),h),pt(s+8,m(s+8),k),pt(s,m(s),k));
-      g.color(town?'#afae72':'#f2ce83').pbr(.95).tex('stone');
+      g.color(town?'#afae72':'#f2ce83').pbr(.95).tex('concrete');
       strip(()=>5,-.11,width,-.11);
       strip(width,-.11,t=>width(t)+16,-5);
       if(town&&s%24==0&&r()<.8){
@@ -138,7 +138,7 @@ function bridge({trk,props}){
 export default {
   id:'penghu', name:'澎湖', en:'Penghu', route:'縣道 203', shield:'c203', laps:2,
   desc:'穿過澎湖跨海大橋白拱，留意側風。收油切入漁村連彎，再沿沙岸甩尾。',
-  track:{fillet:route, hw:8.5, widths:[[.35,.615,5.9],[.62,.958,7]], lanes:4, fourLaneEnd:1430, lampK:0, lampGap:40, bank:0, asphalt:1.6},
+  track:{fillet:route, hw:8.5, widths:[[.35,.615,5.9],[.62,.958,7]], lanes:4, fourLaneEnd:1430, gusts, sand:[[2640,2740],[2920,3030],[3260,3350],[3460,3540],[3830,3935]], lampK:0, lampGap:40, bank:0, asphalt:1.6},
   sky:{sun:new THREE.Vector3(.48,.58,-.85),sunCol:'#ffde94',zenith:'#0358b4',mid:'#279ee6',horizon:'#ffe8bd',ground:'#82959a',
     cloudLit:'#fff6de',cloudShade:'#98badb',cloudAmb:'#deecff',cover:.43,dens:3.7,base:920,thick:1240,cirrus:.22,disc:75,sunGlow:.47,seed:5.8},
   light:{sun:'#ffdf9e',sunK:4.3,shadow:true,hemiSky:'#e2f2ff',hemiGround:'#c8ab89',hemiK:.65,env:.8},
