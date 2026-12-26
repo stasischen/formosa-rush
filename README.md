@@ -2,7 +2,7 @@
 
 台灣主題的 3D 賽車遊戲，直接在瀏覽器裡玩，不需要安裝或建置。
 
-**線上遊玩：<https://stasischen.github.io/formosa-rush/>**
+**線上遊玩：<https://stasischen.github.io/mini-games/games/formosa-rush/>**
 
 - **四條賽道**：雨夜的台北信義區、黃昏的九份山城、太魯閣清水斷崖、晴天下的澎湖跨海大橋
 - **六台車**：雲豹 GT、藍鵲 RS、黑熊 V8、小黃 TAXI、花布甩尾號、藍色小發財
@@ -95,11 +95,13 @@ npm run test:assist  # 比較各級駕駛輔助的撞牆次數與名次
 
 ## 發布
 
-合併到 `main` 後，GitHub Actions 會自動把遊戲發布到 GitHub Pages。只發布 `index.html`、`css/`、`js/`（不含開發用的 `stage-test.js`）和 `vendor/`，清單在 `tools/build-site.sh`。
+公開版由 mini-games 發布。本 repo 更新後，請到 mini-games 執行 `tools/sync-formosa-rush.sh` 同步。
+
+合併到 `main` 後，GitHub Actions 會執行 `tools/build-site.sh`，只把舊網址的轉址頁（`index.html` 和 `404.html`）發布到 GitHub Pages。
 
 第一次使用前，要在 Settings > Pages 把 Source 設成 **GitHub Actions**。也可以到 Actions 頁手動執行「Deploy to GitHub Pages」。
 
-遊戲放在 `/formosa-rush/` 子路徑下，所以程式裡的資源一律用相對路徑，不要用 `/` 開頭。
+遊戲放在 `/mini-games/games/formosa-rush/` 子路徑下，所以程式裡的資源一律用相對路徑，不要用 `/` 開頭。
 
 ## 已知狀況
 
