@@ -23,6 +23,9 @@ export class Pilot {
     // fastest sideways speed that can still be stopped before the barrier with the grip the bend leaves over
     const kk = [k, T.k[T.at(L.s + V * .6, 0).i], T.k[T.at(L.s + V * .95, 0).i]]; const most = d => { const x = Math.max(0, room - d * (L.lat + vl * .2)), a = Math.max(1.5, grip - V * V * Math.max(0, ...kk.map(q => -d * q))); return Math.min(x * 1.4, Math.sqrt(1.2 * a * x)); }, hi = most(1), lo = -most(-1); c.align = easy ? 4 : 3;
     if (!easy) { const over = vl > hi ? hi - vl : vl < lo ? lo - vl : 0; if (over && V > 8) c.steer = clamp(c.steer + clamp(3 * over / V / have, -1.3, 1.3) * (p.drift ? .6 : 1), -1, 1); return c; }
+    // At a sand exit the tyres recover before the drift angle has faded.
+    // Ease the alignment rate to avoid snapping across the opposite lane.
+    if (p.beta && T.def.sand?.some(([,end]) => L.s >= end - 20 && L.s <= end + 70)) c.align = 3.5;
     // lane keeping: a damped slide towards the wanted distance from the centre line, on top of the road's own bend.
     // Sideways speed is capped and fades out near the barrier, so holding a direction never ends in the wall.
     const s = inp.steer, ty = Math.atan2(L.tx, L.tz), off = angDiff(V > 5 ? Math.atan2(p.vx, p.vz) : p.yaw, ty);

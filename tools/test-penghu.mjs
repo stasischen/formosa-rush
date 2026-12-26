@@ -35,3 +35,23 @@ for(const id of [...Object.keys(baseline),'penghu']){
     console.log(id,car.id,frames,'peak km/h',Math.round(peak*3.6),'at',Math.round(at));
   }
 }
+
+// Hold the handbrake through the left bend, then let easy steering recover.
+// The original 50 ms mobile step could throw the car into the right rail at 3397 m.
+const coast = new Track((await import('../js/stage-penghu.js')).default.track);
+for (const fps of [20, 30, 60]) for (const lat of [-2, 0, 2]) {
+  const p = new PlayerCar(CARS[0], coast), pilot = new Pilot(p, coast);
+  p.reset(3240, lat);
+  p.vx = p.loc.tx * 54; p.vz = p.loc.tz * 54;
+  let slid = false;
+  for (let i = 0; i < 8 * fps && p.loc.s < 3440; i++) {
+    const drift = p.loc.s > 3265 && p.loc.s < 3305;
+    const c = pilot.drive({ gas: 1, steer: 0, brake: 0, drift }, 'easy', 1 / fps);
+    for (let j = 0; j < 120 / fps; j++) {
+      p.step(1 / 120, c);
+      if (p.drift) slid = true;
+      assert.equal(p.scrape, 0, 'sand exit rail at ' + p.loc.s);
+    }
+  }
+  assert(slid && p.loc.s >= 3440);
+}
