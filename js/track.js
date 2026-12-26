@@ -18,6 +18,20 @@ export class Track {
     this.cell = 40; this.hash = new Map(); for (let i = 0; i < N; i += 2) { const k = this.hk(this.x[i], this.z[i]); (this.hash.get(k) || this.hash.set(k, []).get(k)).push(i); }
     this.racingLine();
   }
+  sandAt(s,lat) {
+    const x=s+lat*2;
+    return this.def.sand?.some(([a,b])=>x>=a&&x<=b) ?? false;
+  }
+  gustAt(s,lead=0) {
+    return this.def.gusts?.find(([a,b])=>s>=a-lead&&s<b);
+  }
+  // Lateral drift in m/s, with smooth entry and exit. Positive means right.
+  wind(s,speed) {
+    const gust=this.gustAt(s);
+    if(!gust)return 0;
+    const [a,b,dir]=gust;
+    return dir*1.15*sstep(0,28,Math.min(s-a,b-s))*sstep(5,40,speed);
+  }
   smoothArr(a, r, it = 2) { const N = a.length; for (let q = 0; q < it; q++) { const b = a.slice(); for (let i = 0; i < N; i++) { let s = 0; for (let k = -r; k <= r; k++)s += b[(i + k + N) % N]; a[i] = s / (2 * r + 1); } } }
   hk(x, z) { return Math.floor(x / this.cell) * 7919 + Math.floor(z / this.cell); }
   // nearest sample anywhere; returns [distance, index, signed lateral (+ = right)]
@@ -85,12 +99,18 @@ export function roadMaterial(trk, reflect) {
       else if(vD.z<.5){
         float dash=step(fract(sL/10.),.42);
         float cy=max(ln(x,.14,.055),ln(x,-.14,.055)); float ed=ln(abs(x),hw-.42,.075);
-        paint=ed; if(uTone.y>2.5) paint=max(paint,ln(abs(x),hw*.5-.1,.06)*dash);
+        paint=ed; if(uTone.y>2.5${d.fourLaneEnd ? ' && sL < '+d.fourLaneEnd.toFixed(1) : ''}) paint=max(paint,ln(abs(x),hw*.5-.1,.06)*dash);
         pc=mix(vec3(.72),vec3(.80,.47,.05),step(.001,cy)*step(abs(x),.4)); paint=max(paint,cy);
         float rd=ln(abs(x),hw-.13,.06)*uRed; pc=mix(pc,vec3(.62,.02,.02),step(.01,rd)); paint=max(paint,rd);
         float st=step(sL,1.1)+step(uLen-1.1,sL); if(st>.5){ vec2 q=floor(vec2(x,sL+uLen*step(sL,uLen*.5))*1.8); paint=1.; pc=vec3(mod(q.x+q.y,2.)<.5?.75:.02); }
       } else { vec2 q=vD.xy; paint=vD.z>1.5?step(.5,fract(q.x)):textureLod(uDec,q,max(0.,log2(max(length(dFdx(q)),length(dFdy(q)))*1024.)-.5)).r; paint=smoothstep(.3,.7,paint); pc=vec3(.74); if(paint*wear<.05)discard; }
       paint*=wear; col=mix(col,pc*(.8+.3*grain),paint);
+      ${d.sand ? `float beach=sL+2.*x+(n2.g-.5)*7.;
+      if(${d.sand.map(([a,b])=>`(beach>=${a.toFixed(1)} && beach<=${b.toFixed(1)})`).join(' || ')}){
+        float streak=.5+.5*sin(beach*.79+5.*n3.g);
+        float cover=clamp(.10+.72*n2.g+.26*streak-.28*wheel,.12,.86);
+        col=mix(col,vec3(.79,.55,.245)*(.52+.64*grain+.24*n3.a),cover);
+      }` : ''}
       gPud=0.; gWet=0.;
       ${wet ? `gWet=1.; gPud=smoothstep(.50,.66,n3.a*.75+n2.g*.28)*(1.-tn); col*=mix(.62,.42,gPud);` : ''}
       diffuseColor.rgb=col; vec2 e=vec2(1./256.,0.); float hx=texture2D(uN,p*.9+e.xy).r-grain, hz=texture2D(uN,p*.9+e.yx).r-grain; float nf=exp(-length(vViewPosition)*.05); gN=normalize(vec3(-hx*.8*nf*(1.-gPud)*(1.-.6*paint),1.,-hz*.8*nf*(1.-gPud)*(1.-.6*paint)));`)
@@ -106,7 +126,7 @@ export function roadMaterial(trk, reflect) {
         float fr=.045+.955*pow(1.-max(dot(V,vec3(0.,1.,0.)),0.),4.2); outgoingLight=mix(outgoingLight,outgoingLight*.55+rc,clamp(fr*mix(.46,1.25,gPud)+.03,0.,1.)*(1.-paint*.35)); }` : ''}
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'road' + wet; return m;
+  m.customProgramCacheKey = () => 'road' + wet + JSON.stringify([d.fourLaneEnd,d.sand]); return m;
 }
 
 export function roadMesh(trk, mat) {

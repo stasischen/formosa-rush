@@ -1,4 +1,4 @@
-// Compares driving-help levels with clumsy thumbs (full left / full right / nothing, late reactions): node tools/test-assist.mjs <stage 0-2> <car 0-5> x 0 0 race
+// Compares driving-help levels with clumsy thumbs (full left / full right / nothing, late reactions): node tools/test-assist.mjs <stage 0-3> <car 0-5> x 0 0 race
 import {chromium} from 'playwright';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');const mt={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
 const srv=http.createServer((q,r)=>{const p=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(p.endsWith('/')?p+'index.html':p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':mt[path.extname(p)]||'text/html'});r.end(d)})});await new Promise(r=>srv.listen(0,r));

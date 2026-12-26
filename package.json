@@ -6,7 +6,8 @@
   "description": "狂飆福爾摩沙：台灣主題的瀏覽器 3D 賽車遊戲",
   "scripts": {
     "start": "python3 -m http.server 8080",
-    "test": "mkdir -p out && node tools/test-race.mjs 0 0 out/taipei 0 0 race && node tools/test-race.mjs 1 0 out/jiufen 0 0 race && node tools/test-race.mjs 2 0 out/taroko 0 0 race",
+    "test": "mkdir -p out && node tools/test-race.mjs 0 0 out/taipei 0 0 race && node tools/test-race.mjs 1 0 out/jiufen 0 0 race && node tools/test-race.mjs 2 0 out/taroko 0 0 race && node tools/test-race.mjs 3 0 out/penghu 0 0 race",
+    "test:penghu": "node tools/test-penghu.mjs",
     "test:tour": "mkdir -p out && node tools/test-tour.mjs 0 0 out/tour 0 0 tour",
     "test:time": "mkdir -p out && node tools/test-timetrial.mjs 1 0 out/time 0 0 time",
     "test:career": "node tools/test-career.mjs",

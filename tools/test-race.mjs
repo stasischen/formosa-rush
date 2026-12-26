@@ -1,4 +1,4 @@
-// Drives one whole race with rendering stubbed: node tools/test-race.mjs <stage 0-2> <car 0-5> <output prefix> 0 <quality 0-2> race
+// Drives one whole race with rendering stubbed: node tools/test-race.mjs <stage 0-3> <car 0-5> <output prefix> 0 <quality 0-2> race
 import {chromium} from 'playwright';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');const mt={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
 const srv=http.createServer((q,r)=>{const p=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(p.endsWith('/')?p+'index.html':p,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':mt[path.extname(p)]||'text/html'});r.end(d)})});await new Promise(r=>srv.listen(0,r));

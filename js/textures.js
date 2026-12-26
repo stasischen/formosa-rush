@@ -5,7 +5,7 @@ const rng = s => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^
 const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 
 // ---- tileable building blocks over an N x N field
-class Field {
+export class Field {
   constructor(N) { this.N = N; }
   make(v = 0) { return new Float32Array(this.N * this.N).fill(v); }
   // value noise with independent x / y frequencies, added into out
