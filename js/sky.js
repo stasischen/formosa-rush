@@ -48,7 +48,11 @@ export async function bakeSky(renderer, s, quality = 1) {
     uCl: { value: k(s.cloudLit, s.ck ?? 1) }, uCs: { value: k(s.cloudShade, s.ck ?? 1) }, uAmb: { value: k(s.cloudAmb, s.ck ?? 1) }, uC: { value: new THREE.Vector4(s.cover, s.dens ?? 3, s.base ?? 1100, s.thick ?? 1300) }, uGlow: { value: new THREE.Vector4(...k(s.glow || '#000', s.glowK ?? 1).toArray(), s.glowF ?? 9) }, uCirrus: { value: s.cirrus ?? 0.5 }, uRes: { value: new THREE.Vector2(W, H) }, uSeed: { value: s.seed ?? 0 } } });
   const sc = new THREE.Scene(), cam = new THREE.Camera(), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); q.frustumCulled = false; sc.add(q);
   const S = quality >= 1 ? 8 : 3; rt.scissorTest = true; const ac = renderer.autoClear; renderer.autoClear = false;
-  for (let i = 0; i < S; i++) { rt.scissor.set(0, i * H / S, W, H / S); renderer.setRenderTarget(rt); renderer.render(sc, cam); renderer.setRenderTarget(null); if (i % 2) await nextFrame(); }
+  // Low quality splits 512 rows three ways. Rounding position and height
+  // separately leaves an unpainted latitude across the sky.
+  for (let i = 0; i < S; i++) {
+    const y = Math.floor(i * H / S);
+    rt.scissor.set(0, y, W, Math.floor((i + 1) * H / S) - y); renderer.setRenderTarget(rt); renderer.render(sc, cam); renderer.setRenderTarget(null); if (i % 2) await nextFrame(); }
   renderer.autoClear = ac; rt.scissorTest = false; rt.scissor.set(0, 0, W, H); mat.dispose(); q.geometry.dispose();
   rt.texture.mapping = THREE.EquirectangularReflectionMapping; return rt;
 }
