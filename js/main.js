@@ -1,3 +1,4 @@
+import './locale.js';
 const { t: tr } = MGI18N;
 // Boot, screens, frame loop, quality control.
 import { THREE, U, clamp, lerp, damp, sstep, mod, nextFrame } from './core.js';

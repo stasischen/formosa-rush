@@ -1,6 +1,7 @@
+import { labelWidth } from './locale.js';
 const { t: tr } = MGI18N;
 // World scaffolding shared by the three stages: batched props, glows, foliage, terrain, sea, signage.
-import { labelWidth, THREE, Geo, propMaterial, RNG, clamp, lerp, sstep, mod, noise2, fbm2, ridge2, U, FOG_FN, NOISE_GLSL, noiseTexture, glowTexture, cv, canvasTex, TC, KAI, LUB, SER, LAT } from './core.js';
+import { THREE, Geo, propMaterial, RNG, clamp, lerp, sstep, mod, noise2, fbm2, ridge2, U, FOG_FN, NOISE_GLSL, noiseTexture, glowTexture, cv, canvasTex, TC, KAI, LUB, SER, LAT } from './core.js';
 import { groundArray } from './textures.js';
 
 export class Batch { // merges props into cells so the frustum can cull them

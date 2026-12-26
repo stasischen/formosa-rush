@@ -1,3 +1,4 @@
+import './locale.js';
 const { t: tr } = MGI18N;
 // Procedural surface textures: tileable detail layers (albedo, normal, roughness) packed in texture arrays.
 import * as THREE from 'three';

@@ -1,6 +1,7 @@
+import { labelWidth } from './locale.js';
 const { t: tr } = MGI18N;
 // Qingshui Cliff: provincial highway 9 above the Pacific, then the marble gorge of Taroko and back.
-import { labelWidth, THREE, U, Geo, propMaterial, RNG, clamp, lerp, mod, sstep, damp, noise2, fbm2, ridge2, noiseTexture, glowTexture, FOG_FN, cv, canvasTex, TC, KAI, LAT } from './core.js';
+import { THREE, U, Geo, propMaterial, RNG, clamp, lerp, mod, sstep, damp, noise2, fbm2, ridge2, noiseTexture, glowTexture, FOG_FN, cv, canvasTex, TC, KAI, LAT } from './core.js';
 import { Batch, plant, buildTerrain, buildSea, ridges, signAtlas, signMaterial, instances } from './world.js';
 import * as P from './props.js';
 import { groundArray } from './textures.js';

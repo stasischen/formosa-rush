@@ -1,3 +1,4 @@
+import './locale.js';
 const { t: tr } = MGI18N;
 // Instrument cluster: brushed-metal rev counter with a lit sweep, digital speed and a gear window.
 // The face is painted once per size; only the light, needle and digits are redrawn.

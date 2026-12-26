@@ -1,3 +1,4 @@
+import './locale.js';
 const { t: tr } = MGI18N;
 // Stage: 九份暮色 — county road 102 from the coast up to the lantern-lit hill town and back at dusk.
 import { THREE, Geo, propMaterial, RNG, clamp, lerp, sstep, mod, noise2, fbm2, ridge2, U, noiseTexture } from './core.js';

@@ -1,3 +1,4 @@
+import './locale.js';
 const { t: tr } = MGI18N;
 // Loads a stage definition: sky, light, fog, road, reflections, then the stage's own scenery.
 import { THREE, U, clamp, nextFrame } from './core.js';

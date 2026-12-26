@@ -1,6 +1,7 @@
+import { labelWidth } from './locale.js';
 const { t: tr } = MGI18N;
 // Hand-drawn wraps. Canvas layout (2048x2048): left flank 0-512, right flank 512-1024, top view 1024-1984.
-import { labelWidth, THREE, cv, canvasTex, RNG, TC, LUB, KAI, LAT } from './core.js';
+import { THREE, cv, canvasTex, RNG, TC, LUB, KAI, LAT } from './core.js';
 const S = 2048 / 4.8; // px per metre along the car
 
 function peony(x, cx, cy, r, tone, rnd) {

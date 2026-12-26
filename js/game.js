@@ -1,3 +1,4 @@
+import './locale.js';
 const { t: tr } = MGI18N;
 // One race: grid, traffic, pickups, scoring, camera and effects.
 import { THREE, Geo, RNG, clamp, lerp, damp, mod, angDiff, sstep, U } from './core.js';

@@ -1,3 +1,4 @@
+import './locale.js';
 // In qps the complete sentence already has brackets. Avoid nesting the
 // brackets of translated names inside it, including in aria-labels.
 const tr = (key, args) => MGI18N.t(key, MGI18N.lang === 'qps' && args

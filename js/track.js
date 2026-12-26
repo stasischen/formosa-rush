@@ -1,6 +1,7 @@
+import { labelWidth } from './locale.js';
 const { t: tr } = MGI18N;
 // Track centreline, queries, racing line, road surface shader, barriers.
-import { labelWidth, THREE, clamp, lerp, mod, sstep, U, noiseTexture, cv, canvasTex, TC, LAT, FOG_FN } from './core.js';
+import { THREE, clamp, lerp, mod, sstep, U, noiseTexture, cv, canvasTex, TC, LAT, FOG_FN } from './core.js';
 
 export class Track {
   constructor(def) {

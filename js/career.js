@@ -1,3 +1,4 @@
+import './locale.js';
 const { t: tr } = MGI18N;
 // What the player has earned: medals, unlocked cars, difficulty levels and personal bests. No drawing here.
 export const TIERS = MGI18N.get('career.tiers');

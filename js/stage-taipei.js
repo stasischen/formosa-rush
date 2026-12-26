@@ -1,6 +1,7 @@
+import { labelWidth } from './locale.js';
 const { t: tr } = MGI18N;
 // Stage 1 — 信義不夜城: a wet night circuit through Taipei under the 101 tower.
-import { labelWidth, THREE, Geo, propMaterial, RNG, clamp, lerp, mod, sstep, noise2, U, cv, canvasTex, TC, LUB, KAI, LAT } from './core.js';
+import { THREE, Geo, propMaterial, RNG, clamp, lerp, mod, sstep, noise2, U, cv, canvasTex, TC, LUB, KAI, LAT } from './core.js';
 import * as W from './world.js';
 import * as P from './props.js';
 

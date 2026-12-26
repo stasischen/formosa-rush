@@ -147,6 +147,7 @@ MGI18N.add('formosa-rush', 'zh-Hant', {
   'key.up': "↑",
   'key.w': "W",
   'list.separator': "，",
+  'loadError': "遊戲尚未載入完成，請連上網路後重新整理。",
   'load.clouds': "堆疊雲層",
   'load.lights': "點亮街燈",
   'load.road': "鋪設賽道",

@@ -1,3 +1,4 @@
+import './locale.js';
 const { t: tr } = MGI18N;
 // County Road 203 – distances along the road are in metres.
 import { THREE, Geo, propMaterial, RNG, cv, canvasTex, SER } from './core.js';

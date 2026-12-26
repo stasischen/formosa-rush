@@ -1,7 +1,8 @@
+import { labelWidth } from './locale.js';
 const { t: tr } = MGI18N;
 // Procedural road cars. A body is two implicit shells (lower body and cabin) described by a few curves; panels, glass
 // and lamps are patches laid on those shells, so every highlight comes from the exact surface normal and not from the mesh.
-import { labelWidth, THREE, Geo, clamp, lerp, cv, canvasTex, TC, LUB, LAT } from './core.js';
+import { THREE, Geo, clamp, lerp, cv, canvasTex, TC, LUB, LAT } from './core.js';
 
 const curve = pts => { // natural cubic spline through [x, y], straight beyond the ends
   const n = pts.length, X = pts.map(p => p[0]), Y = pts.map(p => p[1]), m = new Array(n).fill(0), u = new Array(n).fill(0);

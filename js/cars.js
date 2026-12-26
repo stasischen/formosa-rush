@@ -1,3 +1,4 @@
+import './locale.js';
 const { t: tr } = MGI18N;
 // Vehicles: the GT body (two detail levels), the little blue truck, and Taiwanese traffic.
 import { THREE, Geo, propMaterial, clamp, lerp, damp, RNG, NOISE_GLSL, cv, canvasTex, TC, LUB, LAT } from './core.js';

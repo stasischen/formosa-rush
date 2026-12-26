@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { detailArray, DET, DET_SIZE } from './textures.js';
 export { THREE };
 
-// Preserve the original artwork exactly. Longer labels must fit the same atlas cells.
-export const labelWidth = pixels => MGI18N.lang === 'zh-Hant' ? undefined : pixels;
+// Older localized renderers still import this name here.
+export { labelWidth } from './locale.js';
 
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 export const lerp = (a, b, t) => a + (b - a) * t;

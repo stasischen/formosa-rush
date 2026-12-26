@@ -1,6 +1,7 @@
+import { labelWidth } from './locale.js';
 const { t: tr } = MGI18N;
 // Street furniture and architecture kits: facades, temples, barriers, lamps, gantries, people.
-import { labelWidth, THREE, Geo, RNG, clamp, lerp, mod, cv, canvasTex, TC, KAI, LUB, LAT, noise2 } from './core.js';
+import { THREE, Geo, RNG, clamp, lerp, mod, cv, canvasTex, TC, KAI, LUB, LAT, noise2 } from './core.js';
 import { MAT, noiseTexture } from './core.js';
 import { normalAtlas } from './textures.js';
 import { signAtlas } from './world.js';
