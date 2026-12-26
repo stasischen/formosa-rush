@@ -289,6 +289,7 @@ export default {
     const v=(s,l,y)=>{const a=trk.at(s,l);return [a.x,y,a.z]};
     return {update,shots:[
       {from:v(0,-38,21),to:v(21,-13,9),look:v(65,0,5),look2:v(75,0,4),dur:3},
+      {from:v(2478,5,23),to:v(2503,1,16),look:v(2497,-12,5),look2:v(2511,-13,4),dur:2.7},
       {from:v(225,-76,38),to:v(362,-59,19),look:v(365,0,2),look2:v(466,0,3),dur:3},
       {from:v(2080,-24,19),to:v(2140,-15,8),look:v(2160,0,2),look2:v(2190,0,2),dur:2.6}
     ]};
