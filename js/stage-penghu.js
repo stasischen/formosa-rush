@@ -158,6 +158,35 @@ function village({props,trk}){
     }
   }
 }
+// Flat normals on each of the six faces keep the joints visible without
+// surface textures. A sloping fracture and pale lip break up the skyline.
+function column(g,x,z,h,radius,r){
+  const tilt=r.r(-.17,.17), lean=r.r(-.055,.055);
+  const ring=(size,base)=>Array.from({length:6},(_,i)=>{
+    const a=i*Math.PI/3+Math.PI/6, dx=radius*Math.sin(a),dz=radius*Math.cos(a);
+    return [x+size*dx+(base<0?0:lean),base+(base<0?0:tilt*dx+.09*dz),z+size*dz];
+  });
+  const foot=ring(1,-1.8),edge=ring(.99,h-.14*radius),top=ring(.91,h);
+  const tone=r.r(.75,1.25);
+  for(let i=0;i<6;i++){
+    const j=(i+1)%6;
+    g.color('#535865',tone*(i%2?.84:1.07)).quad(foot[i],foot[j],edge[j],edge[i]);
+    g.color('#999387',tone).quad(edge[i],edge[j],top[j],top[i]);
+  }
+  g.color('#b2a590',tone).quad(top[0],top[1],top[2],top[3]).quad(top[3],top[4],top[5],top[0]);
+}
+function basalt({trk,props}){
+  const r=RNG(719);
+  for(const [s,e,n,height] of [[2412,1,8,6],[2440,-1,14,10],[2498,-1,16,12],[2518,1,9,5]]){
+    const a=trk.at(s,e*10.6);
+    const g=props.g(a.x,a.z).at(a.x,0,a.z,a.yaw).pbr(.94).tex('concrete');
+    for(let k=0;k<4;k++)for(let j=-n;j<=n;j++){
+      const taper=Math.max(.08,1-(j/n)**2),h=height*taper*(.13+.26*k)*r.r(.63,1.18);
+      column(g,-e*k*1.35,(j+(k%2)*.5)*1.56,.38+h,.88,r);
+    }
+    g.at();
+  }
+}
 function shore({props,trk}){
   const r=RNG(203);
   for(let s=1400;s<4320;s+=8){
@@ -223,7 +252,7 @@ export default {
     await tick('架設跨海大橋');
     buildSea(scene,(x,z)=>-10-4*Math.sin(x*.016+z*.03),{x0:-2400,x1:2400,z0:-2000,z1:2000,y:-4,step:50,shallow:'#00cdbf',deep:'#02549c',dd:14,env:.48});
     bridge(ctx);windsocks(ctx);gateway(ctx,53);gateway(ctx,1390);
-    shore(ctx);village(ctx);
+    shore(ctx);village(ctx);basalt(ctx);
     const update=turbines(ctx,pm);
     chevrons(props,signs,trk,1.18);
     props.build(scene,pm);signs.build(scene,signMaterial(1));
