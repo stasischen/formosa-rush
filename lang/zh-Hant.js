@@ -229,6 +229,8 @@ MGI18N.add('formosa-rush', 'zh-Hant', {
   'settings.effects': "音效",
   'settings.help': "駕駛輔助",
   'settings.hints': {"easy": "車會自己跟著路走，油門和進彎減速都自動。你只管換線、甩尾、噴氮氣。", "normal": "方向自己打。進彎會自動減速，快撞上護欄時幫你拉回來。", "pro": "完全不介入，煞車點和路線都靠自己。"},
+  'settings.language': "語言",
+  'settings.languages': {"zh-Hant": "繁體中文", "en": "English"},
   'settings.music': "音樂",
   'settings.quality': "畫質",
   'settings.steer': "觸控轉向",
