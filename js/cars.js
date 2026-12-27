@@ -1,4 +1,4 @@
-import './locale.js';
+import { labelWidth } from './locale.js';
 const { t: tr } = MGI18N;
 // Vehicles: the GT body (two detail levels), the little blue truck, and Taiwanese traffic.
 import { THREE, Geo, propMaterial, clamp, lerp, damp, RNG, NOISE_GLSL, cv, canvasTex, TC, LUB, LAT } from './core.js';
@@ -126,7 +126,7 @@ export class CarModel {
       const [pr, pf] = B.plate; const out = (y, f) => [-.08, 0, .08].map(d => A.L.end(.12, y + d, f)[2]).reduce((a, b) => f ? Math.max(a, b) : Math.min(a, b)); this.addPlate(def.plate, pr, out(pr, false) - .008); const f = this.plate.clone(); f.rotation.y = Math.PI; f.position.set(0, pf, out(pf, true) + .012); this.body.add(f);
     } else {
       const T = G('truck', () => truckGeo()); add(T.body, propM()); add(T.glass, glassM(), false).renderOrder = 2; add(T.brake, this.brakeMat, false); this.wr = .31; for (const [x, z, st] of [[.7, 1.42, 1], [-.7, 1.42, 1], [.7, -1.25, 0], [-.7, -1.25, 0]]) this.addWheel(T.wheel, x, .31, z, st);
-      const mt = G('tsignm', () => { const c = cv(1024, 128), k = c.getContext('2d'); k.fillStyle = '#fff'; k.font = `400 92px ${LUB}`; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(tr('truck.cabbage'), 512, 68); return new THREE.MeshStandardMaterial({ map: canvasTex(c), transparent: true, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2 }); });
+      const mt = G('tsignm', () => { const c = cv(1024, 128), k = c.getContext('2d'); k.fillStyle = '#fff'; k.font = `400 92px ${LUB}`; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(tr('truck.cabbage'), 512, 68, labelWidth(990)); return new THREE.MeshStandardMaterial({ map: canvasTex(c), transparent: true, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2 }); });
       for (const s of [1, -1]) { const q = new THREE.Mesh(G('tsign', () => new THREE.PlaneGeometry(2.3, .29)), mt); q.position.set(s * .884, .98, -.75); q.rotation.y = s * Math.PI / 2; body.add(q); }
       this.exh = [[.45, .36, -2.22], [.62, .36, -2.22]]; this.lights = [[.62, .9, 2.2], [-.62, .9, 2.2]]; this.tails = [[.68, .62, -2.2], [-.68, .62, -2.2]]; this.size = [1.8, 4.5]; this.addPlate(def.plate, .6, -2.165, 0);
     }

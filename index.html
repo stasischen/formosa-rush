@@ -344,6 +344,8 @@ MGI18N.add('formosa-rush', 'zh-Hant', {
   'settings.effects': "音效",
   'settings.help': "駕駛輔助",
   'settings.hints': {"easy": "車會自己跟著路走，油門和進彎減速都自動。你只管換線、甩尾、噴氮氣。", "normal": "方向自己打。進彎會自動減速，快撞上護欄時幫你拉回來。", "pro": "完全不介入，煞車點和路線都靠自己。"},
+  'settings.language': "語言",
+  'settings.languages': {"zh-Hant": "繁體中文", "en": "English"},
   'settings.music': "音樂",
   'settings.quality': "畫質",
   'settings.steer': "觸控轉向",
@@ -488,6 +490,7 @@ MGI18N.add('formosa-rush', 'zh-Hant', {
 });
 }
 </script>
+<script>MGI18N.load(['en'])</script>
 <title data-i18n="title">狂飆福爾摩沙</title>
 <meta name="claude:search" content="A 3D arcade racing game set in Taiwan, played in the browser: rainy neon Taipei streets under the 101 tower, the lantern-lit hill roads of Jiufen at dusk, the sea cliffs of Taroko, and the windswept Penghu bridge. Pick a car such as the clouded leopard GT, a yellow cab or a little blue truck, then race a four-stop tour, a single race or a time trial with drifting and bubble-tea nitro. Menus and HUD look like Taiwanese road signs. Also called Formosa Rush, a Need for Speed or Ridge Racer style driving game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -522,6 +525,7 @@ MGI18N.add('formosa-rush', 'zh-Hant', {
       <h1 class="logo" data-i18n="title"></h1>
       <p class="logoen" data-i18n="brand"></p>
     </div>
+    <button id="titleLang" class="plain" hidden></button>
     <button id="titleGo" class="yellow"><i class="chev"></i><span class="mouse" data-i18n="title.key"></span><span class="finger" data-i18n="title.tap"></span><i class="chev"></i></button>
   </section>
 
@@ -613,6 +617,7 @@ MGI18N.add('formosa-rush', 'zh-Hant', {
     <label class="rng" for="sMusic"><span data-i18n="settings.music"></span><input id="sMusic" type="range" min="0" max="100"><output></output></label>
     <label class="rng" for="sSfx"><span data-i18n="settings.effects"></span><input id="sSfx" type="range" min="0" max="100"><output></output></label>
     <fieldset id="sCam"><legend data-i18n="settings.camera"></legend></fieldset>
+    <select id="language" hidden></select>
     <button class="yellow close" data-i18n="settings.done"></button>
   </dialog>
 
@@ -662,6 +667,27 @@ MGI18N.add('formosa-rush', 'zh-Hant', {
 
 <script>
 MGI18N.apply();
+if (MGI18N.languages().includes('en') && MGI18N.lang !== 'qps') {
+  const select = document.getElementById('language');
+  const toggle = document.getElementById('titleLang');
+  const other = MGI18N.lang === 'en' ? 'zh-Hant' : 'en';
+  const names = MGI18N.get('settings.languages');
+  for (const code of ['zh-Hant', 'en']) {
+    const option = new Option(names[code], code, false, code === MGI18N.lang);
+    option.lang = code;
+    select.add(option);
+  }
+  select.setAttribute('aria-label', MGI18N.t('settings.language'));
+  select.onchange = () => MGI18N.set(select.value);
+  toggle.textContent = names[other];
+  toggle.lang = other;
+  toggle.onkeydown = event => event.stopPropagation();
+  toggle.onclick = event => {
+    event.stopPropagation();
+    MGI18N.set(other);
+  };
+  select.hidden = toggle.hidden = false;
+}
 // Keep links and styled numbers as nodes so translations can reorder them.
 function slots(parent, template, names) {
   const nodes = Object.fromEntries(names.map((name, i) => [name, parent.children[i]]));
