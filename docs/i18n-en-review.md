@@ -1,6 +1,6 @@
 # Formosa Rush 英文逐句審稿
 
-共 373 個鍵，陣列與物件展開成 490 列，索引從 0 起算。店招 V 為直排、H 為橫排。英文畫面只在切換語言時保留「繁體中文」。主選單用四站地名，進場時顯示賽道副標。珍奶統一稱 boba，操作鍵稱 Boost。
+共 374 個鍵，陣列與物件展開成 491 列，索引從 0 起算。店招 V 為直排、H 為橫排。英文畫面只在切換語言時保留「繁體中文」。主選單用四站地名，進場時顯示賽道副標。珍奶統一稱 boba，操作鍵稱 Boost。
 
 | key | 繁中原文 | 英文 | 改寫理由 |
 | --- | --- | --- | --- |
@@ -256,6 +256,7 @@
 | `settings.hints.normal` | 方向自己打。進彎會自動減速，快撞上護欄時幫你拉回來。 | You steer. The car slows for bends and helps keep you off the rails. | 設定名稱和控制項用語一致。 |
 | `settings.hints.pro` | 完全不介入，煞車點和路線都靠自己。 | You're in charge of every line and braking point. | 設定名稱和控制項用語一致。 |
 | `settings.language` | 語言 | Language | 供讀屏辨識設定頁的語言選單。 |
+| `settings.languageNote` | 請回到主選單再切換語言。 | Return to the main menu to change languages. | 暫停時提示玩家回主選單切換，避免重載而失去當局進度。 |
 | `settings.languages.zh-Hant` | 繁體中文 | 繁體中文 | 語言名稱用各自母語，方便切回。 |
 | `settings.languages.en` | English | English | 語言名稱用各自母語，方便切回。 |
 | `settings.music` | 音樂 | Music | 設定名稱和控制項用語一致。 |

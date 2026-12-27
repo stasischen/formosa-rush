@@ -230,6 +230,7 @@ MGI18N.add('formosa-rush', 'en', {
   'settings.help': "Assist",
   'settings.hints': {"easy": "Auto steering, throttle and braking. Switch lanes, drift and boost.", "normal": "You steer. The car slows for bends and helps keep you off the rails.", "pro": "You're in charge of every line and braking point."},
   'settings.language': "Language",
+  'settings.languageNote': "Return to the main menu to change languages.",
   'settings.languages': {"zh-Hant": "繁體中文", "en": "English"},
   'settings.music': "Music",
   'settings.quality': "Graphics",

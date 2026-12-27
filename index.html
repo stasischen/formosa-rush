@@ -345,6 +345,7 @@ MGI18N.add('formosa-rush', 'zh-Hant', {
   'settings.help': "駕駛輔助",
   'settings.hints': {"easy": "車會自己跟著路走，油門和進彎減速都自動。你只管換線、甩尾、噴氮氣。", "normal": "方向自己打。進彎會自動減速，快撞上護欄時幫你拉回來。", "pro": "完全不介入，煞車點和路線都靠自己。"},
   'settings.language': "語言",
+  'settings.languageNote': "請回到主選單再切換語言。",
   'settings.languages': {"zh-Hant": "繁體中文", "en": "English"},
   'settings.music': "音樂",
   'settings.quality': "畫質",
@@ -609,6 +610,7 @@ MGI18N.add('formosa-rush', 'zh-Hant', {
 
   <dialog id="dlgSet" class="board blue" aria-labelledby="sH">
     <h2 id="sH" data-i18n="menu.settings"></h2>
+    <p id="languageNote" data-i18n="settings.languageNote"></p>
     <fieldset id="sHelp"><legend data-i18n="settings.help"></legend></fieldset>
     <p id="helpNote"></p>
     <fieldset id="sSteer" class="fing"><legend data-i18n="settings.steer"></legend></fieldset>
@@ -678,13 +680,17 @@ if (MGI18N.languages().includes('en') && MGI18N.lang !== 'qps') {
     select.add(option);
   }
   select.setAttribute('aria-label', MGI18N.t('settings.language'));
-  select.onchange = () => MGI18N.set(select.value);
+  // Switching reloads the page. A paused race still owns the tour progress.
+  select.onchange = () => {
+    if (document.querySelector('#menu.on')) MGI18N.set(select.value);
+    else select.value = MGI18N.lang;
+  };
   toggle.textContent = names[other];
   toggle.lang = other;
   toggle.onkeydown = event => event.stopPropagation();
   toggle.onclick = event => {
     event.stopPropagation();
-    MGI18N.set(other);
+    if (document.querySelector('#title.on')) MGI18N.set(other);
   };
   select.hidden = toggle.hidden = false;
 }
