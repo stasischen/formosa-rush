@@ -1,4 +1,5 @@
 // Drives the four-stage tour and prints the points table: node tools/test-tour.mjs 0 <car 0-5> <output prefix> 0 <quality 0-2> tour
+import assert from 'node:assert/strict';
 import { watchScores } from './check-scores.mjs';
 import {chromium} from 'playwright';import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');const mt={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
@@ -23,7 +24,37 @@ await p.evaluate(()=>{
   ui.results=data=>{window.board=data;show(data)};
 });
 const stages=['taipei','jiufen','taroko','penghu'], sums={};
-for(let leg=0;leg<stages.length;leg++){const r=await p.evaluate(run);console.log('leg',leg,JSON.stringify({stage:await p.evaluate(()=>__rush.stage.def.id),state:r.state,finish:+(+r.finish).toFixed(1),pos:r.pos,bad:r.bad,slow:r.slow,nan:r.nan}));await p.waitForTimeout(700);console.log(await p.evaluate(()=>[...document.querySelectorAll('#rRows li')].map(x=>x.textContent.replace(/\s+/g,' ')).join(' | ')+' || '+rTitle.textContent+' / '+rSub.textContent));await p.screenshot({path:pre+'_leg'+leg+'.png'});
+// The second leg must survive opening Settings, including the first leg's totals.
+async function checkPausedLanguage() {
+  const race = await p.evaluateHandle(() => {
+    const R = __rush;
+    R.tick(1/60, {steer:0,gas:1,brake:0});
+    document.querySelector('#tPause').click();
+    return R.race;
+  });
+  await p.locator('#pSet').click();
+  const select = p.locator('#language');
+  const other = await p.evaluate(() => MGI18N.lang === 'en' ? 'zh-Hant' : 'en');
+  if (await select.isVisible() && await select.isEnabled()) {
+    await select.selectOption(other);
+    assert.fail('Language change allowed during the Jiufen leg');
+  }
+  assert(await p.locator('#languageNote').isVisible());
+  // Even a queued change must not trigger a reload.
+  await select.evaluate((el, code) => {
+    el.value = code;
+    el.dispatchEvent(new Event('change'));
+  }, other);
+  await p.locator('#dlgSet .close').click();
+  await p.locator('#pGo').click();
+  assert(await p.evaluate(saved => saved === __rush.race && saved.mode === 'tour' &&
+    __rush.stage.def.id === 'jiufen' && __rush.ui.screen === 'race' &&
+    !localStorage.getItem('mg:lang'), race));
+  await race.dispose();
+}
+for(let leg=0;leg<stages.length;leg++){
+if(leg===1) await checkPausedLanguage();
+const r=await p.evaluate(run);console.log('leg',leg,JSON.stringify({stage:await p.evaluate(()=>__rush.stage.def.id),state:r.state,finish:+(+r.finish).toFixed(1),pos:r.pos,bad:r.bad,slow:r.slow,nan:r.nan}));await p.waitForTimeout(700);console.log(await p.evaluate(()=>[...document.querySelectorAll('#rRows li')].map(x=>x.textContent.replace(/\s+/g,' ')).join(' | ')+' || '+rTitle.textContent+' / '+rSub.textContent));await p.screenshot({path:pre+'_leg'+leg+'.png'});
 const b=await p.evaluate(()=>({id:board.stage.id,rows:board.rows,final:board.final,next:!rNext.hidden,bear:__rush.career.has('bear')}));
 const last=leg===stages.length-1;
 if(b.id!==stages[leg]||b.final!==last||b.next===last||r.state!=='results'||r.nan)throw Error('tour flow '+leg);
@@ -37,4 +68,17 @@ if(last&&b.rows.some((x,i,a)=>i&&(a[i-1].total<x.total||a[i-1].total===x.total&&
 if(!last){await p.locator('#rNext').click();await p.waitForFunction(()=>__rush.state==='intro'&&__rush.race?.state,null,{timeout:40000});await p.evaluate(()=>__rush.startRace())}}
 await p.locator('#rAgain').click();await p.waitForFunction(()=>['intro','race'].includes(__rush.state),null,{timeout:40000});if(await p.evaluate(()=>__rush.stage.def.id!=='taipei'))throw Error('tour restart');console.log('again',await p.evaluate(()=>__rush.stage.def.id+' '+__rush.race.mode+' '+__rush.state));
 await checkScores();
+await p.evaluate(() => document.querySelector('#tPause').click());
+await p.locator('#pQuit').click();
+await p.locator('#mSet').click();
+const initial = await p.evaluate(() => MGI18N.lang);
+const other = initial === 'en' ? 'zh-Hant' : 'en';
+assert(await p.locator('#language').isVisible());
+assert(await p.locator('#languageNote').isHidden());
+await p.selectOption('#language', other);
+await p.waitForFunction(lang => window.__rush && MGI18N.lang === lang, other);
+await p.locator('#titleLang').click();
+await p.waitForFunction(lang => window.__rush && MGI18N.lang === lang, initial);
+assert.equal(await p.evaluate(() => localStorage.getItem('mg:lang')), initial);
+console.log('PASS tour language lock, cumulative totals, menu and title switching');
 await b.close();srv.close();

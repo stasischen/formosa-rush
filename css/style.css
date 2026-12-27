@@ -247,6 +247,7 @@ dialog a{color:inherit;text-decoration:underline;text-underline-offset:.15em}
 @media(max-width:560px) and (orientation:portrait){#mStages b{font-size:clamp(12px,3.7vw,18px)}#mStages{gap:2px;padding:7px}}
 @media(max-height:420px) and (orientation:landscape){#mStages button{padding-block:3px}#mStages .shd{height:30px}}
 
+#menu:not(.on) ~ #dlgSet #language,#menu.on ~ #dlgSet #languageNote{display:none}
 #language{position:absolute;right:28px;top:26px;color-scheme:light;font:700 16px var(--tc);color:var(--ink);background:white;padding:6px;border-radius:8px}
 #titleLang{position:absolute;bottom:var(--b);right:var(--r);z-index:1}
 html[lang=en] #plate.lock::after{width:13px!important;height:15px!important;top:6px;right:7px}
