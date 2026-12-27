@@ -183,7 +183,7 @@
 | `menu.subtitle` | {name}， | {name} ·  | 以間隔點分開路線副標和圈數。 |
 | `menu.tourStart` | 從{stage}開始，共 {count} 站 | {count} stops from {stage} | 用短標籤保留窄螢幕操作空間。 |
 | `paint.bear` | 台灣黑熊 | BLACK BEAR | 車身貼字用大寫，便於遠看辨識。 |
-| `paint.fare` | 起跳 85 | $85 TO START | 起跳費寫成上車就收的價錢，保留 85。 |
+| `paint.fare` | 起跳 85 | FROM NT$85 | 用 FROM 表明起跳價，NT$ 標清新台幣。 |
 | `paint.floralNo` | 88 | 88 | 原有英文、符號或識別碼沿用。 |
 | `paint.hero` | 珍奶超人 | BOBA MAN | 把珍奶擬人成美式英雄名，適合車門廣告。 |
 | `paint.jade` | 太魯閣 | TAROKO | 車身貼字用大寫，便於遠看辨識。 |
@@ -193,7 +193,7 @@
 | `paint.magpie` | 藍鵲 | MAGPIE | 車身貼字用大寫，便於遠看辨識。 |
 | `paint.magpieNo` | 9 | 9 | 原有英文、符號或識別碼沿用。 |
 | `paint.pork` | 阿嬤滷肉飯 | NAN'S PORK RICE | 用 Nan 的家常招牌保留阿嬤的親切感。 |
-| `paint.stirFry` | 熱炒 100 | WOK THIS WAY $100 | 用 wok 和 walk 的諧音招徠客人，留下百元價碼。 |
+| `paint.stirFry` | 熱炒 100 | WOK THIS WAY NT$100 | 用 wok 和 walk 的諧音招徠客人，並標明新台幣百元價碼。 |
 | `paint.taxi` | TAXI | TAXI | 原有英文、符號或識別碼沿用。 |
 | `paint.taxiNo` | 55 | 55 | 原有英文、符號或識別碼沿用。 |
 | `pause.heading` | 比賽暫停 | Paused | 暫停操作用常見遊戲用語。 |
@@ -315,7 +315,7 @@
 | `sign.shops.city.H[8]` | 好運來檳榔 | Lucky Betel | 橫招保留地方小吃或店面特色，改成英文店名。 |
 | `sign.shops.city.H[9]` | 夜市雞排 | Night Market Fried Chicken | 橫招保留地方小吃或店面特色，改成英文店名。 |
 | `sign.shops.city.H[10]` | 信義機車行 | Xinyi Scooters | 橫招保留地方小吃或店面特色，改成英文店名。 |
-| `sign.shops.city.H[11]` | 百元熱炒 | $100 Wok | 橫招保留地方小吃或店面特色，改成英文店名。 |
+| `sign.shops.city.H[11]` | 百元熱炒 | NT$100 Wok | 以新台幣百元招牌價搭配炒鍋，保留平價熱炒店的特色。 |
 | `sign.shops.city.H[12]` | 超級夾娃娃 | Claw Boss | 橫招保留地方小吃或店面特色，改成英文店名。 |
 | `sign.shops.city.H[13]` | 蚵仔煎 臭豆腐 | Oyster Omelets & Stinky Tofu | 橫招保留地方小吃或店面特色，改成英文店名。 |
 | `sign.shops.city.H[14]` | 阿水師藥燉排骨 | Shui's Herbal Rib Soup | 橫招保留地方小吃或店面特色，改成英文店名。 |
@@ -426,8 +426,8 @@
 | `taroko.shrineEn` | Eternal Spring Shrine | Eternal Spring Shrine | 原有英文、符號或識別碼沿用。 |
 | `taroko.tunnel` | 大清水隧道 | Daqingshui Tunnel | 沿用賽道地標與場景意象，配合路牌或載入提示。 |
 | `taxi.cab` | TAXI 0055 | TAXI 0055 | 原有英文、符號或識別碼沿用。 |
-| `taxi.empty` | 空車 | FREE | 保留計程車識別資訊。 |
-| `taxi.fare` | 起跳 85 | $85 TO START | 起跳費寫成上車就收的價錢，保留 85。 |
+| `taxi.empty` | 空車 | VACANT | 車燈表示空車可載客，避免被誤讀為免費。 |
+| `taxi.fare` | 起跳 85 | FROM NT$85 | 用 FROM 表明起跳價，NT$ 標清新台幣。 |
 | `taxi.hero` | 珍奶超人 | BOBA MAN | 把珍奶擬人成美式英雄名，適合車門廣告。 |
 | `taxi.luck` | 福 | LUCK | 用單字當車上祈福貼紙。 |
 | `taxi.number` | 55 | 55 | 原有英文、符號或識別碼沿用。 |
@@ -451,7 +451,7 @@
 | `touch.nitro` | 氮氣 | Boost | 短句區分手勢和自動輔助。 |
 | `touch.pads` | 按左右轉向，油門自動 | Tap to steer. Auto gas. | 短句區分手勢和自動輔助。 |
 | `touch.padsEasy` | 按左右換線，過彎自動 | Tap lanes. Auto turns. | 短句區分手勢和自動輔助。 |
-| `truck.cabbage` | 高麗菜 一顆五十 | CABBAGE $50 A HEAD | 保留一顆五十，a head 也是英文數高麗菜的說法。 |
+| `truck.cabbage` | 高麗菜 一顆五十 | CABBAGE NT$50 A HEAD | 明示每顆新台幣五十元，a head 也是英文數高麗菜的說法。 |
 | `ui.ahead` | 前方側風 | Crosswinds ahead | 介面短標籤配合按鈕和成績欄。 |
 | `ui.allOpen` | 三級都開了，去拿滿金牌 | All classes open. Go for gold! | 介面短標籤配合按鈕和成績欄。 |
 | `ui.auto` | 自動 | Auto | 介面短標籤配合按鈕和成績欄。 |
